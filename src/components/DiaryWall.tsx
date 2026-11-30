@@ -11,6 +11,7 @@ import {
   UnlockedConnection,
 } from '../types/diary';
 import {DiaryCard} from './DiaryCard';
+import {GlimmerNoteCard} from './GlimmerNoteCard';
 
 const GUEST_DIARY_LIMIT = 3;
 
@@ -224,6 +225,13 @@ export function DiaryWall({
           </>
         )}
       </div>
+
+      {/* No-Login Glimmer Note Generator Card */}
+      <GlimmerNoteCard
+        isGuest={isGuest}
+        onOpenSignIn={onOpenSignIn}
+        onGoToWrite={onGoToWriteOrSignIn}
+      />
     </section>
   );
 }
