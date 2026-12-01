@@ -1,9 +1,12 @@
-const CACHE_NAME = 'paper-glimmer-static-v5';
+const CACHE_NAME = 'paper-glimmer-static-v6';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/apple-touch-icon.png',
   '/icon.png?v=2',
 ];
 

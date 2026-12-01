@@ -4,10 +4,21 @@ import App from './App.tsx';
 import {LanguageProvider} from './i18n/LanguageContext';
 import './index.css';
 
+if (typeof window !== 'undefined') {
+  const win = window as Window & {__deferredPwaPrompt?: Event | null};
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    win.__deferredPwaPrompt = event;
+  });
+  window.addEventListener('appinstalled', () => {
+    win.__deferredPwaPrompt = null;
+  });
+}
+
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {
         // Ignore service worker registration errors in unsupported contexts
       });
     });

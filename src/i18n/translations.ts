@@ -209,6 +209,23 @@ const zhTW = {
   'pwa.cardBtn': '安裝 App',
   'pwa.iosTitle': '加入 iPhone / iPad 主畫面',
   'pwa.iosGotIt': '知道了',
+  'pwa.desktopBtn': '安裝桌面版',
+  'pwa.desktopCardTitle': '安裝紙間微光桌面版',
+  'pwa.desktopCardSubtitle':
+    '以獨立視窗開啟，享有安靜專注的書寫空間，不佔用瀏覽器分頁。',
+  'pwa.desktopInstalledBadge': '已於桌面獨立視窗開啟',
+  'pwa.desktopModalTitle': '安裝《紙間微光》桌面版指南',
+  'pwa.desktopModalIntro':
+    '若未自動跳出安裝視窗（可能已安裝完成，或目前瀏覽器不支援自動彈窗），請依以下圖示與步驟操作：',
+  'pwa.desktopBarHint': '網址列右側「安裝」圖示',
+  'pwa.desktopMenuHint': '右上選單 → 安裝為應用程式',
+  'pwa.desktopStep1':
+    '點擊瀏覽器網址列最右側的「安裝（電腦／＋）」圖示，或「在應用程式中開啟」圖示。',
+  'pwa.desktopStep2':
+    '或點擊瀏覽器右上角選單（⋮ / ⋯）→ 選擇「投放、儲存和分享」或「應用程式」→「將此網站安裝為應用程式」。',
+  'pwa.desktopStep3':
+    '若已安裝完成，可直接在電腦桌面、開始功能表或應用程式列中開啟獨立視窗。',
+  'pwa.desktopGotIt': '我知道了',
 } as const;
 
 export type TranslationKey = keyof typeof zhTW;
@@ -420,6 +437,23 @@ const en: Partial<Record<TranslationKey, string>> = {
   'pwa.cardBtn': 'Install App',
   'pwa.iosTitle': 'Add to iPhone / iPad Home Screen',
   'pwa.iosGotIt': 'Got it',
+  'pwa.desktopBtn': 'Install Desktop',
+  'pwa.desktopCardTitle': 'Install Paper Glimmer Desktop',
+  'pwa.desktopCardSubtitle':
+    'Open in a calm, distraction-free standalone window outside browser tabs.',
+  'pwa.desktopInstalledBadge': 'Running as Desktop App',
+  'pwa.desktopModalTitle': 'Install Paper Glimmer on Desktop',
+  'pwa.desktopModalIntro':
+    'If the automatic prompt didn’t appear (already installed or unsupported browser), follow this visual guide:',
+  'pwa.desktopBarHint': 'Install icon on address bar',
+  'pwa.desktopMenuHint': 'Menu → Install as app',
+  'pwa.desktopStep1':
+    'Click the Install (monitor / +) or Open in App icon on the right side of the browser address bar.',
+  'pwa.desktopStep2':
+    'Or open the top-right browser menu (⋮ / ⋯) → Apps / Cast, save, and share → “Install this site as an app”.',
+  'pwa.desktopStep3':
+    'If already installed, launch Paper Glimmer anytime from your Desktop, Start menu, or Dock.',
+  'pwa.desktopGotIt': 'Got it',
 };
 
 const ja: Partial<Record<TranslationKey, string>> = {
@@ -628,6 +662,23 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'pwa.cardBtn': 'アプリを追加',
   'pwa.iosTitle': 'iPhone / iPad ホーム画面に追加',
   'pwa.iosGotIt': 'わかりました',
+  'pwa.desktopBtn': 'PC版をインストール',
+  'pwa.desktopCardTitle': '紙間微光 デスクトップ版',
+  'pwa.desktopCardSubtitle':
+    'ブラウザのタブを離れ、静かな専用ウィンドウで集中して執筆できます。',
+  'pwa.desktopInstalledBadge': 'デスクトップアプリで起動中',
+  'pwa.desktopModalTitle': 'デスクトップ版インストール案内',
+  'pwa.desktopModalIntro':
+    '自動ウィンドウが表示されない場合（導入済みまたは非対応ブラウザ）は、以下の手順をお試しください：',
+  'pwa.desktopBarHint': 'アドレスバー右端のアイコン',
+  'pwa.desktopMenuHint': '右上メニュー → アプリとして導入',
+  'pwa.desktopStep1':
+    'ブラウザのアドレスバー右端にある「インストール」または「アプリで開く」アイコンをクリックします。',
+  'pwa.desktopStep2':
+    'または右上のメニュー（⋮ / ⋯）→「アプリ」または「キャスト、保存、共有」→「このサイトをアプリとしてインストール」を選択します。',
+  'pwa.desktopStep3':
+    'すでに導入済みの場合は、デスクトップやスタートメニュー、Dock から専用アプリとして開けます。',
+  'pwa.desktopGotIt': 'わかりました',
 };
 
 export const translations: Record<

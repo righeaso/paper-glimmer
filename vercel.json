@@ -16,7 +16,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!\\.well-known/).*)",
+      "source": "/((?!\\.well-known/|sw\\.js|manifest\\.webmanifest|audio/|companions/|pwa-.*\\.png|apple-touch-icon\\.png|desktop-bg\\.png|icon\\.png|og-cover\\.png).*)",
       "destination": "/index.html"
     }
   ]
