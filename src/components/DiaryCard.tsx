@@ -1,6 +1,8 @@
 import {FormEvent, useState} from 'react';
 import {MessageCircle} from 'lucide-react';
 import {MOOD_OPTIONS, REACTION_OPTIONS} from '../data/diaryConstants';
+import {useLanguage} from '../i18n/LanguageContext';
+import type {Language, TranslationKey} from '../i18n/translations';
 import {DiaryEntry, MoodTag, ReactionKey, SafetyTarget} from '../types/diary';
 
 interface DiaryCardProps {
@@ -22,6 +24,20 @@ interface DiaryCardProps {
   onBlockAuthor?: (target: SafetyTarget) => void;
 }
 
+function formatLocalizedDisplayTime(rawTime: string, lang: Language): string {
+  if (rawTime === '剛剛') {
+    if (lang === 'en') return 'Just now';
+    if (lang === 'ja') return 'たった今';
+    return rawTime;
+  }
+  if (rawTime.startsWith('今天 ')) {
+    if (lang === 'en') return `Today ${rawTime.slice(3)}`;
+    if (lang === 'ja') return `今日 ${rawTime.slice(3)}`;
+    return rawTime;
+  }
+  return rawTime;
+}
+
 export function DiaryCard({
   diary,
   currentUserId,
@@ -35,6 +51,7 @@ export function DiaryCard({
   onReportAuthor,
   onBlockAuthor,
 }: DiaryCardProps) {
+  const {lang, t} = useLanguage();
   const isOwnedByCurrentUser = currentUserId
     ? diary.authorId === currentUserId || diary.userId === currentUserId
     : false;
@@ -63,11 +80,11 @@ export function DiaryCard({
     const trimmedContent = editContent.trim();
 
     if (!trimmedTitle) {
-      setErrorMsg('請輸入日記標題。');
+      setErrorMsg(t('card.inlineEditTitleRequired'));
       return;
     }
     if (!trimmedContent) {
-      setErrorMsg('請輸入日記內容。');
+      setErrorMsg(t('card.inlineEditContentRequired'));
       return;
     }
 
@@ -90,14 +107,14 @@ export function DiaryCard({
         <form onSubmit={handleSaveEdit} className="space-y-3.5">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6E1D6]/80">
             <span className="text-xs font-medium text-[#5C6B54]">
-              修訂今日日記（將同步至寫日記與我的本子）
+              {t('card.inlineEditTitle')}
             </span>
           </div>
 
           {/* Mood Tag Selector */}
           <div>
             <span className="block text-[11px] text-[#7A756E] mb-1.5">
-              心情標籤
+              {t('card.inlineEditMood')}
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {MOOD_OPTIONS.map((mood) => {
@@ -114,7 +131,7 @@ export function DiaryCard({
                         : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#7A756E] hover:text-[#2C2A29]'
                     }`}
                   >
-                    {mood}
+                    {t(`mood.${mood}` as TranslationKey)}
                   </button>
                 );
               })}
@@ -124,7 +141,7 @@ export function DiaryCard({
           {/* Title Input */}
           <div>
             <label htmlFor={`inline-title-${diary.id}`} className="sr-only">
-              日記標題
+              {t('card.inlineEditTitlePlaceholder')}
             </label>
             <input
               id={`inline-title-${diary.id}`}
@@ -135,7 +152,7 @@ export function DiaryCard({
                 if (errorMsg) setErrorMsg('');
               }}
               maxLength={40}
-              placeholder="輸入日記標題…"
+              placeholder={t('card.inlineEditTitlePlaceholder')}
               className="w-full font-serif text-[17px] font-semibold text-[#2C2A29] placeholder:text-[#B5AEA4] bg-[#F9F7F2]/60 border border-[#E6E1D6] rounded-[8px] px-3 py-2 focus:outline-none focus:border-[#9E4737]"
             />
           </div>
@@ -143,7 +160,7 @@ export function DiaryCard({
           {/* Content Textarea */}
           <div>
             <label htmlFor={`inline-content-${diary.id}`} className="sr-only">
-              日記內文
+              {t('card.inlineEditContentPlaceholder')}
             </label>
             <textarea
               id={`inline-content-${diary.id}`}
@@ -153,7 +170,7 @@ export function DiaryCard({
                 if (errorMsg) setErrorMsg('');
               }}
               rows={5}
-              placeholder="寫下今天的心情隨筆…"
+              placeholder={t('card.inlineEditContentPlaceholder')}
               className="w-full font-serif text-[15px] text-[#2C2A29] leading-[1.8] placeholder:text-[#B5AEA4] bg-[#F9F7F2]/60 border border-[#E6E1D6] rounded-[8px] px-3 py-2.5 resize-none focus:outline-none focus:border-[#9E4737]"
             />
           </div>
@@ -171,13 +188,13 @@ export function DiaryCard({
               onClick={handleCancelEdit}
               className="min-h-[40px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors cursor-pointer"
             >
-              取消
+              {t('card.cancel')}
             </button>
             <button
               type="submit"
               className="min-h-[40px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-xs font-medium text-[#FFFDF9] transition-colors cursor-pointer"
             >
-              儲存修改
+              {t('card.saveEdit')}
             </button>
           </div>
         </form>
@@ -198,22 +215,29 @@ export function DiaryCard({
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#7A756E]">
-            <span className="font-medium text-[#2C2A29]">{diary.authorName}</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {diary.isEdited && diary.updatedAt
-                ? diary.updatedAt
-                : diary.createdAt}
-              {diary.isEdited ? '（已編輯）' : ''}
+            <span className="font-medium text-[#2C2A29]">
+              {diary.authorName}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#5C6B54] font-medium">{diary.mood}</span>
+            <span>
+              {formatLocalizedDisplayTime(
+                diary.isEdited && diary.updatedAt
+                  ? diary.updatedAt
+                  : diary.createdAt,
+                lang,
+              )}
+              {diary.isEdited ? t('card.editedSuffix') : ''}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#5C6B54] font-medium">
+              {t(`mood.${diary.mood}` as TranslationKey)}
+            </span>
           </div>
 
           {!isOwnedByCurrentUser && hasPendingIncomingGlimmer && (
             <div>
               <span className="inline-block text-[11px] font-medium text-[#5C6B54] bg-[#5C6B54]/10 border border-[#5C6B54]/25 px-2 py-0.5 rounded-[6px] whitespace-nowrap">
-                對方曾回應過你的日記
+                {t('card.incomingGlimmer')}
               </span>
             </div>
           )}
@@ -229,7 +253,7 @@ export function DiaryCard({
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9E4737] hover:text-[#7E3528] bg-[#9E4737]/8 px-2 py-0.5 rounded-[6px] whitespace-nowrap transition-colors cursor-pointer"
                 >
                   <MessageCircle className="w-3 h-3" />
-                  <span>已解鎖對話</span>
+                  <span>{t('card.unlockedChat')}</span>
                 </button>
               </div>
             )}
@@ -241,7 +265,7 @@ export function DiaryCard({
             onClick={handleOpenEdit}
             className="text-[11px] font-medium text-[#7A756E] hover:text-[#2C2A29] bg-[#F9F7F2] hover:bg-[#F2ECE0] border border-[#E6E1D6] px-2.5 py-1 rounded-[6px] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            ✎ 編輯
+            {t('card.editBtn')}
           </button>
         )}
 
@@ -260,7 +284,7 @@ export function DiaryCard({
                 }
                 className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#F2ECE0] text-[11px] font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors whitespace-nowrap cursor-pointer"
               >
-                檢舉
+                {t('card.reportBtn')}
               </button>
             )}
             {onBlockAuthor && (
@@ -276,7 +300,7 @@ export function DiaryCard({
                 }
                 className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#9E4737]/10 hover:border-[#9E4737]/40 text-[11px] font-medium text-[#7A756E] hover:text-[#9E4737] transition-colors whitespace-nowrap cursor-pointer"
               >
-                封鎖
+                {t('card.blockBtn')}
               </button>
             )}
           </div>
@@ -295,10 +319,14 @@ export function DiaryCard({
       {!isOwnedByCurrentUser && onToggleReaction && (
         <div className="mt-5 pt-4 border-t border-[#E6E1D6]/80">
           <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-[#7A756E]">送出你的心意回應</span>
+            <span className="text-xs text-[#7A756E]">
+              {t('card.sendReactionPrompt')}
+            </span>
             {diary.myReaction && (
               <span className="text-xs font-medium text-[#9E4737]">
-                已回應 · {diary.myReaction}
+                {t('card.reactedPrefix', {
+                  reaction: t(`reaction.${diary.myReaction}` as TranslationKey),
+                })}
               </span>
             )}
           </div>
@@ -317,7 +345,9 @@ export function DiaryCard({
                       : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#2C2A29] hover:border-[#7A756E]/50 hover:bg-[#F3EFE6]'
                   }`}
                 >
-                  <span className="leading-none">{option.label}</span>
+                  <span className="leading-none">
+                    {t(`reaction.${option.key}` as TranslationKey)}
+                  </span>
                   <span aria-hidden="true" className="text-[14px] leading-none">
                     {option.emoji}
                   </span>
@@ -333,7 +363,7 @@ export function DiaryCard({
         diary.receivedReactions &&
         diary.receivedReactions.length > 0 && (
           <div className="mt-4 pt-3 border-t border-[#E6E1D6]/70 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#7A756E]">
-            <span>收到回應：</span>
+            <span>{t('card.receivedReactions')}</span>
             {diary.receivedReactions.map((item, idx) => {
               const option = REACTION_OPTIONS.find(
                 (r) => r.key === item.reaction,
@@ -343,7 +373,9 @@ export function DiaryCard({
                   key={`${item.fromAuthorId}-${idx}`}
                   className="text-[#5C6B54]"
                 >
-                  {item.fromAuthorName}（{item.reaction} {option?.emoji}）
+                  {item.fromAuthorName}（
+                  {t(`reaction.${item.reaction}` as TranslationKey)}{' '}
+                  {option?.emoji}）
                 </span>
               );
             })}

@@ -33,6 +33,9 @@ export interface DiaryEntry {
   mood: MoodTag;
   title: string;
   content: string;
+  authorNameByLang?: Partial<Record<'zh-TW' | 'en' | 'ja', string>>;
+  titleByLang?: Partial<Record<'zh-TW' | 'en' | 'ja', string>>;
+  contentByLang?: Partial<Record<'zh-TW' | 'en' | 'ja', string>>;
   isMine?: boolean;
   /** Reaction I gave to this diary (if any) */
   myReaction?: ReactionKey | null;

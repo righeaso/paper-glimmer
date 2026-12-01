@@ -20,6 +20,7 @@ import {
 import type {AuthActionResult} from './AuthModal';
 import {AndroidApkDownloadButton} from './AndroidApkDownloadButton';
 import {DiaryCard} from './DiaryCard';
+import {GlimmerCompanionCard} from './GlimmerCompanionCard';
 import {IOSPwaGuide} from './IOSPwaGuide';
 import {PWAInstallButton} from './PWAInstallButton';
 
@@ -280,6 +281,12 @@ export function MyNotebookTab({
           ))}
         </div>
       </div>
+
+      {/* Glimmer Companion Card */}
+      <GlimmerCompanionCard
+        writingDays={actualWritingDays}
+        isGuest={!currentUserId}
+      />
 
       {/* Supabase Cloud Account Sync Card */}
       <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)]">

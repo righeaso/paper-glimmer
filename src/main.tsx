@@ -1,6 +1,7 @@
 import {Component, type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import {LanguageProvider} from './i18n/LanguageContext';
 import './index.css';
 
 if ('serviceWorker' in navigator) {
@@ -82,6 +83,8 @@ class AppErrorBoundary extends Component<
 
 createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>
-    <App />
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
   </AppErrorBoundary>,
 );

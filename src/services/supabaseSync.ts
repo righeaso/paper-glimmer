@@ -32,14 +32,38 @@ interface RawDiaryRow {
   author_id?: string;
   user_id?: string;
   author_name?: string;
+  author_name_zh?: string;
+  author_name_zh_tw?: string;
+  author_name_en?: string;
+  author_name_ja?: string;
   mood?: string;
   title?: string;
   content?: string;
+  title_zh?: string;
+  title_zh_tw?: string;
+  title_en?: string;
+  title_ja?: string;
+  content_zh?: string;
+  content_zh_tw?: string;
+  content_en?: string;
+  content_ja?: string;
   published_date?: string;
   entry_date?: string;
   is_edited?: boolean;
   created_at?: string;
   updated_at?: string;
+}
+
+function buildLocalizedTextMap(
+  zh?: string | null,
+  en?: string | null,
+  ja?: string | null,
+): Partial<Record<'zh-TW' | 'en' | 'ja', string>> | undefined {
+  const map: Partial<Record<'zh-TW' | 'en' | 'ja', string>> = {};
+  if (typeof zh === 'string' && zh.trim()) map['zh-TW'] = zh.trim();
+  if (typeof en === 'string' && en.trim()) map.en = en.trim();
+  if (typeof ja === 'string' && ja.trim()) map.ja = ja.trim();
+  return Object.keys(map).length > 0 ? map : undefined;
 }
 
 interface RawReactionRow {
@@ -205,6 +229,21 @@ export async function loadPublicDiariesFromSupabase(): Promise<{
         mood: normalizeMood(row.mood),
         title: row.title || '無題日記',
         content: row.content || '',
+        authorNameByLang: buildLocalizedTextMap(
+          row.author_name_zh_tw || row.author_name_zh,
+          row.author_name_en,
+          row.author_name_ja,
+        ),
+        titleByLang: buildLocalizedTextMap(
+          row.title_zh_tw || row.title_zh || row.title,
+          row.title_en,
+          row.title_ja,
+        ),
+        contentByLang: buildLocalizedTextMap(
+          row.content_zh_tw || row.content_zh || row.content,
+          row.content_en,
+          row.content_ja,
+        ),
         isMine: false,
         myReaction: null,
         receivedReactions: [],
@@ -359,6 +398,21 @@ export async function loadUserSnapshotFromSupabase(
         mood: normalizeMood(row.mood),
         title: row.title || '無題日記',
         content: row.content || '',
+        authorNameByLang: buildLocalizedTextMap(
+          row.author_name_zh_tw || row.author_name_zh,
+          row.author_name_en,
+          row.author_name_ja,
+        ),
+        titleByLang: buildLocalizedTextMap(
+          row.title_zh_tw || row.title_zh || row.title,
+          row.title_en,
+          row.title_ja,
+        ),
+        contentByLang: buildLocalizedTextMap(
+          row.content_zh_tw || row.content_zh || row.content,
+          row.content_en,
+          row.content_ja,
+        ),
         isMine,
         myReaction: myReactionByDiaryId.get(row.id) ?? null,
         receivedReactions: receivedByDiaryId.get(row.id) ?? [],

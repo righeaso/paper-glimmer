@@ -12,6 +12,8 @@ import {SafetyModals} from './components/SafetyModals';
 import {UnlockBanner} from './components/UnlockBanner';
 import {WriteDiary} from './components/WriteDiary';
 import {DEFAULT_EMPTY_PROFILE} from './data/diaryConstants';
+import {useLanguage} from './i18n/LanguageContext';
+import {LANGUAGE_LABELS, SUPPORTED_LANGUAGES} from './i18n/translations';
 import {
   getSupabaseEnvDiagnostic,
   isSupabaseConfigured,
@@ -79,6 +81,7 @@ function isOwnedByActor(diary: DiaryEntry, actorId: string): boolean {
 }
 
 export default function App() {
+  const {language, setLanguage, t} = useLanguage();
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
   );
@@ -475,7 +478,7 @@ export default function App() {
     reaction: ReactionKey,
   ) => {
     if (!authUserId) {
-      showSafetyFeedback('登入帳號後，即可對這篇日記送出微光回應。');
+      showSafetyFeedback(t('authPrompt.react'));
       setIsAuthModalOpen(true);
       return;
     }
@@ -580,7 +583,7 @@ export default function App() {
     mood: MoodTag;
   }) => {
     if (!authUserId) {
-      showSafetyFeedback('登入帳號後，即可寫下並發布今日日記。');
+      showSafetyFeedback(t('authPrompt.write'));
       setIsAuthModalOpen(true);
       return;
     }
@@ -693,7 +696,7 @@ export default function App() {
 
   const handleOpenPartnerChat = (partnerId: string) => {
     if (!authUserId) {
-      showSafetyFeedback('登入帳號後，即可開啟一對一聊天。');
+      showSafetyFeedback(t('authPrompt.chat'));
       setIsAuthModalOpen(true);
       return;
     }
@@ -871,7 +874,7 @@ export default function App() {
 
   const handleRequestReport = (target: SafetyTarget) => {
     if (!authUserId) {
-      showSafetyFeedback('請先登入帳號後再進行檢舉。');
+      showSafetyFeedback(t('authPrompt.report'));
       setIsAuthModalOpen(true);
       return;
     }
@@ -880,7 +883,7 @@ export default function App() {
 
   const handleRequestBlock = (target: SafetyTarget) => {
     if (!authUserId) {
-      showSafetyFeedback('請先登入帳號後再進行封鎖。');
+      showSafetyFeedback(t('authPrompt.block'));
       setIsAuthModalOpen(true);
       return;
     }
@@ -961,15 +964,15 @@ export default function App() {
     icon: typeof Sparkles;
     badgeCount?: number;
   }[] = [
-    {key: 'wall', label: '日記牆', icon: Sparkles},
-    {key: 'write', label: '寫日記', icon: PenLine},
+    {key: 'wall', label: t('nav.wall'), icon: Sparkles},
+    {key: 'write', label: t('nav.write'), icon: PenLine},
     {
       key: 'connections',
-      label: '心意連結',
+      label: t('nav.connections'),
       icon: HeartHandshake,
       badgeCount: visiblePendingGlimmers.length,
     },
-    {key: 'notebook', label: '我的本子', icon: BookMarked},
+    {key: 'notebook', label: t('nav.notebook'), icon: BookMarked},
   ];
 
   const isPrivacyRoute =
@@ -1015,35 +1018,59 @@ export default function App() {
       {/* Mobile-First Centered App Shell */}
       <div className="max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <img
               src="/icon.png?v=2"
-              alt="紙間微光"
+              alt={t('app.title')}
               className="w-8 h-8 rounded-lg object-cover shrink-0"
             />
-            <div className="flex items-baseline gap-2">
-              <h1 className="font-serif text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap">
-                紙間微光
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap">
+                {t('app.title')}
               </h1>
-              <span className="text-[11px] text-[#7A756E] tracking-wider whitespace-nowrap">
-                Paper Glimmer
+              <span className="hidden min-[460px]:inline text-[11px] text-[#7A756E] tracking-wider whitespace-nowrap truncate">
+                {t('app.subtitle')}
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <PWAInstallButton variant="compact" />
+            <div
+              role="group"
+              aria-label={t('app.langSwitcherLabel')}
+              className="inline-flex items-center p-0.5 rounded-[8px] border border-[#4A5D4E]/35 bg-[#EFECE2] shrink-0"
+            >
+              {SUPPORTED_LANGUAGES.map((langCode) => {
+                const isSelected = language === langCode;
+                return (
+                  <button
+                    key={langCode}
+                    type="button"
+                    onClick={() => setLanguage(langCode)}
+                    aria-pressed={isSelected}
+                    className={`min-h-[28px] px-1.5 rounded-[6px] text-[11px] whitespace-nowrap cursor-pointer transition-colors ${
+                      isSelected
+                        ? 'bg-[#4A5D4E] text-[#FFFDF9] font-semibold'
+                        : 'text-[#4A5D4E] hover:bg-[#E5E0D3]'
+                    }`}
+                  >
+                    {LANGUAGE_LABELS[langCode]}
+                  </button>
+                );
+              })}
+            </div>
             {authUserId ? (
-              <span className="text-xs text-[#7A756E] whitespace-nowrap">
+              <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[72px] truncate">
                 {userProfile.nickname}
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="min-h-[36px] px-2.5 rounded-[8px] text-xs text-[#5C6B54] hover:text-[#2C2A29] hover:bg-[#F3EFE6] font-medium whitespace-nowrap cursor-pointer transition-colors"
+                className="min-h-[34px] px-2 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap cursor-pointer transition-colors"
               >
-                登入帳號
+                {t('app.signIn')}
               </button>
             )}
           </div>
@@ -1061,7 +1088,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSyncError(null)}
-              aria-label="關閉同步錯誤提示"
+              aria-label={t('app.closeAlert')}
               className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#9E4737]/10 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -1079,7 +1106,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSafetyNotice(null)}
-              aria-label="關閉提示"
+              aria-label={t('app.closeAlert')}
               className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#5C6B54]/10 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -1093,6 +1120,7 @@ export default function App() {
             <DiaryWall
               diaries={visibleWallDiaries}
               currentUserId={authUserId}
+              writingDays={userProfile.writingDays}
               isLoading={isPublicWallLoading}
               todayDateStr={todayDateStr}
               activeFilter={activeFilter}
@@ -1169,7 +1197,7 @@ export default function App() {
             <IOSPwaGuide variant="footer" />
           </div>
           <div className="flex items-center justify-center gap-3 text-[11px] text-[#7A756E]">
-            <span>紙間微光 Paper Glimmer</span>
+            <span>{t('app.footerBrand')}</span>
             <span aria-hidden="true">·</span>
             <a
               href="/privacy"
@@ -1179,14 +1207,17 @@ export default function App() {
               }}
               className="text-[#5C6B54] hover:text-[#2C2A29] underline underline-offset-2 font-medium transition-colors"
             >
-              隱私權政策
+              {t('app.privacyPolicy')}
             </a>
           </div>
+          <p className="text-[11px] text-[#7A756E]/90 leading-relaxed max-w-[360px] mx-auto">
+            {t('app.footerTrustNote')}
+          </p>
         </footer>
 
         {/* Fixed Bottom 4-Tab Navigation Bar */}
         <nav
-          aria-label="主導覽列"
+          aria-label={t('nav.ariaLabel')}
           className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 h-[64px] bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E6E1D6] grid grid-cols-4 items-center"
         >
           {navItems.map((item) => {
@@ -1203,8 +1234,8 @@ export default function App() {
                   ) {
                     showSafetyFeedback(
                       item.key === 'write'
-                        ? '登入帳號後，即可寫下今日日記。'
-                        : '登入帳號後，即可使用心意連結與一對一聊天。',
+                        ? t('authPrompt.write')
+                        : t('authPrompt.connections'),
                     );
                     setIsAuthModalOpen(true);
                     return;
@@ -1229,7 +1260,9 @@ export default function App() {
                   {typeof item.badgeCount === 'number' &&
                     item.badgeCount > 0 && (
                       <span
-                        aria-label={`${item.badgeCount} 位待回應`}
+                        aria-label={t('nav.badgePending', {
+                          count: item.badgeCount,
+                        })}
                         className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#9E4737] text-[#FFFDF9] text-[10px] font-medium leading-[16px] text-center tabular-nums"
                       >
                         {item.badgeCount}

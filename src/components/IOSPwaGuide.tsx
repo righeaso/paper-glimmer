@@ -7,6 +7,7 @@ import {
   Share,
   Smartphone,
 } from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 
 interface IOSPwaGuideProps {
   variant?: 'footer' | 'modal' | 'card';
@@ -15,6 +16,7 @@ interface IOSPwaGuideProps {
 const APP_URL = 'https://paper-glimmer.vercel.app/';
 
 export function IOSPwaGuide({variant = 'footer'}: IOSPwaGuideProps) {
+  const {t} = useLanguage();
   // Default expanded on Home footer and My Notebook so instructions are visible right away,
   // and collapsible so they stay unobtrusive; collapsed by default inside AuthModal to keep login focused.
   const [isOpen, setIsOpen] = useState(variant !== 'modal');
@@ -53,11 +55,11 @@ export function IOSPwaGuide({variant = 'footer'}: IOSPwaGuideProps) {
                 : 'text-xs font-medium text-[#2C2A29] truncate'
             }
           >
-            iPhone 加入主畫面（PWA）安裝引導
+            {t('iosGuide.title')}
           </span>
         </span>
         <span className="inline-flex items-center gap-1 text-[11px] text-[#7A756E] shrink-0 whitespace-nowrap">
-          <span>{isOpen ? '收合' : '查看步驟'}</span>
+          <span>{isOpen ? t('iosGuide.collapse') : t('iosGuide.expand')}</span>
           {isOpen ? (
             <ChevronUp className="w-3.5 h-3.5" />
           ) : (
@@ -82,12 +84,12 @@ export function IOSPwaGuide({variant = 'footer'}: IOSPwaGuideProps) {
                 1
               </span>
               <div className="min-w-0">
-                <span>使用 iPhone 的 </span>
+                <span>{t('iosGuide.step1Pre')}</span>
                 <span className="inline-flex items-center gap-1 font-medium text-[#2C2A29]">
                   <Compass className="w-3.5 h-3.5 text-[#5C6B54] inline" />
-                  Safari 瀏覽器
+                  {t('iosGuide.step1Safari')}
                 </span>
-                <span> 開啟 </span>
+                <span>{t('iosGuide.step1Mid')}</span>
                 <a
                   href={APP_URL}
                   target="_blank"
@@ -104,12 +106,12 @@ export function IOSPwaGuide({variant = 'footer'}: IOSPwaGuideProps) {
                 2
               </span>
               <div>
-                點擊底部工具列的{' '}
+                {t('iosGuide.step2Pre')}
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-[#F3EFE6] border border-[#E6E1D6] font-medium text-[#2C2A29]">
                   <Share className="w-3 h-3 text-[#5C6B54]" />
-                  <span>分享</span>
-                </span>{' '}
-                圖示（方框向上箭頭）。
+                  <span>{t('iosGuide.step2Share')}</span>
+                </span>
+                {t('iosGuide.step2Post')}
               </div>
             </li>
 
@@ -118,12 +120,16 @@ export function IOSPwaGuide({variant = 'footer'}: IOSPwaGuideProps) {
                 3
               </span>
               <div>
-                往下滑選擇{' '}
+                {t('iosGuide.step3Pre')}
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-[#F3EFE6] border border-[#E6E1D6] font-medium text-[#2C2A29]">
                   <PlusSquare className="w-3 h-3 text-[#5C6B54]" />
-                  <span>加入主畫面</span>
-                </span>{' '}
-                並按右上角 <span className="font-medium text-[#2C2A29]">「新增」</span>，即可在桌面產生獨立 App 圖示全螢幕開啟。
+                  <span>{t('iosGuide.step3AddHome')}</span>
+                </span>
+                {t('iosGuide.step3Mid')}
+                <span className="font-medium text-[#2C2A29]">
+                  {t('iosGuide.step3Add')}
+                </span>
+                {t('iosGuide.step3Post')}
               </div>
             </li>
           </ol>
