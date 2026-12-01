@@ -8,6 +8,7 @@ import {
   ShieldBan,
   X,
 } from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 import {getSupabaseEnvDiagnostic} from '../lib/supabase';
 import {computeWritingDaysFromDiaries} from '../services/supabaseSync';
 import {BlockedUserItem, DiaryEntry, UserProfile} from '../types/diary';
@@ -26,6 +27,7 @@ interface MyNotebookTabProps {
   currentUserId: string | null;
   profile: UserProfile;
   myDiaries: DiaryEntry[];
+  guestDiaries?: DiaryEntry[];
   companionStats: CompanionProgressStats;
   selectedCompanion?: CompanionKey;
   onSelectCompanion?: (companion: CompanionKey) => void;
@@ -45,12 +47,14 @@ interface MyNotebookTabProps {
   ) => Promise<AuthActionResult>;
   onSignOut: () => Promise<void>;
   onManualSync: () => Promise<void>;
+  onReplayWelcomeHint?: () => void;
 }
 
 export function MyNotebookTab({
   currentUserId,
   profile,
   myDiaries,
+  guestDiaries = [],
   companionStats,
   selectedCompanion,
   onSelectCompanion,
@@ -66,7 +70,9 @@ export function MyNotebookTab({
   onSignUp,
   onSignOut,
   onManualSync,
+  onReplayWelcomeHint,
 }: MyNotebookTabProps) {
+  const {t} = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState(profile.nickname);
   const [bioDraft, setBioDraft] = useState(profile.bio);
@@ -144,6 +150,7 @@ export function MyNotebookTab({
   return (
     <section aria-label="我的本子" className="pt-4 space-y-5 pb-8">
       {!currentUserId ? (
+        <>
         <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
           <div className="space-y-1">
             <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
@@ -240,6 +247,31 @@ export function MyNotebookTab({
             </button>
           </form>
         </div>
+
+        {guestDiaries.length > 0 && (
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+                {t('notebook.guestLocalTitle', {count: guestDiaries.length})}
+              </h3>
+              <p className="text-xs text-[#7A756E] leading-relaxed">
+                {t('notebook.guestLocalHint')}
+              </p>
+            </div>
+            <div className="space-y-3">
+              {guestDiaries.map((diary) => (
+                <DiaryCard
+                  key={`guest-${diary.id}`}
+                  diary={{
+                    ...diary,
+                    authorName: t('notebook.guestAuthorLabel'),
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        </>
       ) : (
         <>
           {/* Profile Card */}
@@ -434,6 +466,18 @@ export function MyNotebookTab({
         <AndroidApkDownloadButton variant="card" />
         <IOSPwaGuide variant="card" />
       </div>
+
+      {onReplayWelcomeHint && (
+        <div className="pt-1 text-center">
+          <button
+            type="button"
+            onClick={onReplayWelcomeHint}
+            className="min-h-[36px] px-2 text-[11px] text-[#7A756E] hover:text-[#4A5D4E] underline underline-offset-2 transition-colors cursor-pointer"
+          >
+            {t('welcome.replayLink')}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

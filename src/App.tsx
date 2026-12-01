@@ -12,6 +12,7 @@ import {PrivacyPolicyPage} from './components/PrivacyPolicyPage';
 import {PWAInstallButton} from './components/PWAInstallButton';
 import {SafetyModals} from './components/SafetyModals';
 import {UnlockBanner} from './components/UnlockBanner';
+import {WelcomeHintCard} from './components/WelcomeHintCard';
 import {WriteDiary} from './components/WriteDiary';
 import {DEFAULT_EMPTY_PROFILE} from './data/diaryConstants';
 import {useLanguage} from './i18n/LanguageContext';
@@ -32,8 +33,17 @@ import {
   syncUpsertDiaryToSupabase,
 } from './services/supabaseSync';
 import {
+  GUEST_AUTHOR_ID,
+  getDiaryMergeFingerprint,
+  hasSeenWelcomeHint,
+  loadGuestDiaries,
+  loadMergedGuestMeta,
   loadUserCache,
+  markWelcomeHintSeen,
   purgeForeignUserCaches,
+  removeGuestDiariesByIds,
+  saveGuestDiaries,
+  saveMergedGuestMeta,
   saveUserBlockedUsersCache,
   saveUserConnectionsCache,
   saveUserDiariesCache,
@@ -82,6 +92,9 @@ function generateDiaryId(): string {
   });
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function isOwnedByActor(diary: DiaryEntry, actorId: string): boolean {
   return diary.authorId === actorId || diary.userId === actorId;
 }
@@ -126,6 +139,15 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [guestDiaries, setGuestDiaries] = useState<DiaryEntry[]>(() =>
+    loadGuestDiaries(),
+  );
+  const [mergeFeedback, setMergeFeedback] = useState<{
+    type: 'success' | 'error';
+    count: number;
+    errorDetail?: string;
+  } | null>(null);
+  const [isWelcomeVisible, setIsWelcomeVisible] = useState(false);
   const [selectedCompanion, setSelectedCompanion] = useState<CompanionKey>(() => {
     if (typeof window === 'undefined') return 'prince';
     try {
@@ -147,6 +169,8 @@ export default function App() {
   const unlockedConnectionsRef =
     useRef<UnlockedConnection[]>(unlockedConnections);
   unlockedConnectionsRef.current = unlockedConnections;
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const clearPendingTimers = useCallback(() => {
     if (bannerTimerRef.current) {
@@ -195,6 +219,7 @@ export default function App() {
       setSafetyNotice(null);
       setSyncError(null);
       setSyncNotice(null);
+      setMergeFeedback(null);
 
       if (!nextUserId) {
         setUserProfile(DEFAULT_EMPTY_PROFILE);
@@ -203,6 +228,7 @@ export default function App() {
         setPendingGlimmers([]);
         setUnlockedConnections([]);
         setBlockedUsers([]);
+        setGuestDiaries(loadGuestDiaries());
         return;
       }
 
@@ -280,6 +306,12 @@ export default function App() {
       }
       const localOwnedDiaries = Array.from(localMap.values());
 
+      // Check unmerged guest diaries in localStorage before reading cloud snapshot
+      const pendingGuestDiaries = loadGuestDiaries();
+      const mergedMeta = loadMergedGuestMeta(userId);
+      const mergedFingerprints = new Set(mergedMeta.fingerprints);
+      const mergedDiaryIds = new Set(mergedMeta.diaryIds);
+
       // Step 1: Fetch current remote snapshot
       const initialFetch = await loadUserSnapshotFromSupabase(
         userId,
@@ -292,18 +324,72 @@ export default function App() {
 
       if (initialFetch.error || !initialFetch.data) {
         setIsSyncing(false);
-        setSyncError(initialFetch.error || '無法讀取雲端資料');
+        const errMessage = initialFetch.error || '無法讀取雲端資料';
+        if (pendingGuestDiaries.length > 0) {
+          // Keep guest diaries untouched in localStorage when cloud fetch/merge fails
+          setMergeFeedback({
+            type: 'error',
+            count: pendingGuestDiaries.length,
+            errorDetail: errMessage,
+          });
+        } else {
+          setSyncError(errMessage);
+        }
         return;
       }
 
       let remoteData = initialFetch.data;
-      const remoteMyIds = new Set(
-        remoteData.diaries
-          .filter((d) => isOwnedByActor(d, userId))
-          .map((d) => d.id),
+      const remoteMyDiariesInitial = remoteData.diaries.filter((d) =>
+        isOwnedByActor(d, userId),
       );
+      const remoteMyIds = new Set(remoteMyDiariesInitial.map((d) => d.id));
 
-      // Step 2: Upload any local diaries of this user that aren't in Supabase yet
+      // Deduplicate pending guest diaries against remote diaries, local owned diaries, and previously merged fingerprints
+      const resolvedAuthorName =
+        remoteData.profile?.nickname || fallbackForUser.nickname;
+      const knownIdSet = new Set<string>([
+        ...remoteMyIds,
+        ...localOwnedDiaries.map((d) => d.id),
+        ...mergedDiaryIds,
+      ]);
+      const knownFingerprintSet = new Set<string>([
+        ...remoteMyDiariesInitial.map((d) => getDiaryMergeFingerprint(d)),
+        ...localOwnedDiaries.map((d) => getDiaryMergeFingerprint(d)),
+        ...mergedFingerprints,
+      ]);
+
+      const alreadyMergedGuestIds: string[] = [];
+      const guestsToUpload: {originalGuestId: string; entry: DiaryEntry}[] = [];
+
+      for (const guestEntry of pendingGuestDiaries) {
+        const fp = getDiaryMergeFingerprint(guestEntry);
+        if (knownIdSet.has(guestEntry.id) || knownFingerprintSet.has(fp)) {
+          alreadyMergedGuestIds.push(guestEntry.id);
+          mergedDiaryIds.add(guestEntry.id);
+          mergedFingerprints.add(fp);
+          continue;
+        }
+
+        const safeId = UUID_REGEX.test(guestEntry.id)
+          ? guestEntry.id
+          : generateDiaryId();
+        const authoredGuestDiary: DiaryEntry = {
+          ...guestEntry,
+          id: safeId,
+          authorId: userId,
+          userId,
+          authorName: resolvedAuthorName,
+          isMine: true,
+        };
+        knownIdSet.add(safeId);
+        knownFingerprintSet.add(fp);
+        guestsToUpload.push({
+          originalGuestId: guestEntry.id,
+          entry: authoredGuestDiary,
+        });
+      }
+
+      // Step 2: Upload any local owned diaries that aren't in Supabase yet
       const unsyncedLocalDiaries = localOwnedDiaries.filter(
         (d) => !remoteMyIds.has(d.id),
       );
@@ -328,8 +414,57 @@ export default function App() {
         return;
       }
 
+      // Step 2b: Upload new guest diaries into Supabase (preserve any failed guest entries in localStorage)
+      const succeededGuestEntries: DiaryEntry[] = [];
+      const succeededOriginalGuestIds: string[] = [];
+      const failedGuestItems: {
+        originalGuestId: string;
+        entry: DiaryEntry;
+        error: string;
+      }[] = [];
+
+      for (const item of guestsToUpload) {
+        const err = await syncUpsertDiaryToSupabase(
+          userId,
+          item.entry,
+          remoteData.profile ?? fallbackForUser,
+        );
+        if (err) {
+          failedGuestItems.push({...item, error: err});
+        } else {
+          succeededGuestEntries.push(item.entry);
+          succeededOriginalGuestIds.push(item.originalGuestId);
+          mergedDiaryIds.add(item.entry.id);
+          mergedDiaryIds.add(item.originalGuestId);
+          mergedFingerprints.add(getDiaryMergeFingerprint(item.entry));
+        }
+      }
+
+      if (activeAuthIdRef.current !== userId) {
+        return;
+      }
+
+      // Remove only deduplicated or successfully uploaded guest diaries; keep failed ones untouched!
+      const idsToClearFromGuestStorage = [
+        ...alreadyMergedGuestIds,
+        ...succeededOriginalGuestIds,
+      ];
+      if (idsToClearFromGuestStorage.length > 0) {
+        const remainingGuests = removeGuestDiariesByIds(
+          idsToClearFromGuestStorage,
+        );
+        setGuestDiaries(remainingGuests);
+      } else {
+        setGuestDiaries(loadGuestDiaries());
+      }
+
+      saveMergedGuestMeta(userId, {
+        fingerprints: Array.from(mergedFingerprints),
+        diaryIds: Array.from(mergedDiaryIds),
+      });
+
       // Re-fetch from Supabase if new diaries were uploaded so server timestamps/state match
-      if (uploadedCount > 0) {
+      if (uploadedCount > 0 || succeededGuestEntries.length > 0) {
         const refreshed = await loadUserSnapshotFromSupabase(
           userId,
           fallbackForUser,
@@ -344,7 +479,7 @@ export default function App() {
 
       setIsSyncing(false);
 
-      // Step 3: Merge remote + any still-unsynced local diaries (never wipe local!)
+      // Step 3: Merge remote + any still-unsynced local diaries + newly merged guest diaries (never wipe local!)
       const remoteMyDiaries = remoteData.diaries.filter((d) =>
         isOwnedByActor(d, userId),
       );
@@ -352,8 +487,15 @@ export default function App() {
       const remainingLocalOnly = localOwnedDiaries.filter(
         (d) => !remoteIdsAfterUpload.has(d.id),
       );
+      const mergedGuestFallback = succeededGuestEntries.filter(
+        (d) => !remoteIdsAfterUpload.has(d.id),
+      );
 
-      const mergedMyDiaries = [...remainingLocalOnly, ...remoteMyDiaries];
+      const mergedMyDiaries = [
+        ...mergedGuestFallback,
+        ...remainingLocalOnly,
+        ...remoteMyDiaries,
+      ];
       const otherRemoteDiaries = remoteData.diaries.filter(
         (d) => !isOwnedByActor(d, userId),
       );
@@ -377,7 +519,27 @@ export default function App() {
 
       setPendingGlimmers(remoteData.incomingGlimmers);
 
-      if (uploadError) {
+      if (succeededGuestEntries.length > 0) {
+        void syncProfileToSupabase(userId, resolvedProfile);
+      }
+
+      if (failedGuestItems.length > 0) {
+        setMergeFeedback({
+          type: 'error',
+          count: failedGuestItems.length,
+          errorDetail: failedGuestItems[0].error,
+        });
+      } else if (succeededGuestEntries.length > 0) {
+        setMergeFeedback({
+          type: 'success',
+          count: succeededGuestEntries.length,
+        });
+        setSyncNotice(
+          tRef.current('sync.guestMergedSuccess', {
+            count: succeededGuestEntries.length,
+          }),
+        );
+      } else if (uploadError) {
         setSyncError(uploadError);
       } else if (showSuccessNotice) {
         setSyncNotice(
@@ -405,7 +567,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      if (!hasSeenWelcomeHint()) {
+        setIsWelcomeVisible(true);
+      }
+      return;
+    }
 
     let mounted = true;
     supabase.auth.getSession().then(({data: {session}}) => {
@@ -425,6 +592,9 @@ export default function App() {
       if (nextId) {
         void syncFromCloud(nextId, metaNickname, false, nextEmail);
       } else {
+        if (!hasSeenWelcomeHint()) {
+          setIsWelcomeVisible(true);
+        }
         void loadPublicWall();
       }
     });
@@ -449,6 +619,8 @@ export default function App() {
         resetStateForAccount(nextId, metaNickname, nextEmail);
         if (nextId) {
           setIsAuthModalOpen(false);
+          markWelcomeHintSeen();
+          setIsWelcomeVisible(false);
           void syncFromCloud(nextId, metaNickname, false, nextEmail);
         } else {
           void loadPublicWall();
@@ -468,6 +640,17 @@ export default function App() {
     };
   }, [clearPendingTimers]);
 
+  const handleDismissWelcome = useCallback(() => {
+    markWelcomeHintSeen();
+    setIsWelcomeVisible(false);
+  }, []);
+
+  const handleStartWritingFromWelcome = useCallback(() => {
+    markWelcomeHintSeen();
+    setIsWelcomeVisible(false);
+    setActiveTab('write');
+  }, []);
+
   const showUnlockBanner = useCallback(
     (partnerId: string, partnerName: string) => {
       setBannerInfo({partnerId, partnerName});
@@ -482,11 +665,15 @@ export default function App() {
   );
 
   const todayDateStr = formatTodayDateKey();
+  const mergedGuestIdSet = authUserId
+    ? new Set(loadMergedGuestMeta(authUserId).diaryIds)
+    : new Set<string>();
 
   const todaysDiary = authUserId
     ? myDiaries.find(
         (d) =>
           isOwnedByActor(d, authUserId) &&
+          !mergedGuestIdSet.has(d.id) &&
           (d.publishedDate === todayDateStr || d.entryDate === todayDateStr),
       ) ?? null
     : null;
@@ -597,8 +784,26 @@ export default function App() {
     mood: MoodTag;
   }) => {
     if (!authUserId) {
-      showSafetyFeedback(t('authPrompt.write'));
-      setIsAuthModalOpen(true);
+      const newId = generateDiaryId();
+      const timeStr = `今天 ${formatCurrentTime()}`;
+      const guestEntry: DiaryEntry = {
+        id: newId,
+        authorId: GUEST_AUTHOR_ID,
+        authorName: t('notebook.guestAuthorLabel'),
+        createdAt: timeStr,
+        publishedDate: todayDateStr,
+        entryDate: todayDateStr,
+        updatedAt: timeStr,
+        isEdited: false,
+        mood,
+        title,
+        content,
+        isMine: true,
+        receivedReactions: [],
+      };
+      const nextGuestDiaries = [guestEntry, ...guestDiaries];
+      setGuestDiaries(nextGuestDiaries);
+      saveGuestDiaries(nextGuestDiaries);
       return;
     }
 
@@ -858,7 +1063,7 @@ export default function App() {
     setAuthUserId(null);
     setAuthEmail(null);
     resetStateForAccount(null);
-    if (activeTab === 'write' || activeTab === 'connections') {
+    if (activeTab === 'connections') {
       setActiveTab('wall');
     }
     if (supabase) {
@@ -1079,7 +1284,7 @@ export default function App() {
         <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
-              src="/icon.png?v=3"
+              src="/prince-icon.png"
               alt={t('app.title')}
               className="w-8 h-8 rounded-lg object-cover shrink-0"
             />
@@ -1142,13 +1347,42 @@ export default function App() {
             className="bg-[#9E4737]/10 border-b border-[#9E4737]/25 px-4 py-2.5 flex items-start justify-between gap-2 text-xs text-[#9E4737]"
           >
             <span className="leading-relaxed break-all">
-              {syncError}（已為您安全保留本機資料）
+              {t('sync.cloudErrorPreserveLocal', {error: syncError})}
             </span>
             <button
               type="button"
               onClick={() => setSyncError(null)}
               aria-label={t('app.closeAlert')}
               className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#9E4737]/10 shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Guest Local Diaries Auto-Merge Notice / Error */}
+        {mergeFeedback && (
+          <div
+            role={mergeFeedback.type === 'error' ? 'alert' : 'status'}
+            className={`border-b px-4 py-2.5 flex items-start justify-between gap-2 text-xs ${
+              mergeFeedback.type === 'error'
+                ? 'bg-[#9E4737]/10 border-[#9E4737]/25 text-[#9E4737]'
+                : 'bg-[#EFECE2] border-[#4A5D4E]/30 text-[#4A5D4E]'
+            }`}
+          >
+            <span className="leading-relaxed">
+              {mergeFeedback.type === 'error'
+                ? t('sync.guestMergeCloudError', {
+                    count: mergeFeedback.count,
+                    error: mergeFeedback.errorDetail ?? '',
+                  })
+                : t('sync.guestMergedSuccess', {count: mergeFeedback.count})}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMergeFeedback(null)}
+              aria-label={t('app.closeAlert')}
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-black/5 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1194,11 +1428,7 @@ export default function App() {
               onOpenPartnerChat={handleOpenPartnerChat}
               onUpdateTodaysDiary={handleUpdateTodaysDiary}
               onGoToWriteOrSignIn={() => {
-                if (authUserId) {
-                  setActiveTab('write');
-                } else {
-                  setIsAuthModalOpen(true);
-                }
+                setActiveTab('write');
               }}
               onOpenSignIn={() => setIsAuthModalOpen(true)}
               onReportAuthor={handleRequestReport}
@@ -1211,9 +1441,11 @@ export default function App() {
               isAuthenticated={Boolean(authUserId)}
               todayDateStr={todayDateStr}
               todaysDiary={todaysDiary}
+              guestDiaryCount={guestDiaries.length}
               onPublishDiary={handlePublishDiary}
               onUpdateTodaysDiary={handleUpdateTodaysDiary}
               onGoToSignIn={() => setIsAuthModalOpen(true)}
+              onViewLocalNotebook={() => setActiveTab('notebook')}
             />
           )}
 
@@ -1235,6 +1467,7 @@ export default function App() {
               currentUserId={authUserId}
               profile={userProfile}
               myDiaries={myDiaries}
+              guestDiaries={guestDiaries}
               companionStats={companionStats}
               selectedCompanion={selectedCompanion}
               onSelectCompanion={handleSelectCompanion}
@@ -1250,6 +1483,7 @@ export default function App() {
               onSignUp={handleSignUp}
               onSignOut={handleSignOut}
               onManualSync={handleManualSync}
+              onReplayWelcomeHint={() => setIsWelcomeVisible(true)}
             />
           )}
         </main>
@@ -1292,15 +1526,8 @@ export default function App() {
                 key={item.key}
                 type="button"
                 onClick={() => {
-                  if (
-                    !authUserId &&
-                    (item.key === 'write' || item.key === 'connections')
-                  ) {
-                    showSafetyFeedback(
-                      item.key === 'write'
-                        ? t('authPrompt.write')
-                        : t('authPrompt.connections'),
-                    );
+                  if (!authUserId && item.key === 'connections') {
+                    showSafetyFeedback(t('authPrompt.connections'));
                     setIsAuthModalOpen(true);
                     return;
                   }
@@ -1344,6 +1571,13 @@ export default function App() {
             );
           })}
         </nav>
+
+        {/* Compact First-Visit Welcome Hint Card */}
+        <WelcomeHintCard
+          isOpen={isWelcomeVisible}
+          onDismiss={handleDismissWelcome}
+          onStartWriting={handleStartWritingFromWelcome}
+        />
       </div>
     </div>
   );

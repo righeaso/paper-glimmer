@@ -226,6 +226,52 @@ const zhTW = {
   'pwa.desktopStep3':
     '若已安裝完成，可直接在電腦桌面、開始功能表或應用程式列中開啟獨立視窗。',
   'pwa.desktopGotIt': '我知道了',
+
+  // Write Diary & Guest Local Mode
+  'write.ariaLabel': '寫下今日日記',
+  'write.guestNotice':
+    '目前為未登入本機寫作模式：日記會先暫存於此裝置，註冊或登入後將自動合併至您的帳號。',
+  'write.guestSignInBtn': '登入 / 註冊並合併',
+  'write.guestCountBadge': '本機已暫存 {count} 篇',
+  'write.titleCreate': '寫下今日日記',
+  'write.titleEdit': '修訂今日日記',
+  'write.subtitleMember': '{date} · 每日限發布一篇，當日可隨時修訂',
+  'write.subtitleGuest': '{date} · 未登入將暫存本機，登入後自動合併計算',
+  'write.changePrompt': '換個靈感',
+  'write.promptPrefix': '靈感提示：',
+  'write.moodLabel': '今天的心情標籤',
+  'write.titleLabel': '日記標題',
+  'write.titlePlaceholder': '給今天的一句短題…',
+  'write.contentLabel': '日記內文',
+  'write.contentPlaceholder': '把今天想說卻沒說出口的話，安靜地寫在紙上…',
+  'write.errorTitle': '請為今天的日記寫下一個標題。',
+  'write.errorContent': '請寫下今天想留給自己或世界的一段話。',
+  'write.updatedCloudNotice': '已更新今日日記並同步至雲端。',
+  'write.guestSavedNotice':
+    '已將這篇日記暫存於本機（共 {count} 篇），登入或註冊後將自動合併至您的帳號。',
+  'write.submitUpdate': '儲存今日修訂',
+  'write.submitPublishMember': '發布今日日記',
+  'write.submitPublishGuest': '暫存本機日記',
+  'write.viewLocalNotebook': '前往我的本子查看 →',
+
+  // Guest Local Notebook & Auto-Merge Feedback
+  'notebook.guestLocalTitle': '尚未合併的本機日記（{count}）',
+  'notebook.guestLocalHint':
+    '以下日記目前暫存於此瀏覽器。完成註冊或登入後，將自動合併寫入您的帳號並納入微光夥伴計算。',
+  'notebook.guestAuthorLabel': '訪客本機日記',
+  'sync.guestMergedSuccess':
+    '已為您將先前寫下的 {count} 篇本機日記合併至帳號，微光夥伴進度已同步更新。',
+  'sync.guestMergeCloudError':
+    '合併寫入雲端時發生錯誤（{error}），已為您完整保留 {count} 篇本機日記不刪除，請稍後點擊「立即雲端同步」重試。',
+  'sync.cloudErrorPreserveLocal': '{error}（已為您安全保留本機資料）',
+
+  // First-Visit Welcome Hint Card
+  'welcome.ariaLabel': '紙間微光新手小提示',
+  'welcome.title': '給剛來到紙間的你',
+  'welcome.body': '寫 3 篇日記就能喚醒 B612 小王子陪你書寫',
+  'welcome.startWriteBtn': '開始寫日記',
+  'welcome.dismissBtn': '我知道了',
+  'welcome.replayLink': '重看新手提示',
 } as const;
 
 export type TranslationKey = keyof typeof zhTW;
@@ -454,6 +500,54 @@ const en: Partial<Record<TranslationKey, string>> = {
   'pwa.desktopStep3':
     'If already installed, launch Paper Glimmer anytime from your Desktop, Start menu, or Dock.',
   'pwa.desktopGotIt': 'Got it',
+
+  // Write Diary & Guest Local Mode
+  'write.ariaLabel': 'Write Today’s Diary',
+  'write.guestNotice':
+    'Guest local mode: your diary is stored on this device and will automatically merge into your account after you sign in or sign up.',
+  'write.guestSignInBtn': 'Sign In / Merge',
+  'write.guestCountBadge': '{count} saved locally',
+  'write.titleCreate': 'Write Today’s Diary',
+  'write.titleEdit': 'Edit Today’s Diary',
+  'write.subtitleMember': '{date} · One entry per day, editable anytime today',
+  'write.subtitleGuest':
+    '{date} · Saved locally while signed out; auto-merges on sign-in',
+  'write.changePrompt': 'New Prompt',
+  'write.promptPrefix': 'Prompt: ',
+  'write.moodLabel': 'Today’s Mood',
+  'write.titleLabel': 'Diary Title',
+  'write.titlePlaceholder': 'A short title for today…',
+  'write.contentLabel': 'Diary Content',
+  'write.contentPlaceholder':
+    'Write down the quiet words you kept to yourself today…',
+  'write.errorTitle': 'Please write a title for today’s diary.',
+  'write.errorContent': 'Please write something for today’s diary.',
+  'write.updatedCloudNotice': 'Updated today’s diary and synced to cloud.',
+  'write.guestSavedNotice':
+    'Saved locally ({count} total). It will automatically merge into your account once you sign in or register.',
+  'write.submitUpdate': 'Save Today’s Edit',
+  'write.submitPublishMember': 'Publish Today’s Diary',
+  'write.submitPublishGuest': 'Save Diary Locally',
+  'write.viewLocalNotebook': 'View in My Notebook →',
+
+  // Guest Local Notebook & Auto-Merge Feedback
+  'notebook.guestLocalTitle': 'Local Guest Diaries ({count})',
+  'notebook.guestLocalHint':
+    'These entries are currently stored in this browser. When you sign in or register, they will merge automatically into your account and count toward companion progress.',
+  'notebook.guestAuthorLabel': 'Guest Local Entry',
+  'sync.guestMergedSuccess':
+    'Merged {count} previously saved local diary entries into your account and updated your companion progress.',
+  'sync.guestMergeCloudError':
+    'Cloud merge failed ({error}). Your {count} local diary entries are kept safe on this device—please retry with Sync Now later.',
+  'sync.cloudErrorPreserveLocal': '{error} (Local data safely preserved)',
+
+  // First-Visit Welcome Hint Card
+  'welcome.ariaLabel': 'First-visit welcome hint',
+  'welcome.title': 'A Quiet First Goal',
+  'welcome.body': 'Write 3 diaries to awaken the Little Prince of B612 beside you.',
+  'welcome.startWriteBtn': 'Start Writing',
+  'welcome.dismissBtn': 'Got It',
+  'welcome.replayLink': 'View welcome tip',
 };
 
 const ja: Partial<Record<TranslationKey, string>> = {
@@ -679,6 +773,54 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'pwa.desktopStep3':
     'すでに導入済みの場合は、デスクトップやスタートメニュー、Dock から専用アプリとして開けます。',
   'pwa.desktopGotIt': 'わかりました',
+
+  // Write Diary & Guest Local Mode
+  'write.ariaLabel': '今日の日記を書く',
+  'write.guestNotice':
+    'ゲスト保存モード：日記はこの端末に一時保存され、ログインまたは新規登録後にアカウントへ自動統合されます。',
+  'write.guestSignInBtn': 'ログインして統合',
+  'write.guestCountBadge': '端末保存 {count} 件',
+  'write.titleCreate': '今日の日記を書く',
+  'write.titleEdit': '今日の日記を編集',
+  'write.subtitleMember':
+    '{date} · 1日1件まで投稿でき、当日はいつでも編集できます',
+  'write.subtitleGuest':
+    '{date} · 未ログイン時は端末に一時保存され、ログイン後に自動統合されます',
+  'write.changePrompt': '別のヒント',
+  'write.promptPrefix': 'ヒント：',
+  'write.moodLabel': '今日の気分タグ',
+  'write.titleLabel': '日記のタイトル',
+  'write.titlePlaceholder': '今日のひとことタイトル…',
+  'write.contentLabel': '日記の本文',
+  'write.contentPlaceholder': '今日言えなかった想いを、静かに紙の上へ…',
+  'write.errorTitle': '今日の日記のタイトルを入力してください。',
+  'write.errorContent': '今日のことばを少しだけ書いてみてください。',
+  'write.updatedCloudNotice': '今日の日記を更新し、クラウドへ同期しました。',
+  'write.guestSavedNotice':
+    '日記を端末に一時保存しました（計 {count} 件）。ログインまたは新規登録後にアカウントへ自動統合されます。',
+  'write.submitUpdate': '今日の編集を保存',
+  'write.submitPublishMember': '今日の日記を投稿',
+  'write.submitPublishGuest': '端末に日記を保存',
+  'write.viewLocalNotebook': 'マイノートで確認 →',
+
+  // Guest Local Notebook & Auto-Merge Feedback
+  'notebook.guestLocalTitle': '未統合のローカル日記（{count}）',
+  'notebook.guestLocalHint':
+    '以下の日記は現在このブラウザに一時保存されています。ログインまたは新規登録すると自動的にアカウントへ統合され、ともしびの仲間の進捗に反映されます。',
+  'notebook.guestAuthorLabel': 'ゲスト端末保存',
+  'sync.guestMergedSuccess':
+    '以前に作成した {count} 件のローカル日記をアカウントへ統合し、ともしびの仲間の進捗を更新しました。',
+  'sync.guestMergeCloudError':
+    'クラウドへの統合時にエラーが発生しました（{error}）。{count} 件のローカル日記は削除せず保持しています。時間をおいて「今すぐ同期」をお試しください。',
+  'sync.cloudErrorPreserveLocal': '{error}（ローカルデータは安全に保持されています）',
+
+  // First-Visit Welcome Hint Card
+  'welcome.ariaLabel': 'はじめての方へのガイド',
+  'welcome.title': 'はじめての方へ',
+  'welcome.body': '日記を3つ書くと、B612の星の王子さまがそばで寄り添ってくれます。',
+  'welcome.startWriteBtn': '日記を書く',
+  'welcome.dismissBtn': 'わかりました',
+  'welcome.replayLink': 'はじめの案内を見る',
 };
 
 export const translations: Record<
