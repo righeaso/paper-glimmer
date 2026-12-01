@@ -29,13 +29,13 @@ interface CompanionPlacement {
 const SCENE_PLACEMENTS: readonly CompanionPlacement[] = [
   {
     key: 'fox',
-    style: {left: '18.5%', bottom: '24%', width: '9.8%'},
+    style: {left: '13.5%', bottom: '24%', width: '8.5%'},
     zIndex: 2,
     hasTableShadow: true,
   },
   {
     key: 'rose',
-    style: {left: '83.5%', bottom: '55%', width: '8.2%'},
+    style: {left: '88.5%', bottom: '65%', width: '7.0%'},
     zIndex: 2,
     hasTableShadow: false,
   },
@@ -137,7 +137,10 @@ export function CompanionScene({
 }: CompanionSceneProps) {
   const unlocked = getUnlockedCompanions(stats);
   const unlockedSet = new Set<CompanionKey>(unlocked);
-  const stage = getCompanionStage(stats.diaryCount);
+  const stage = getCompanionStage(stats.isLoggedIn ? stats.diaryCount : 0);
+  const visiblePlacements = SCENE_PLACEMENTS.filter((p) =>
+    unlockedSet.has(p.key),
+  );
 
   if (variant === 'mobile-embedded') {
     return (
@@ -148,7 +151,7 @@ export function CompanionScene({
           draggable={false}
           className="w-full h-full object-cover select-none pointer-events-none"
         />
-        {SCENE_PLACEMENTS.filter((p) => unlockedSet.has(p.key)).map((p) => (
+        {visiblePlacements.map((p) => (
           <CompanionSprite
             key={`${p.key}-${stage}`}
             companion={p.key}
@@ -164,7 +167,7 @@ export function CompanionScene({
 
   return (
     <div
-      aria-hidden={unlocked.length === 0}
+      aria-hidden={visiblePlacements.length === 0}
       className="hidden sm:flex fixed inset-0 z-0 overflow-hidden pointer-events-none items-center justify-center bg-[#E9E2D4]"
     >
       <div
@@ -180,7 +183,7 @@ export function CompanionScene({
           draggable={false}
           className="w-full h-full object-cover select-none pointer-events-none"
         />
-        {SCENE_PLACEMENTS.filter((p) => unlockedSet.has(p.key)).map((p) => (
+        {visiblePlacements.map((p) => (
           <CompanionSprite
             key={`${p.key}-${stage}`}
             companion={p.key}
