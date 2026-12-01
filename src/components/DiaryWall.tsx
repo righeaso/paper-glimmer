@@ -122,8 +122,6 @@ export function DiaryWall({
     [lang, t],
   );
 
-  // Use real public diaries when available (preserving original title/content if no field exists for current lang);
-  // fall back to 3 dynamically localized demo diaries for unauthenticated visitors when no DB rows exist.
   const usingDemoDiaries = isGuest && diaries.length === 0 && !isLoading;
   const localizedSourceDiaries = useMemo(
     () =>

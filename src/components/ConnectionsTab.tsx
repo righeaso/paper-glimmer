@@ -63,9 +63,11 @@ export function ConnectionsTab({
   };
 
   if (activeChat) {
-
     return (
-      <section aria-label="專屬對話空間" className="pt-2 flex flex-col min-h-[calc(100vh-160px)]">
+      <section
+        aria-label="專屬對話空間"
+        className="pt-2 flex flex-col min-h-[calc(100vh-160px)]"
+      >
         {/* Chat Sub-Header */}
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6E1D6]">
           <div className="flex items-center gap-2 min-w-0">
@@ -121,47 +123,31 @@ export function ConnectionsTab({
           </div>
         </div>
 
-        {/* Encounter Dual-Diary Summary Header */}
-        <div className="mt-3 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 space-y-3 shadow-[0_2px_10px_rgba(44,42,41,0.025)]">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#9E4737]">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>你們因彼此的日記而相遇</span>
+        {/* Mutual Glimmer Context Card */}
+        <div className="mt-3 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[10px] p-3.5 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2 text-[#5C6B54] font-medium">
+            <span>彼此留下的微光印記</span>
+            <button
+              type="button"
+              onClick={() => onJumpToDiary(activeChat.theirDiaryId)}
+              className="text-[11px] underline underline-offset-2 text-[#5C6B54] hover:text-[#2C2A29] cursor-pointer"
+            >
+              重讀對方日記
+            </button>
           </div>
-
-          <div className="grid grid-cols-1 gap-2.5">
-            <div className="bg-[#F9F7F2] rounded-[8px] p-3 border border-[#E6E1D6]/70">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#7A756E] mb-1">
-                <span>你的日記 ·《{activeChat.myDiaryTitle}》</span>
-                <span className="text-[#5C6B54] font-medium shrink-0">
-                  對方回應：{getReactionLabelWithEmoji(activeChat.partnerReactionToMe)}
-                </span>
-              </div>
-              <p className="font-serif text-xs text-[#2C2A29]/85 line-clamp-2 leading-relaxed">
-                {activeChat.myDiaryExcerpt}
-              </p>
-            </div>
-
-            <div className="bg-[#F9F7F2] rounded-[8px] p-3 border border-[#E6E1D6]/70">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#7A756E] mb-1">
-                <span>{activeChat.partnerName} 的日記 ·《{activeChat.theirDiaryTitle}》</span>
-                <span className="text-[#9E4737] font-medium shrink-0">
-                  你回應：{getReactionLabelWithEmoji(activeChat.myReactionToThem)}
-                </span>
-              </div>
-              <p className="font-serif text-xs text-[#2C2A29]/85 line-clamp-2 leading-relaxed">
-                {activeChat.theirDiaryExcerpt}
-              </p>
-            </div>
-          </div>
+          <p className="text-[#7A756E] leading-relaxed">
+            對方對你的〈{activeChat.myDiaryTitle}〉送出「
+            {getReactionLabelWithEmoji(activeChat.partnerReactionToMe)}」；你對〈
+            {activeChat.theirDiaryTitle}〉送出「
+            {getReactionLabelWithEmoji(activeChat.myReactionToThem)}」。
+          </p>
         </div>
 
         {/* Messages Thread */}
-        <div className="flex-1 py-4 space-y-3">
+        <div className="flex-1 py-4 space-y-3 overflow-y-auto">
           {activeChat.messages.length === 0 ? (
-            <div className="py-6 text-center">
-              <p className="font-serif text-sm text-[#7A756E]">
-                從那篇打動彼此的日記開始，寫下第一句問候吧。
-              </p>
+            <div className="text-center py-8 text-xs text-[#7A756E] font-serif">
+              你們已經交換了微光，寫下第一句安靜的問候吧。
             </div>
           ) : (
             activeChat.messages.map((msg) => {
@@ -169,140 +155,114 @@ export function ConnectionsTab({
               return (
                 <div
                   key={msg.id}
-                  className={`flex flex-col ${
-                    isMe ? 'items-end' : 'items-start'
-                  }`}
+                  className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[82%] rounded-[12px] px-4 py-2.5 text-[14px] leading-relaxed ${
+                    className={`max-w-[82%] rounded-[12px] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ${
                       isMe
                         ? 'bg-[#5C6B54] text-[#FFFDF9]'
-                        : 'bg-[#FFFDF9] border border-[#E6E1D6] text-[#2C2A29] font-serif'
+                        : 'bg-[#FFFDF9] border border-[#E6E1D6] text-[#2C2A29]'
                     }`}
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[10px] text-[#7A756E] mt-1 px-1 tabular-nums">
-                    {msg.timestamp}
-                  </span>
+                  {msg.timestamp && (
+                    <span className="mt-1 text-[10px] text-[#7A756E] px-1 tabular-nums">
+                      {msg.timestamp}
+                    </span>
+                  )}
                 </div>
               );
             })
           )}
-
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Message Input */}
+        {/* Message Composer */}
         <form
           onSubmit={handleSubmitMessage}
-          className="sticky bottom-[76px] pt-2 pb-1 bg-[#F9F7F2]"
+          className="pt-2 pb-16 flex items-center gap-2 border-t border-[#E6E1D6]/80"
         >
-          <div className="flex items-center gap-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-1.5 shadow-[0_2px_10px_rgba(44,42,41,0.03)]">
-            <label htmlFor="chat-input" className="sr-only">
-              輸入訊息
-            </label>
-            <input
-              id="chat-input"
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={`寫一則訊息給 ${activeChat.partnerName}…`}
-              className="flex-1 min-h-[40px] px-3 bg-transparent text-[14px] text-[#2C2A29] placeholder:text-[#B5AEA4] focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim()}
-              aria-label="傳送訊息"
-              className="min-w-[44px] min-h-[40px] px-3.5 rounded-[9px] bg-[#9E4737] disabled:bg-[#E6E1D6] text-[#FFFDF9] disabled:text-[#7A756E] flex items-center justify-center gap-1.5 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>寄出</span>
-            </button>
-          </div>
+          <input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="寫一句溫暖的訊息…"
+            className="flex-1 min-h-[42px] px-3.5 rounded-[10px] border border-[#E6E1D6] bg-[#FFFDF9] text-sm text-[#2C2A29] placeholder:text-[#B5AEA4] focus:outline-none focus:border-[#5C6B54]"
+          />
+          <button
+            type="submit"
+            disabled={!draft.trim()}
+            aria-label="送出訊息"
+            className="min-w-[44px] min-h-[42px] px-3.5 rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-45 text-[#FFFDF9] inline-flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <Send className="w-4 h-4" />
+          </button>
         </form>
       </section>
     );
   }
 
   return (
-    <section aria-label="心意連結" className="pt-3 space-y-7">
-      {/* Upper Section: 待回應的微光 */}
-      <div>
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
-            待回應的微光
+    <section aria-label="心意連結" className="pt-4 space-y-6 pb-8">
+      {/* Pending Incoming Glimmers */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-[#5C6B54]" />
+          <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+            收到的微光回應
           </h2>
-          <span className="text-xs text-[#7A756E] tabular-nums">
-            {pendingGlimmers.length} 位筆友曾駐足
-          </span>
         </div>
 
         {pendingGlimmers.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 text-center">
-            <p className="text-sm text-[#7A756E] leading-relaxed">
-              目前沒有等待回應的單向微光，去日記牆看看其他人的故事吧。
-            </p>
+          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 text-center text-xs text-[#7A756E] leading-relaxed">
+            目前沒有待回應的微光。寫下日記並對有共鳴的文章送出回應，就有機會開啟一對一對話。
           </div>
         ) : (
           <div className="space-y-2.5">
-            {pendingGlimmers.map((glimmer) => (
-              <button
-                key={glimmer.fromAuthorId}
-                type="button"
-                onClick={() => onJumpToDiary(glimmer.theirDiaryId)}
-                className="w-full text-left bg-[#FFFDF9] hover:bg-[#FAF7F0] border border-[#E6E1D6] rounded-[12px] p-4 shadow-[0_2px_10px_rgba(44,42,41,0.025)] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+            {pendingGlimmers.map((item) => (
+              <div
+                key={`${item.fromAuthorId}-${item.myDiaryId}`}
+                className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(44,42,41,0.02)]"
               >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="font-medium text-[#2C2A29] text-[14px]">
-                      {glimmer.fromAuthorName}
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="font-medium text-[#2C2A29]">
+                      {item.fromAuthorName}
                     </span>
-                    <span className="text-[#7A756E]" aria-hidden="true">
-                      ·
+                    <span className="text-[#5C6B54]">
+                      送出了 {getReactionLabelWithEmoji(item.reaction)}
                     </span>
-                    <span className="text-[#7A756E]">{glimmer.reactedAt}</span>
                   </div>
-                  <p className="text-xs text-[#5C6B54] truncate">
-                    對你的《{glimmer.myDiaryTitle}》送出{' '}
-                    {getReactionLabelWithEmoji(glimmer.reaction)}
-                  </p>
-                  <p className="text-[11px] text-[#7A756E]">
-                    點擊前往閱讀對方的日記，若也有共鳴即可開啟對話
+                  <p className="text-[11px] text-[#7A756E] truncate">
+                    給你的〈{item.myDiaryTitle}〉 · {item.reactedAt}
                   </p>
                 </div>
-                <div className="shrink-0 flex items-center gap-1 text-xs font-medium text-[#9E4737]">
-                  <span>去讀日記</span>
-                  <ChevronRight className="w-4 h-4" />
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onJumpToDiary(item.theirDiaryId)}
+                  className="min-h-[36px] px-3 rounded-[8px] bg-[#EFECE2] hover:bg-[#E5E0D3] text-[#4A5D4E] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                >
+                  去讀他的日記
+                </button>
+              </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Lower Section: 已雙向解鎖的對話 */}
-      <div>
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
-            已雙向解鎖的對話
+      {/* Unlocked Mutual Connections */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-1.5">
+          <Feather className="w-4 h-4 text-[#9E4737]" />
+          <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+            已開啟的一對一筆友
           </h2>
-          <span className="text-xs text-[#7A756E] tabular-nums">
-            {unlockedConnections.length} 間對話室
-          </span>
         </div>
 
         {unlockedConnections.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 text-center space-y-2">
-            <div className="w-9 h-9 rounded-full bg-[#F3EFE6] text-[#7A756E] flex items-center justify-center mx-auto">
-              <Feather className="w-4 h-4" />
-            </div>
-            <p className="font-serif text-[14px] text-[#2C2A29]">
-              還沒有已解鎖的專屬對話
-            </p>
-            <p className="text-xs text-[#7A756E] leading-relaxed max-w-[300px] mx-auto">
-              當你與另一位寫作者彼此回應對方的日記時，專屬的對話空間就會在這裡靜靜開啟。
-            </p>
+          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 text-center text-xs text-[#7A756E] leading-relaxed">
+            尚未解鎖雙向對話。當你與某位作者彼此送出心意回應後，這裡會為你們保留專屬的書信對話空間。
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -313,21 +273,21 @@ export function ConnectionsTab({
                   key={conn.partnerId}
                   type="button"
                   onClick={() => onSelectPartner(conn.partnerId)}
-                  className="w-full text-left bg-[#FFFDF9] hover:bg-[#FAF7F0] border border-[#E6E1D6] rounded-[12px] p-4 shadow-[0_2px_10px_rgba(44,42,41,0.025)] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                  className="w-full text-left bg-[#FFFDF9] border border-[#E6E1D6] hover:border-[#5C6B54]/50 rounded-[12px] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(44,42,41,0.02)] cursor-pointer transition-colors"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-serif font-semibold text-[15px] text-[#2C2A29]">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-serif text-[15px] font-semibold text-[#2C2A29] truncate">
                         {conn.partnerName}
                       </span>
-                      <span className="text-[11px] text-[#7A756E] tabular-nums shrink-0">
-                        {lastMsg ? lastMsg.timestamp : conn.unlockedAt}
+                      <span className="text-[11px] text-[#7A756E]">
+                        {conn.unlockedAt}
                       </span>
                     </div>
                     <p className="text-xs text-[#7A756E] truncate">
                       {lastMsg
-                        ? `${lastMsg.sender === 'me' ? '你：' : ''}${lastMsg.text}`
-                        : `因《${conn.myDiaryTitle}》與《${conn.theirDiaryTitle}》而相遇`}
+                        ? lastMsg.text
+                        : `因〈${conn.theirDiaryTitle}〉產生共鳴`}
                     </p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-[#7A756E] shrink-0" />

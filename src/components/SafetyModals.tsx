@@ -1,13 +1,6 @@
-import {FormEvent, useEffect, useState} from 'react';
-import {Flag, ShieldBan, X} from 'lucide-react';
+import {FormEvent, useState} from 'react';
+import {AlertTriangle, ShieldBan, X} from 'lucide-react';
 import {SafetyTarget} from '../types/diary';
-
-const REPORT_REASONS = [
-  '騷擾或不當言論',
-  '廣告垃圾訊息',
-  '冒充他人或隱私侵害',
-  '其他',
-] as const;
 
 interface SafetyModalsProps {
   reportTarget: SafetyTarget | null;
@@ -18,6 +11,13 @@ interface SafetyModalsProps {
   onConfirmBlock: () => void;
 }
 
+const REPORT_REASONS = [
+  '垃圾廣告或推銷內容',
+  '騷擾、攻擊或不友善言論',
+  '涉及自傷或危險內容',
+  '其他不適當的內容',
+];
+
 export function SafetyModals({
   reportTarget,
   blockTarget,
@@ -26,99 +26,65 @@ export function SafetyModals({
   onCloseBlock,
   onConfirmBlock,
 }: SafetyModalsProps) {
-  const [selectedReason, setSelectedReason] = useState<string>(
-    REPORT_REASONS[0],
-  );
+  const [reason, setReason] = useState(REPORT_REASONS[0]);
   const [details, setDetails] = useState('');
 
-  useEffect(() => {
-    if (reportTarget) {
-      setSelectedReason(REPORT_REASONS[0]);
-      setDetails('');
-    }
-  }, [reportTarget]);
-
-  useEffect(() => {
-    if (!reportTarget && !blockTarget) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (reportTarget) onCloseReport();
-        if (blockTarget) onCloseBlock();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [reportTarget, blockTarget, onCloseReport, onCloseBlock]);
-
-  const handleReportSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmitReport(selectedReason, details.trim());
+    onSubmitReport(reason, details.trim());
+    setReason(REPORT_REASONS[0]);
+    setDetails('');
   };
 
   return (
     <>
-      {/* Report Modal */}
       {reportTarget && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2A29]/45 backdrop-blur-[1px] p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              onCloseReport();
-            }
-          }}
+          className="fixed inset-0 z-50 bg-[#2C2A29]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[390px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] shadow-[0_14px_36px_rgba(44,42,41,0.18)] p-5 space-y-4">
+          <div className="w-full max-w-[400px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(44,42,41,0.18)] space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Flag className="w-4 h-4 text-[#9E4737] shrink-0" />
-                <div>
-                  <h2
-                    id="report-modal-title"
-                    className="font-serif text-[17px] font-semibold text-[#2C2A29]"
-                  >
-                    檢舉「{reportTarget.targetName}」
-                  </h2>
-                  <p className="text-[11px] text-[#7A756E] mt-0.5">
-                    請選擇檢舉原因，我們會審核並妥善處理不當內容
-                  </p>
-                </div>
+                <AlertTriangle className="w-4 h-4 text-[#9E4737] shrink-0" />
+                <h2
+                  id="report-modal-title"
+                  className="font-serif text-[16px] font-semibold text-[#2C2A29]"
+                >
+                  檢舉「{reportTarget.targetName}」的內容
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={onCloseReport}
                 aria-label="關閉檢舉視窗"
-                className="min-w-[32px] min-h-[32px] -mr-1 -mt-1 flex items-center justify-center rounded-[8px] text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F3EFE6] cursor-pointer"
+                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleReportSubmit} className="space-y-3.5">
-              <div className="space-y-2">
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="space-y-1.5">
                 <span className="block text-xs text-[#7A756E]">檢舉原因</span>
-                <div className="space-y-1.5">
-                  {REPORT_REASONS.map((reason) => {
-                    const isSelected = selectedReason === reason;
-                    return (
-                      <button
-                        key={reason}
-                        type="button"
-                        onClick={() => setSelectedReason(reason)}
-                        aria-pressed={isSelected}
-                        className={`w-full min-h-[40px] px-3 rounded-[8px] border text-left text-xs transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#9E4737]/10 border-[#9E4737] text-[#9E4737] font-medium'
-                            : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#2C2A29] hover:bg-[#F3EFE6]'
-                        }`}
-                      >
-                        {reason}
-                      </button>
-                    );
-                  })}
-                </div>
+                {REPORT_REASONS.map((option) => (
+                  <label
+                    key={option}
+                    className="flex items-center gap-2 text-xs text-[#2C2A29] py-1 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="report-reason"
+                      value={option}
+                      checked={reason === option}
+                      onChange={() => setReason(option)}
+                      className="accent-[#9E4737]"
+                    />
+                    <span>{option}</span>
+                  </label>
+                ))}
               </div>
 
               <div>
@@ -132,24 +98,23 @@ export function SafetyModals({
                   id="report-details"
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
-                  rows={2}
-                  maxLength={200}
-                  placeholder="簡述令你感到不適或違規的情況…"
-                  className="w-full px-3 py-2 rounded-[8px] bg-[#F9F7F2] border border-[#E6E1D6] text-xs text-[#2C2A29] placeholder:text-[#B5AEA4] resize-none focus:outline-none focus:border-[#9E4737]"
+                  rows={3}
+                  placeholder="簡述令你感到不適的地方…"
+                  className="w-full rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 px-3 py-2 text-xs text-[#2C2A29] placeholder:text-[#B5AEA4] resize-none focus:outline-none focus:border-[#9E4737]"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={onCloseReport}
-                  className="min-h-[42px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 min-h-[42px] rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
                 >
                   送出檢舉
                 </button>
@@ -159,56 +124,50 @@ export function SafetyModals({
         </div>
       )}
 
-      {/* Block Confirmation Modal */}
       {blockTarget && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="block-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2A29]/45 backdrop-blur-[1px] p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              onCloseBlock();
-            }
-          }}
+          className="fixed inset-0 z-50 bg-[#2C2A29]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[380px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] shadow-[0_14px_36px_rgba(44,42,41,0.18)] p-5 space-y-4">
+          <div className="w-full max-w-[380px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(44,42,41,0.18)] space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShieldBan className="w-4 h-4 text-[#9E4737] shrink-0" />
                 <h2
                   id="block-modal-title"
-                  className="font-serif text-[17px] font-semibold text-[#2C2A29]"
+                  className="font-serif text-[16px] font-semibold text-[#2C2A29]"
                 >
-                  確認封鎖「{blockTarget.targetName}」？
+                  確定封鎖「{blockTarget.targetName}」？
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onCloseBlock}
-                aria-label="關閉封鎖確認視窗"
-                className="min-w-[32px] min-h-[32px] -mr-1 -mt-1 flex items-center justify-center rounded-[8px] text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F3EFE6] cursor-pointer"
+                aria-label="關閉封鎖確認"
+                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <p className="text-xs text-[#7A756E] leading-relaxed">
-              封鎖後，系統將立即在【日記牆】與【心意連結】中隱藏對方的所有日記、心意通知與一對一對話紀錄。
+              封鎖後將立刻隱藏對方的所有公開日記與心意對話，之後也可隨時於「我的本子」解除封鎖。
             </p>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={onCloseBlock}
-                className="min-h-[42px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors cursor-pointer"
+                className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
               >
                 取消
               </button>
               <button
                 type="button"
                 onClick={onConfirmBlock}
-                className="flex-1 min-h-[42px] rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer"
+                className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
               >
                 確認封鎖
               </button>

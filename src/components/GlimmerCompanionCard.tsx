@@ -1,22 +1,25 @@
 import {useEffect, useState} from 'react';
-import {Flower2, Lock, Sparkles} from 'lucide-react';
+import {Sparkles} from 'lucide-react';
 import {useLanguage} from '../i18n/LanguageContext';
-import type {TranslationKey} from '../i18n/translations';
-
-type CompanionId = 'prince' | 'rose' | 'fox';
-type StageNumber = 1 | 2 | 3;
 
 interface GlimmerCompanionCardProps {
   writingDays: number;
-  isGuest: boolean;
+  isGuest?: boolean;
   onOpenSignIn?: () => void;
 }
 
-const COMPANION_STORAGE_KEY = 'pg_companion';
-const COMPANIONS: readonly CompanionId[] = ['prince', 'rose', 'fox'] as const;
-const STAGES: readonly StageNumber[] = [1, 2, 3] as const;
+type CompanionKey = 'prince' | 'rose' | 'fox';
 
-function getInitialCompanion(): CompanionId {
+const COMPANIONS: readonly CompanionKey[] = ['prince', 'rose', 'fox'] as const;
+const COMPANION_STORAGE_KEY = 'pg_companion';
+
+function resolveStage(writingDays: number): 1 | 2 | 3 {
+  if (writingDays >= 7) return 3;
+  if (writingDays >= 3) return 2;
+  return 1;
+}
+
+function loadSavedCompanion(): CompanionKey {
   if (typeof window === 'undefined') return 'prince';
   try {
     const saved = window.localStorage.getItem(COMPANION_STORAGE_KEY);
@@ -24,246 +27,185 @@ function getInitialCompanion(): CompanionId {
       return saved;
     }
   } catch {
-    // Ignore storage read error
+    // Ignore storage read errors
   }
   return 'prince';
 }
 
-function resolveUnlockedStage(writingDays: number): StageNumber {
-  if (writingDays >= 7) return 3;
-  if (writingDays >= 3) return 2;
-  return 1;
-}
-
-function FoxMark() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-5 h-5 text-[#9E4737]"
-      aria-hidden="true"
-    >
-      <path d="M4 5l4 4h8l4-4v8l-8 7-8-7V5z" />
-      <path d="M9.5 12.5h.01" />
-      <path d="M14.5 12.5h.01" />
-    </svg>
-  );
-}
-
 export function GlimmerCompanionCard({
   writingDays,
-  isGuest,
+  isGuest = false,
   onOpenSignIn,
 }: GlimmerCompanionCardProps) {
   const {t} = useLanguage();
-  const unlockedStage = resolveUnlockedStage(writingDays);
   const [selectedCompanion, setSelectedCompanion] =
-    useState<CompanionId>(getInitialCompanion);
-  const [viewedStage, setViewedStage] = useState<StageNumber>(unlockedStage);
+    useState<CompanionKey>(loadSavedCompanion);
+  const [fallbackLevel, setFallbackLevel] = useState<0 | 1 | 2>(0);
+
+  const stage = resolveStage(writingDays);
+  const nextMilestone = stage === 1 ? 3 : stage === 2 ? 7 : null;
+  const remaining = nextMilestone ? Math.max(1, nextMilestone - writingDays) : 0;
 
   useEffect(() => {
-    setViewedStage(unlockedStage);
-  }, [unlockedStage]);
+    setFallbackLevel(0);
+  }, [selectedCompanion, stage]);
 
-  const handleSelectCompanion = (id: CompanionId) => {
-    setSelectedCompanion(id);
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(COMPANION_STORAGE_KEY, id);
-      } catch {
-        // Ignore storage write error
-      }
+  const handleSelectCompanion = (key: CompanionKey) => {
+    setSelectedCompanion(key);
+    setFallbackLevel(0);
+    try {
+      window.localStorage.setItem(COMPANION_STORAGE_KEY, key);
+    } catch {
+      // Ignore storage write errors
     }
   };
 
-  const nameKey = `companion.${selectedCompanion}.name` as TranslationKey;
-  const roleKey = `companion.${selectedCompanion}.role` as TranslationKey;
-  const lineKey =
-    `companion.${selectedCompanion}.stage${viewedStage}` as TranslationKey;
-  const stageNameKey = `companion.stage${viewedStage}Name` as TranslationKey;
+  const companionName = t(`companion.${selectedCompanion}.name` as const);
+  const companionRole = t(`companion.${selectedCompanion}.role` as const);
+  const stageQuote = t(
+    `companion.${selectedCompanion}.stage${stage}` as const,
+  );
+  const stageTitle = t(`companion.stage${stage}Name` as const);
 
-  const nextDaysRemaining =
-    writingDays < 3 ? 3 - writingDays : writingDays < 7 ? 7 - writingDays : 0;
+  const primarySrc = `/companions/${selectedCompanion}-${stage}.png`;
+  const imageSrc = fallbackLevel === 1 ? '/icon.png?v=2' : primarySrc;
 
   return (
     <section
       aria-label={t('companion.sectionTitle')}
-      className="mt-6 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4"
+      className="mt-6 bg-[#EFECE2] border border-[#4A5D4E]/35 rounded-[14px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4"
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E6E1D6]/80">
-        <div>
-          <div className="flex items-center gap-1.5 text-[#4A5D4E]">
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+      <div className="flex items-start justify-between gap-2">
+        <div className="space-y-0.5 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <Sparkles
+              className="w-4 h-4 text-[#4A5D4E] shrink-0"
+              aria-hidden="true"
+            />
+            <h2 className="font-serif text-[16px] font-semibold text-[#4A5D4E]">
               {t('companion.sectionTitle')}
-            </h3>
+            </h2>
           </div>
-          <p className="text-xs text-[#7A756E] mt-1 leading-relaxed">
+          <p className="text-[11px] text-[#7A756E] leading-relaxed">
             {t('companion.sectionSubtitle')}
           </p>
         </div>
-        <span className="text-[11px] font-medium text-[#4A5D4E] bg-[#EFECE2] border border-[#4A5D4E]/25 rounded-[6px] px-2 py-1 whitespace-nowrap shrink-0 tabular-nums">
+
+        <span className="px-2.5 py-1 rounded-[8px] bg-[#FFFDF9] border border-[#4A5D4E]/30 text-[11px] font-medium text-[#4A5D4E] whitespace-nowrap shrink-0 tabular-nums">
           {t('companion.daysLabel', {days: writingDays})}
         </span>
       </div>
 
-      {/* Companion Selector: Little Prince / Rose / Fox */}
-      <div
-        className="grid grid-cols-3 gap-2"
-        role="tablist"
-        aria-label={t('companion.sectionTitle')}
-      >
-        {COMPANIONS.map((id) => {
-          const isSelected = selectedCompanion === id;
+      {/* Companion Selector */}
+      <div className="grid grid-cols-3 gap-2">
+        {COMPANIONS.map((key) => {
+          const isSelected = selectedCompanion === key;
           return (
             <button
-              key={id}
+              key={key}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleSelectCompanion(id)}
-              className={`min-h-[42px] px-2.5 py-2 rounded-[10px] border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              onClick={() => handleSelectCompanion(key)}
+              aria-pressed={isSelected}
+              className={`min-h-[38px] px-2 rounded-[8px] border text-xs transition-colors whitespace-nowrap cursor-pointer ${
                 isSelected
-                  ? 'bg-[#EFECE2] border-[#4A5D4E] text-[#4A5D4E]'
-                  : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#7A756E] hover:text-[#2C2A29] hover:border-[#7A756E]/45'
+                  ? 'bg-[#4A5D4E] border-[#4A5D4E] text-[#FFFDF9] font-medium'
+                  : 'bg-[#FFFDF9] border-[#4A5D4E]/25 text-[#4A5D4E] hover:bg-[#F9F7F2]'
               }`}
             >
-              {id === 'prince' && (
-                <img
-                  src="/icon.png?v=2"
-                  alt=""
-                  className="w-4 h-4 rounded-[4px] object-cover shrink-0"
-                />
-              )}
-              {id === 'rose' && (
-                <Flower2
-                  className="w-3.5 h-3.5 text-[#9E4737] shrink-0"
-                  aria-hidden="true"
-                />
-              )}
-              {id === 'fox' && (
-                <span className="w-3.5 h-3.5 inline-flex items-center justify-center shrink-0">
-                  <FoxMark />
-                </span>
-              )}
-              <span className="truncate">
-                {t(`companion.${id}.name` as TranslationKey)}
-              </span>
+              {t(`companion.${key}.name` as const)}
             </button>
           );
         })}
       </div>
 
-      {/* Active Companion Portrait & Quote Box */}
-      <div className="bg-[#EFECE2]/65 border border-[#4A5D4E]/25 rounded-[10px] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-[10px] bg-[#FFFDF9] border border-[#E6E1D6] flex items-center justify-center shrink-0 overflow-hidden">
-              {selectedCompanion === 'prince' ? (
-                <img
-                  src="/icon.png?v=2"
-                  alt={t(nameKey)}
-                  className="w-full h-full object-cover"
-                />
-              ) : selectedCompanion === 'rose' ? (
-                <Flower2 className="w-5 h-5 text-[#9E4737]" />
-              ) : (
-                <FoxMark />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="font-serif text-[15px] font-semibold text-[#2C2A29] truncate">
-                {t(nameKey)}
-              </p>
-              <p className="text-[11px] text-[#7A756E] truncate">
-                {t(roleKey)}
-              </p>
-            </div>
-          </div>
-
-          <div className="text-right shrink-0">
-            <span className="inline-block text-[11px] font-medium text-[#4A5D4E] bg-[#FFFDF9] border border-[#4A5D4E]/25 rounded-[6px] px-2 py-0.5 whitespace-nowrap">
-              {t('companion.stageLabel', {stage: viewedStage})} ·{' '}
-              {t(stageNameKey)}
-            </span>
-          </div>
+      {/* Companion Visual & Quote Card */}
+      <div className="bg-[#FFFDF9] border border-[#4A5D4E]/25 rounded-[12px] p-4 flex items-center gap-4">
+        <div className="w-24 h-28 rounded-[12px] border border-[#4A5D4E]/30 bg-[#EFECE2]/75 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+          {fallbackLevel < 2 ? (
+            <img
+              src={imageSrc}
+              alt={`${companionName} · ${stageTitle}`}
+              onError={() =>
+                setFallbackLevel((prev) => (prev === 0 ? 1 : 2))
+              }
+              className={`w-full h-full ${
+                fallbackLevel === 1
+                  ? 'object-cover rounded-[8px]'
+                  : 'object-contain'
+              }`}
+            />
+          ) : (
+            <Sparkles
+              className="w-7 h-7 text-[#4A5D4E]/70"
+              aria-hidden="true"
+            />
+          )}
         </div>
 
-        <blockquote className="font-serif text-[14px] text-[#2C2A29]/90 leading-[1.85] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[8px] px-3.5 py-3">
-          {t(lineKey)}
-        </blockquote>
-
-        {/* 3-Stage Tabs */}
-        <div className="grid grid-cols-3 gap-1.5">
-          {STAGES.map((stage) => {
-            const isViewing = viewedStage === stage;
-            const isUnlocked = stage <= unlockedStage;
-            const ruleKey = `companion.unlockRule${stage}` as TranslationKey;
-            const stageTitleKey =
-              `companion.stage${stage}Name` as TranslationKey;
-            return (
-              <button
-                key={stage}
-                type="button"
-                onClick={() => setViewedStage(stage)}
-                aria-pressed={isViewing}
-                className={`min-h-[44px] px-2 py-1.5 rounded-[8px] border text-left transition-colors cursor-pointer ${
-                  isViewing
-                    ? 'bg-[#4A5D4E] border-[#4A5D4E] text-[#FFFDF9]'
-                    : 'bg-[#FFFDF9] border-[#E6E1D6] text-[#2C2A29] hover:border-[#4A5D4E]/45'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1 text-[11px] font-medium">
-                  <span className="truncate">{t(stageTitleKey)}</span>
-                  {!isUnlocked && (
-                    <Lock
-                      className={`w-3 h-3 shrink-0 ${
-                        isViewing ? 'text-[#FFFDF9]/80' : 'text-[#7A756E]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                <p
-                  className={`text-[10px] mt-0.5 truncate ${
-                    isViewing ? 'text-[#FFFDF9]/80' : 'text-[#7A756E]'
-                  }`}
-                >
-                  {stage === unlockedStage
-                    ? t('companion.currentStageBadge')
-                    : t(ruleKey)}
-                </p>
-              </button>
-            );
-          })}
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-serif text-[15px] font-semibold text-[#2C2A29]">
+              {companionName}
+            </span>
+            <span className="text-[11px] text-[#7A756E]">{companionRole}</span>
+          </div>
+          <div>
+            <span className="inline-block text-[10px] font-medium text-[#4A5D4E] bg-[#EFECE2] border border-[#4A5D4E]/30 px-2 py-0.5 rounded-[6px]">
+              {t('companion.stageLabel', {stage})} · {stageTitle}
+            </span>
+          </div>
+          <p className="font-serif text-[13px] text-[#2C2A29]/90 leading-[1.75]">
+            {stageQuote}
+          </p>
         </div>
       </div>
 
-      {/* Progress / Guest Footer */}
-      <div className="text-center">
-        {isGuest ? (
-          onOpenSignIn ? (
-            <button
-              type="button"
-              onClick={onOpenSignIn}
-              className="text-xs text-[#4A5D4E] hover:text-[#2C2A29] underline underline-offset-4 transition-colors cursor-pointer"
+      {/* 3-Stage Progression Strip */}
+      <div className="grid grid-cols-3 gap-2">
+        {([1, 2, 3] as const).map((s) => {
+          const isCurrent = stage === s;
+          const isUnlocked = stage >= s;
+          return (
+            <div
+              key={s}
+              className={`rounded-[8px] border px-2.5 py-2 text-center space-y-0.5 ${
+                isCurrent
+                  ? 'bg-[#FFFDF9] border-[#4A5D4E] text-[#2C2A29]'
+                  : isUnlocked
+                    ? 'bg-[#FFFDF9]/75 border-[#4A5D4E]/25 text-[#4A5D4E]'
+                    : 'bg-[#F9F7F2]/60 border-[#E6E1D6]/80 text-[#7A756E]/75'
+              }`}
             >
-              {t('companion.guestHint')}
-            </button>
-          ) : (
-            <p className="text-xs text-[#7A756E]">{t('companion.guestHint')}</p>
-          )
-        ) : (
-          <p className="text-xs text-[#7A756E]">
-            {nextDaysRemaining > 0
-              ? t('companion.memberHintNext', {remaining: nextDaysRemaining})
+              <div className="text-[11px] font-medium truncate">
+                {t(`companion.stage${s}Name` as const)}
+              </div>
+              <div className="text-[10px] text-[#7A756E] truncate">
+                {isCurrent
+                  ? t('companion.currentStageBadge')
+                  : t(`companion.unlockRule${s}` as const)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Progress / Guest CTA Hint */}
+      <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-[#4A5D4E]">
+        <span className="leading-relaxed">
+          {isGuest
+            ? t('companion.guestHint')
+            : stage < 3
+              ? t('companion.memberHintNext', {remaining})
               : t('companion.memberHintMax')}
-          </p>
+        </span>
+        {isGuest && onOpenSignIn && (
+          <button
+            type="button"
+            onClick={onOpenSignIn}
+            className="text-[11px] font-medium underline underline-offset-2 text-[#4A5D4E] hover:text-[#2C2A29] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {t('app.signIn')}
+          </button>
         )}
       </div>
     </section>

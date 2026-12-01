@@ -10,7 +10,7 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({variant = 'compact'}: PWAInstallButtonProps) {
   const {t} = useLanguage();
   const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
-  const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const [showIosModal, setShowIosModal] = useState(false);
 
   if (isInstalled) {
     return null;
@@ -20,11 +20,11 @@ export function PWAInstallButton({variant = 'compact'}: PWAInstallButtonProps) {
     return null;
   }
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (isInstallable) {
-      void install();
+      await install();
     } else if (isIOS) {
-      setShowIOSGuide(true);
+      setShowIosModal(true);
     }
   };
 
@@ -33,80 +33,87 @@ export function PWAInstallButton({variant = 'compact'}: PWAInstallButtonProps) {
       {variant === 'compact' ? (
         <button
           type="button"
-          onClick={handleClick}
-          className="min-h-[32px] px-2 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-[11px] font-medium text-[#5C6B54] inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          onClick={() => void handleClick()}
+          className="min-h-[34px] px-2 rounded-[8px] border border-[#4A5D4E]/35 bg-[#EFECE2] hover:bg-[#E5E0D3] text-[11px] font-medium text-[#4A5D4E] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
-          <Download className="w-3 h-3" />
-          <span>{t('pwa.compactBtn')}</span>
+          <Download className="w-3 h-3 shrink-0" aria-hidden="true" />
+          <span className="hidden min-[400px]:inline">
+            {t('pwa.compactBtn')}
+          </span>
         </button>
       ) : (
-        <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 shadow-[0_2px_12px_rgba(44,42,41,0.03)] flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-serif text-[15px] font-semibold text-[#2C2A29]">
+        <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(44,42,41,0.03)]">
+          <div className="min-w-0 space-y-0.5">
+            <h3 className="font-serif text-[14px] font-semibold text-[#2C2A29]">
               {t('pwa.cardTitle')}
             </h3>
-            <p className="text-xs text-[#7A756E] mt-0.5 leading-relaxed">
+            <p className="text-[11px] text-[#7A756E] leading-relaxed">
               {t('pwa.cardSubtitle')}
             </p>
           </div>
           <button
             type="button"
-            onClick={handleClick}
-            className="min-h-[40px] px-3.5 rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            onClick={() => void handleClick()}
+            className="min-h-[38px] px-3.5 rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>{t('pwa.cardBtn')}</span>
+            {t('pwa.cardBtn')}
           </button>
         </div>
       )}
 
-      {showIOSGuide && (
+      {showIosModal && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="ios-install-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2A29]/45 p-4"
+          aria-label={t('pwa.iosTitle')}
+          className="fixed inset-0 z-50 bg-[#2C2A29]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[360px] rounded-[12px] bg-[#FFFDF9] border border-[#E6E1D6] p-5 shadow-[0_12px_32px_rgba(44,42,41,0.18)] space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <h3
-                id="ios-install-title"
-                className="font-serif text-[17px] font-semibold text-[#2C2A29]"
-              >
+          <div className="w-full max-w-[360px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[14px] p-5 shadow-[0_12px_36px_rgba(44,42,41,0.16)] space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
                 {t('pwa.iosTitle')}
               </h3>
               <button
                 type="button"
-                onClick={() => setShowIOSGuide(false)}
+                onClick={() => setShowIosModal(false)}
                 aria-label={t('app.closeAlert')}
-                className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-[8px] text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F3EFE6] cursor-pointer"
+                className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <ol className="space-y-2 text-xs text-[#2C2A29]/90 leading-relaxed list-decimal list-inside">
+            <ol className="space-y-2 text-xs text-[#7A756E] leading-relaxed list-decimal list-inside">
+              <li>
+                {t('iosGuide.step1Pre')}
+                <strong className="font-medium text-[#2C2A29]">
+                  {t('iosGuide.step1Safari')}
+                </strong>
+                {t('iosGuide.step1Mid')}paper-glimmer.vercel.app
+              </li>
               <li>
                 {t('iosGuide.step2Pre')}
-                <span className="inline-flex items-center gap-1 font-medium text-[#5C6B54]">
-                  {t('iosGuide.step2Share')}{' '}
-                  <Share className="w-3.5 h-3.5 inline" />
-                </span>
+                <strong className="font-medium text-[#2C2A29] inline-flex items-center gap-0.5">
+                  <Share className="w-3 h-3 inline" aria-hidden="true" />
+                  {t('iosGuide.step2Share')}
+                </strong>
+                {t('iosGuide.step2Post')}
               </li>
               <li>
                 {t('iosGuide.step3Pre')}
-                <span className="font-medium text-[#2C2A29]">
+                <strong className="font-medium text-[#2C2A29]">
                   {t('iosGuide.step3AddHome')}
-                </span>
+                </strong>
                 {t('iosGuide.step3Mid')}
-                <span className="font-medium text-[#2C2A29]">
+                <strong className="font-medium text-[#2C2A29]">
                   {t('iosGuide.step3Add')}
-                </span>
+                </strong>
+                {t('iosGuide.step3Post')}
               </li>
             </ol>
             <button
               type="button"
-              onClick={() => setShowIOSGuide(false)}
-              className="w-full min-h-[42px] rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer"
+              onClick={() => setShowIosModal(false)}
+              className="w-full min-h-[40px] rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-xs font-medium cursor-pointer transition-colors"
             >
               {t('pwa.iosGotIt')}
             </button>
