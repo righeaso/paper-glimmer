@@ -1079,7 +1079,7 @@ export default function App() {
         <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
-              src="/icon.png?v=2"
+              src="/icon.png?v=3"
               alt={t('app.title')}
               className="w-8 h-8 rounded-lg object-cover shrink-0"
             />

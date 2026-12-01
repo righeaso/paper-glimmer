@@ -1,12 +1,13 @@
-const CACHE_NAME = 'paper-glimmer-static-v7';
+const CACHE_NAME = 'paper-glimmer-static-v8';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/apple-touch-icon.png',
+  '/icon.png?v=3',
+  '/pwa-192x192.png?v=3',
+  '/pwa-512x512.png?v=3',
+  '/apple-touch-icon.png?v=3',
 ];
 
 function shouldBypassCache(request) {

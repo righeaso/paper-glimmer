@@ -185,7 +185,7 @@ export function GlimmerNoteCard({
       ctx.stroke();
 
       // Rounded Little Prince icon (/icon.png)
-      const iconImg = await loadImageElement('/icon.png?v=2');
+      const iconImg = await loadImageElement('/icon.png?v=3');
       if (iconImg) {
         const iconSize = 188;
         const iconX = (1080 - iconSize) / 2;
