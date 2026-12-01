@@ -26,6 +26,13 @@ const zhTW = {
     '本網站支援免登入體驗、不蒐集敏感個資，由獨立開發者溫柔維護，請安心使用。',
   'app.closeAlert': '關閉提示',
 
+  // Background Music Toggle
+  'bgm.off': '音樂關',
+  'bgm.on': '播放中',
+  'bgm.ariaOn': '關閉背景音樂',
+  'bgm.ariaOff': '開啟背景音樂',
+  'bgm.unavailable': '尚未載入背景音檔（/audio/bgm-quiet.mp3）',
+
   // Bottom Navigation
   'nav.ariaLabel': '主導覽列',
   'nav.wall': '日記牆',
@@ -207,6 +214,13 @@ const en: Partial<Record<TranslationKey, string>> = {
   'app.footerTrustNote':
     'No sign-up required to explore. No sensitive personal data collected. Maintained with care by an indie developer.',
   'app.closeAlert': 'Dismiss notice',
+
+  // Background Music Toggle
+  'bgm.off': 'Music Off',
+  'bgm.on': 'Playing',
+  'bgm.ariaOn': 'Turn off background music',
+  'bgm.ariaOff': 'Turn on background music',
+  'bgm.unavailable': 'Background audio file not found (/audio/bgm-quiet.mp3)',
 
   // Bottom Navigation
   'nav.ariaLabel': 'Primary navigation',
@@ -401,6 +415,13 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'app.footerTrustNote':
     'ログイン不要でお試しいただけます。機密性の高い個人情報は収集せず、個人開発者が丁寧に運営しています。',
   'app.closeAlert': '通知を閉じる',
+
+  // Background Music Toggle
+  'bgm.off': '音楽オフ',
+  'bgm.on': '再生中',
+  'bgm.ariaOn': 'BGMをオフにする',
+  'bgm.ariaOff': 'BGMをオンにする',
+  'bgm.unavailable': 'BGMファイルが読み込めませんでした（/audio/bgm-quiet.mp3）',
 
   // Bottom Navigation
   'nav.ariaLabel': 'メインナビゲーション',

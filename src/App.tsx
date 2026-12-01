@@ -3,6 +3,7 @@ import {BookMarked, HeartHandshake, PenLine, Sparkles, X} from 'lucide-react';
 import {AndroidApkDownloadButton} from './components/AndroidApkDownloadButton';
 import {IOSPwaGuide} from './components/IOSPwaGuide';
 import {AuthModal, type AuthActionResult} from './components/AuthModal';
+import {BgmToggle} from './components/BgmToggle';
 import {ConnectionsTab} from './components/ConnectionsTab';
 import {DiaryWall} from './components/DiaryWall';
 import {MyNotebookTab} from './components/MyNotebookTab';
@@ -1018,7 +1019,7 @@ export default function App() {
       {/* Mobile-First Centered App Shell */}
       <div className="max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-4 flex items-center justify-between gap-2">
+        <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="/icon.png?v=2"
@@ -1036,6 +1037,7 @@ export default function App() {
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <PWAInstallButton variant="compact" />
+            <BgmToggle />
             <div
               role="group"
               aria-label={t('app.langSwitcherLabel')}

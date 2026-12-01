@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paper-glimmer-static-v3';
+const CACHE_NAME = 'paper-glimmer-static-v4';
 
 const STATIC_ASSETS = [
   '/',
@@ -9,6 +9,11 @@ const STATIC_ASSETS = [
 
 function shouldBypassCache(request) {
   if (request.method !== 'GET') {
+    return true;
+  }
+
+  // Never intercept byte-range media requests (e.g., HTML5 <audio> streaming)
+  if (request.headers.has('Range')) {
     return true;
   }
 
@@ -30,6 +35,11 @@ function shouldBypassCache(request) {
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/node_modules/')
   ) {
+    return true;
+  }
+
+  // Never intercept audio assets so browser streaming & Range requests work natively
+  if (url.pathname.startsWith('/audio/')) {
     return true;
   }
 
