@@ -11,33 +11,39 @@ interface CompanionPlacement {
   key: CompanionKey;
   style: {
     left: string;
-    top: string;
+    bottom: string;
     width: string;
   };
   zIndex: number;
+  hasTableShadow?: boolean;
 }
 
 /**
- * Coordinates relative to the 1376x768 desktop-bg.jpg watercolor illustration:
- * - fox: left wooden table corner
- * - prince: bottom-right of the vase on the wooden table
- * - rose: upper-right beside the window
+ * Coordinates relative to the 1376x768 desktop-bg.jpg watercolor illustration.
+ * Using `bottom` anchors every character's base/paws cleanly onto its surface
+ * across all 3 growth stages so taller/shorter sprites never float.
+ * - fox: grounded on the left wooden desk corner (desktop & mobile)
+ * - prince: bottom-right of the terracotta vase on the wooden table
+ * - rose: upper-right beside the window, clear of the central 480px card
  */
 const SCENE_PLACEMENTS: readonly CompanionPlacement[] = [
   {
     key: 'fox',
-    style: {left: '16.5%', top: '57%', width: '10.5%'},
+    style: {left: '18.5%', bottom: '24%', width: '9.8%'},
     zIndex: 2,
+    hasTableShadow: true,
   },
   {
     key: 'rose',
-    style: {left: '86%', top: '12%', width: '8.2%'},
+    style: {left: '83.5%', bottom: '55%', width: '8.2%'},
     zIndex: 2,
+    hasTableShadow: false,
   },
   {
     key: 'prince',
-    style: {left: '85.5%', top: '59%', width: '10.2%'},
+    style: {left: '85.5%', bottom: '16.5%', width: '10.2%'},
     zIndex: 3,
+    hasTableShadow: true,
   },
 ];
 
@@ -66,13 +72,21 @@ function CompanionSprite({
   const src = `/companions/${companion}-${stage}.png`;
 
   const imgEl = (
-    <img
-      src={src}
-      alt={`${name} · ${stageName}`}
-      onError={() => setHiddenOnError(true)}
-      draggable={false}
-      className="w-full h-auto object-contain select-none drop-shadow-[0_8px_14px_rgba(68,54,38,0.28)] opacity-[0.96] transition-transform duration-300 group-hover:scale-[1.04]"
-    />
+    <div className="relative flex flex-col items-center">
+      {placement.hasTableShadow && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-[3%] left-1/2 -translate-x-1/2 w-[74%] h-[10%] rounded-full bg-[#4A3826]/25 blur-[4px] pointer-events-none"
+        />
+      )}
+      <img
+        src={src}
+        alt={`${name} · ${stageName}`}
+        onError={() => setHiddenOnError(true)}
+        draggable={false}
+        className="relative w-full h-auto object-contain select-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)] opacity-[0.96] transition-transform duration-300 group-hover:scale-[1.04]"
+      />
+    </div>
   );
 
   if (!interactive || !onSelect) {
@@ -80,7 +94,7 @@ function CompanionSprite({
       <div
         style={{
           left: placement.style.left,
-          top: placement.style.top,
+          bottom: placement.style.bottom,
           width: placement.style.width,
           zIndex: placement.zIndex,
         }}
@@ -99,7 +113,7 @@ function CompanionSprite({
       aria-label={`${name} · ${stageName}`}
       style={{
         left: placement.style.left,
-        top: placement.style.top,
+        bottom: placement.style.bottom,
         width: placement.style.width,
         zIndex: placement.zIndex,
       }}

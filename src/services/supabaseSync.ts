@@ -733,6 +733,32 @@ export async function syncUpdateDiaryToSupabase(
   }
 }
 
+function isDuplicateKeyError(err: PostgrestErrorLike): boolean {
+  return (
+    err.code === '23505' ||
+    /duplicate key value violates unique constraint/i.test(err.message)
+  );
+}
+
+function isOnConflictSpecError(err: PostgrestErrorLike): boolean {
+  return (
+    err.code === '42P10' ||
+    /no unique or exclusion constraint matching the ON CONFLICT/i.test(
+      err.message,
+    )
+  );
+}
+
+function formatReactionPgError(err: PostgrestErrorLike): string {
+  if (err.code === '42501') {
+    return '權限不足，無法寫入雲端心意回應（請確認資料表 RLS 政策）。';
+  }
+  if (isDuplicateKeyError(err)) {
+    return '雲端已存在同一組心意回應紀錄，請重新整理後再試一次。';
+  }
+  return formatPgError(err);
+}
+
 export async function syncReactionToSupabase(
   userId: string,
   diaryId: string,
@@ -746,12 +772,57 @@ export async function syncReactionToSupabase(
     return null;
   }
 
-  try {
-    // 1. Query whether the current user already has a reaction on this diary
-    let useUserIdColumn = false;
-    let existingRow: RawReactionRow | null = null;
+  const findExistingReaction = async (): Promise<{
+    row: RawReactionRow | null;
+    useUserIdColumn: boolean;
+    error: string | null;
+  }> => {
+    // Prefer matching the (from_user_id, to_user_id) unique constraint first
+    const byFromTo = await supabase!
+      .from('reactions')
+      .select('*')
+      .eq('from_user_id', userId)
+      .eq('to_user_id', toUserId)
+      .limit(1)
+      .maybeSingle<RawReactionRow>();
 
-    const firstQuery = await supabase
+    if (!byFromTo.error) {
+      if (byFromTo.data) {
+        return {row: byFromTo.data, useUserIdColumn: false, error: null};
+      }
+      // Also check by (diary_id, from_user_id) in case an older row lacked to_user_id
+      const byDiary = await supabase!
+        .from('reactions')
+        .select('*')
+        .eq('diary_id', diaryId)
+        .eq('from_user_id', userId)
+        .limit(1)
+        .maybeSingle<RawReactionRow>();
+
+      if (byDiary.error && !isMissingColumnError(byDiary.error)) {
+        return {
+          row: null,
+          useUserIdColumn: false,
+          error: formatReactionPgError(byDiary.error),
+        };
+      }
+      return {
+        row: byDiary.data ?? null,
+        useUserIdColumn: false,
+        error: null,
+      };
+    }
+
+    if (!isMissingColumnError(byFromTo.error)) {
+      return {
+        row: null,
+        useUserIdColumn: false,
+        error: formatReactionPgError(byFromTo.error),
+      };
+    }
+
+    // Fallback for schemas using `user_id` or missing `to_user_id`
+    const byDiaryFrom = await supabase!
       .from('reactions')
       .select('*')
       .eq('diary_id', diaryId)
@@ -759,29 +830,88 @@ export async function syncReactionToSupabase(
       .limit(1)
       .maybeSingle<RawReactionRow>();
 
-    if (firstQuery.error) {
-      if (!isMissingColumnError(firstQuery.error)) {
-        return formatPgError(firstQuery.error);
-      }
-      // Fallback if table uses `user_id` instead of `from_user_id`
-      useUserIdColumn = true;
-      const altQuery = await supabase
-        .from('reactions')
-        .select('*')
-        .eq('diary_id', diaryId)
-        .eq('user_id', userId)
-        .limit(1)
-        .maybeSingle<RawReactionRow>();
-
-      if (altQuery.error) {
-        return formatPgError(altQuery.error);
-      }
-      existingRow = altQuery.data ?? null;
-    } else {
-      existingRow = firstQuery.data ?? null;
+    if (!byDiaryFrom.error) {
+      return {
+        row: byDiaryFrom.data ?? null,
+        useUserIdColumn: false,
+        error: null,
+      };
     }
 
-    const actorColumn = useUserIdColumn ? 'user_id' : 'from_user_id';
+    if (!isMissingColumnError(byDiaryFrom.error)) {
+      return {
+        row: null,
+        useUserIdColumn: false,
+        error: formatReactionPgError(byDiaryFrom.error),
+      };
+    }
+
+    const byDiaryUser = await supabase!
+      .from('reactions')
+      .select('*')
+      .eq('diary_id', diaryId)
+      .eq('user_id', userId)
+      .limit(1)
+      .maybeSingle<RawReactionRow>();
+
+    if (byDiaryUser.error) {
+      return {
+        row: null,
+        useUserIdColumn: true,
+        error: formatReactionPgError(byDiaryUser.error),
+      };
+    }
+
+    return {
+      row: byDiaryUser.data ?? null,
+      useUserIdColumn: true,
+      error: null,
+    };
+  };
+
+  const updateExistingReaction = async (
+    targetRow: RawReactionRow,
+    actorColumn: 'from_user_id' | 'user_id',
+    nextReaction: ReactionKey,
+  ): Promise<string | null> => {
+    const updatePayloads: Record<string, unknown>[] = [
+      {diary_id: diaryId, to_user_id: toUserId, reaction: nextReaction},
+      {diary_id: diaryId, reaction: nextReaction},
+      {reaction: nextReaction},
+      {diary_id: diaryId, reaction_type: nextReaction},
+      {reaction_type: nextReaction},
+    ];
+
+    let lastErr: PostgrestErrorLike | null = null;
+    for (const payload of updatePayloads) {
+      const updateQuery = targetRow.id
+        ? supabase!.from('reactions').update(payload).eq('id', targetRow.id)
+        : supabase!
+            .from('reactions')
+            .update(payload)
+            .eq(actorColumn, userId)
+            .eq('to_user_id', toUserId);
+
+      const {error: updErr} = await updateQuery;
+      if (!updErr) return null;
+      lastErr = updErr;
+      if (!isMissingColumnError(updErr)) {
+        return formatReactionPgError(updErr);
+      }
+    }
+
+    return lastErr ? formatReactionPgError(lastErr) : '無法更新心意回應';
+  };
+
+  try {
+    // 1. Query whether a reaction record already exists for (from_user_id, to_user_id) or (diary_id, from_user_id)
+    const found = await findExistingReaction();
+    if (found.error) {
+      return found.error;
+    }
+
+    const existingRow = found.row;
+    const actorColumn = found.useUserIdColumn ? 'user_id' : 'from_user_id';
 
     // 2. Handle deselection (remove existing reaction)
     if (!reaction) {
@@ -795,76 +925,107 @@ export async function syncReactionToSupabase(
             .eq(actorColumn, userId);
 
       const {error: delErr} = await deleteQuery;
-      return delErr ? formatPgError(delErr) : null;
+      return delErr ? formatReactionPgError(delErr) : null;
     }
 
-    // 3. If a reaction record already exists, run UPDATE
+    // 3. If an existing reaction record was found, update it instead of inserting a duplicate
     if (existingRow) {
-      const updatePayloads: Record<string, unknown>[] = [
-        {reaction},
-        {reaction_type: reaction},
-      ];
-
-      let lastErr: PostgrestErrorLike | null = null;
-      for (const payload of updatePayloads) {
-        const updateQuery = existingRow.id
-          ? supabase.from('reactions').update(payload).eq('id', existingRow.id)
-          : supabase
-              .from('reactions')
-              .update(payload)
-              .eq('diary_id', diaryId)
-              .eq(actorColumn, userId);
-
-        const {error: updErr} = await updateQuery;
-        if (!updErr) return null;
-        lastErr = updErr;
-        if (!isMissingColumnError(updErr)) {
-          return formatPgError(updErr);
-        }
-      }
-
-      return lastErr ? formatPgError(lastErr) : '無法更新心情回應';
+      return await updateExistingReaction(existingRow, actorColumn, reaction);
     }
 
-    // 4. Otherwise, run INSERT
-    const insertPayloads: Record<string, unknown>[] = [
+    // 4. Otherwise, upsert using the (from_user_id, to_user_id) unique index first, with clean fallbacks
+    const upsertAttempts: {
+      payload: Record<string, unknown>;
+      onConflict?: string;
+    }[] = [
       {
-        diary_id: diaryId,
-        from_user_id: userId,
-        to_user_id: toUserId,
-        reaction,
+        payload: {
+          diary_id: diaryId,
+          from_user_id: userId,
+          to_user_id: toUserId,
+          reaction,
+        },
+        onConflict: 'from_user_id,to_user_id',
       },
       {
-        diary_id: diaryId,
-        from_user_id: userId,
-        reaction,
+        payload: {
+          diary_id: diaryId,
+          from_user_id: userId,
+          to_user_id: toUserId,
+          reaction_type: reaction,
+        },
+        onConflict: 'from_user_id,to_user_id',
       },
       {
-        diary_id: diaryId,
-        user_id: userId,
-        to_user_id: toUserId,
-        reaction,
+        payload: {
+          diary_id: diaryId,
+          from_user_id: userId,
+          to_user_id: toUserId,
+          reaction,
+        },
+        onConflict: 'diary_id,from_user_id',
       },
       {
-        diary_id: diaryId,
-        user_id: userId,
-        reaction_type: reaction,
+        payload: {
+          diary_id: diaryId,
+          from_user_id: userId,
+          reaction,
+        },
+      },
+      {
+        payload: {
+          diary_id: diaryId,
+          user_id: userId,
+          to_user_id: toUserId,
+          reaction,
+        },
+      },
+      {
+        payload: {
+          diary_id: diaryId,
+          user_id: userId,
+          reaction_type: reaction,
+        },
       },
     ];
 
-    let lastInsertErr: PostgrestErrorLike | null = null;
-    for (const payload of insertPayloads) {
-      const {error: insErr} = await supabase.from('reactions').insert(payload);
-      if (!insErr) return null;
-      lastInsertErr = insErr;
-      if (!isMissingColumnError(insErr)) {
-        return formatPgError(insErr);
+    let lastWriteErr: PostgrestErrorLike | null = null;
+    for (const attempt of upsertAttempts) {
+      const query = attempt.onConflict
+        ? supabase
+            .from('reactions')
+            .upsert(attempt.payload, {onConflict: attempt.onConflict})
+        : supabase.from('reactions').insert(attempt.payload);
+
+      const {error: writeErr} = await query;
+      if (!writeErr) return null;
+
+      // If a concurrent insert or unindexed conflict still triggers 23505, re-query and update
+      if (isDuplicateKeyError(writeErr)) {
+        const refetched = await findExistingReaction();
+        if (refetched.row) {
+          return await updateExistingReaction(
+            refetched.row,
+            refetched.useUserIdColumn ? 'user_id' : 'from_user_id',
+            reaction,
+          );
+        }
+      }
+
+      lastWriteErr = writeErr;
+      if (
+        !isMissingColumnError(writeErr) &&
+        !isOnConflictSpecError(writeErr)
+      ) {
+        return formatReactionPgError(writeErr);
       }
     }
 
-    return lastInsertErr ? formatPgError(lastInsertErr) : '無法新增心情回應';
+    return lastWriteErr
+      ? formatReactionPgError(lastWriteErr)
+      : '無法寫入心意回應至雲端';
   } catch (err) {
-    return err instanceof Error ? err.message : '無法同步心情回應';
+    return err instanceof Error ? err.message : '無法同步心意回應';
   }
 }
 

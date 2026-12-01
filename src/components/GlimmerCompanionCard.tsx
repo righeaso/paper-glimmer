@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import {Lock, Sparkles} from 'lucide-react';
 import {useLanguage} from '../i18n/LanguageContext';
 import {
@@ -42,7 +42,6 @@ export function GlimmerCompanionCard({
   const {t} = useLanguage();
   const [internalCompanion, setInternalCompanion] =
     useState<CompanionKey>(loadSavedCompanion);
-  const [fallbackLevel, setFallbackLevel] = useState<0 | 1 | 2>(0);
 
   const selectedCompanion = controlledCompanion ?? internalCompanion;
   const safeDiaryCount = stats.isLoggedIn ? Math.max(0, stats.diaryCount) : 0;
@@ -50,14 +49,9 @@ export function GlimmerCompanionCard({
   const remaining = getRemainingDiariesForNextStage(safeDiaryCount);
   const unlocked = isCompanionUnlocked(selectedCompanion, stats);
 
-  useEffect(() => {
-    setFallbackLevel(0);
-  }, [selectedCompanion, stage]);
-
   const handleSelectCompanion = (key: CompanionKey) => {
     setInternalCompanion(key);
     onSelectCompanion?.(key);
-    setFallbackLevel(0);
     try {
       window.localStorage.setItem(COMPANION_STORAGE_KEY, key);
     } catch {
@@ -94,9 +88,6 @@ export function GlimmerCompanionCard({
   const lockRuleText = t(`companion.${selectedCompanion}.lockRule` as const, {
     current: lockProgressValue,
   });
-
-  const primarySrc = `/companions/${selectedCompanion}-${stage}.png`;
-  const imageSrc = fallbackLevel === 1 ? '/icon.png?v=2' : primarySrc;
 
   return (
     <section
@@ -158,33 +149,11 @@ export function GlimmerCompanionCard({
         })}
       </div>
 
-      {/* Companion Visual & Quote / Locked Card */}
+      {/* Companion Quote / Locked Info Card */}
       {unlocked ? (
-        <div className="bg-[#FFFDF9] border border-[#4A5D4E]/25 rounded-[12px] p-4 flex items-center gap-4">
-          <div className="w-24 h-28 rounded-[12px] border border-[#4A5D4E]/30 bg-[#EFECE2]/75 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
-            {fallbackLevel < 2 ? (
-              <img
-                src={imageSrc}
-                alt={`${companionName} · ${stageTitle}`}
-                onError={() =>
-                  setFallbackLevel((prev) => (prev === 0 ? 1 : 2))
-                }
-                className={`w-full h-full ${
-                  fallbackLevel === 1
-                    ? 'object-cover rounded-[8px]'
-                    : 'object-contain drop-shadow-[0_4px_10px_rgba(74,93,78,0.18)]'
-                }`}
-              />
-            ) : (
-              <Sparkles
-                className="w-7 h-7 text-[#4A5D4E]/70"
-                aria-hidden="true"
-              />
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+        <div className="bg-[#FFFDF9] border border-[#4A5D4E]/25 rounded-[12px] p-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               <span className="font-serif text-[15px] font-semibold text-[#2C2A29]">
                 {companionName}
               </span>
@@ -198,41 +167,38 @@ export function GlimmerCompanionCard({
                 {t('companion.unlockedBadge')}
               </span>
             </div>
-            <p className="font-serif text-[13px] text-[#2C2A29]/90 leading-[1.75]">
-              {stageQuote}
-            </p>
           </div>
+          <p className="font-serif text-[13px] text-[#2C2A29]/90 leading-[1.75]">
+            {stageQuote}
+          </p>
         </div>
       ) : (
-        <div className="bg-[#FFFDF9]/90 border border-[#E6E1D6] rounded-[12px] p-4 flex items-center gap-4">
-          <div className="w-24 h-28 rounded-[12px] border border-dashed border-[#4A5D4E]/35 bg-[#EFECE2]/65 flex flex-col items-center justify-center gap-1.5 shrink-0 text-[#4A5D4E]/75">
-            <Lock className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] font-medium">
-              {t('companion.lockedBadge')}
-            </span>
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+        <div className="bg-[#FFFDF9]/90 border border-[#E6E1D6] rounded-[12px] p-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               <span className="font-serif text-[15px] font-semibold text-[#2C2A29]">
                 {companionName}
               </span>
               <span className="text-[11px] text-[#7A756E]">{companionRole}</span>
             </div>
-            <p className="text-xs text-[#4A5D4E] leading-relaxed">
-              {!stats.isLoggedIn ? t('companion.guestLockPrefix') : ''}
-              {lockRuleText}
-            </p>
-            {!stats.isLoggedIn && onOpenSignIn && (
-              <button
-                type="button"
-                onClick={onOpenSignIn}
-                className="min-h-[34px] px-3 rounded-[7px] bg-[#4A5D4E] hover:bg-[#3E5042] text-[#FFFDF9] text-[11px] font-medium transition-colors cursor-pointer"
-              >
-                {t('wall.unlockAction')}
-              </button>
-            )}
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7A756E] bg-[#EFECE2]/80 border border-[#4A5D4E]/20 px-2 py-0.5 rounded-[6px]">
+              <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+              {t('companion.lockedBadge')}
+            </span>
           </div>
+          <p className="text-xs text-[#4A5D4E] leading-relaxed">
+            {!stats.isLoggedIn ? t('companion.guestLockPrefix') : ''}
+            {lockRuleText}
+          </p>
+          {!stats.isLoggedIn && onOpenSignIn && (
+            <button
+              type="button"
+              onClick={onOpenSignIn}
+              className="min-h-[34px] px-3 rounded-[7px] bg-[#4A5D4E] hover:bg-[#3E5042] text-[#FFFDF9] text-[11px] font-medium transition-colors cursor-pointer"
+            >
+              {t('wall.unlockAction')}
+            </button>
+          )}
         </div>
       )}
 

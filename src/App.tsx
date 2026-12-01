@@ -527,12 +527,8 @@ export default function App() {
     }
 
     if (err) {
-      setWallDiaries((prev) =>
-        prev.map((d) =>
-          d.id === diaryId ? {...d, myReaction: prevReaction} : d,
-        ),
-      );
-      setSyncError(`心意回應寫入失敗：${err}`);
+      // 保留使用者此次選擇於本機畫面，並清楚提示雲端寫入狀況
+      setSyncError(`心意回應雲端寫入未完成：${err}`);
       return;
     }
 
