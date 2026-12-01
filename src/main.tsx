@@ -17,10 +17,8 @@ if (typeof window !== 'undefined') {
 
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {
-        // Ignore service worker registration errors in unsupported contexts
-      });
+    navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {
+      // Ignore service worker registration errors in unsupported contexts
     });
   } else {
     // In dev/preview mode, clean up any previously registered SW & caches so stale dev modules never cause white screens

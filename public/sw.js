@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paper-glimmer-static-v6';
+const CACHE_NAME = 'paper-glimmer-static-v7';
 
 const STATIC_ASSETS = [
   '/',
@@ -7,7 +7,6 @@ const STATIC_ASSETS = [
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
-  '/icon.png?v=2',
 ];
 
 function shouldBypassCache(request) {
@@ -41,8 +40,8 @@ function shouldBypassCache(request) {
     return true;
   }
 
-  // Never intercept audio assets so browser streaming & Range requests work natively
-  if (url.pathname.startsWith('/audio/')) {
+  // Never intercept service worker script or audio assets
+  if (url.pathname === '/sw.js' || url.pathname.startsWith('/audio/')) {
     return true;
   }
 
@@ -79,7 +78,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then((cache) =>
+        Promise.allSettled(STATIC_ASSETS.map((asset) => cache.add(asset))),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -118,7 +119,8 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('/index.html');
+          const cached =
+            (await caches.match('/index.html')) || (await caches.match('/'));
           return cached || Response.error();
         }),
     );
