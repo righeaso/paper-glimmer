@@ -4,6 +4,7 @@ import {AndroidApkDownloadButton} from './components/AndroidApkDownloadButton';
 import {IOSPwaGuide} from './components/IOSPwaGuide';
 import {AuthModal, type AuthActionResult} from './components/AuthModal';
 import {BgmToggle} from './components/BgmToggle';
+import {CompanionScene} from './components/CompanionScene';
 import {ConnectionsTab} from './components/ConnectionsTab';
 import {DiaryWall} from './components/DiaryWall';
 import {MyNotebookTab} from './components/MyNotebookTab';
@@ -50,6 +51,10 @@ import {
   UnlockedConnection,
   UserProfile,
 } from './types/diary';
+import type {
+  CompanionKey,
+  CompanionProgressStats,
+} from './utils/companionProgress';
 
 function formatCurrentTime(): string {
   const now = new Date();
@@ -121,6 +126,18 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [selectedCompanion, setSelectedCompanion] = useState<CompanionKey>(() => {
+    if (typeof window === 'undefined') return 'prince';
+    try {
+      const saved = window.localStorage.getItem('pg_companion');
+      if (saved === 'prince' || saved === 'rose' || saved === 'fox') {
+        return saved;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return 'prince';
+  });
 
   const bannerTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
@@ -959,6 +976,44 @@ export default function App() {
     (c) => !blockedSet.has(c.partnerId),
   );
 
+  const companionStats: CompanionProgressStats = {
+    isLoggedIn: Boolean(authUserId),
+    diaryCount: authUserId ? myDiaries.length : 0,
+    connectionUserCount: authUserId
+      ? new Set(unlockedConnections.map((c) => c.partnerId)).size
+      : 0,
+    reactionCount: authUserId
+      ? wallDiaries.filter(
+          (d) => !isOwnedByActor(d, authUserId) && Boolean(d.myReaction),
+        ).length
+      : 0,
+  };
+
+  const handleSelectCompanion = useCallback((companion: CompanionKey) => {
+    setSelectedCompanion(companion);
+    try {
+      window.localStorage.setItem('pg_companion', companion);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
+
+  const handleSelectCompanionFromScene = useCallback(
+    (companion: CompanionKey) => {
+      handleSelectCompanion(companion);
+      if (activeTab !== 'wall' && activeTab !== 'notebook') {
+        setActiveTab('wall');
+      }
+      window.setTimeout(() => {
+        const el = document.getElementById('glimmer-companion-section');
+        if (el) {
+          el.scrollIntoView({behavior: 'smooth', block: 'center'});
+        }
+      }, 60);
+    },
+    [activeTab, handleSelectCompanion],
+  );
+
   const navItems: {
     key: TabKey;
     label: string;
@@ -984,7 +1039,13 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen desktop-backdrop">
+    <div className="min-h-screen desktop-backdrop relative">
+      {/* Desktop Watercolor Desk & Window Scene with Unlocked Companions */}
+      <CompanionScene
+        stats={companionStats}
+        variant="desktop-backdrop"
+        onSelectCompanion={handleSelectCompanionFromScene}
+      />
       {/* Auth Modal (Sign In / Sign Up) */}
       <AuthModal
         isOpen={isAuthModalOpen}
@@ -1017,7 +1078,7 @@ export default function App() {
       />
 
       {/* Mobile-First Centered App Shell */}
-      <div className="max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
+      <div className="relative z-10 max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
         {/* Sticky Top Header */}
         <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -1122,7 +1183,9 @@ export default function App() {
             <DiaryWall
               diaries={visibleWallDiaries}
               currentUserId={authUserId}
-              writingDays={userProfile.writingDays}
+              companionStats={companionStats}
+              selectedCompanion={selectedCompanion}
+              onSelectCompanion={handleSelectCompanion}
               isLoading={isPublicWallLoading}
               todayDateStr={todayDateStr}
               activeFilter={activeFilter}
@@ -1176,6 +1239,9 @@ export default function App() {
               currentUserId={authUserId}
               profile={userProfile}
               myDiaries={myDiaries}
+              companionStats={companionStats}
+              selectedCompanion={selectedCompanion}
+              onSelectCompanion={handleSelectCompanion}
               blockedUsers={blockedUsers}
               isSupabaseReady={isSupabaseConfigured}
               authEmail={authEmail}

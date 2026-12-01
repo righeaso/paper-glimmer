@@ -118,19 +118,29 @@ const zhTW = {
 
   // Glimmer Companion Widget
   'companion.sectionTitle': '微光夥伴養成',
-  'companion.sectionSubtitle': '陪你在安靜的紙頁之間慢慢長大的書寫夥伴',
-  'companion.daysLabel': '累積書寫 {days} 天',
+  'companion.sectionSubtitle': '已解鎖的夥伴會陪伴你出現在書桌與窗邊場景中',
+  'companion.diariesLabel': '已寫 {count} 篇日記',
   'companion.stageLabel': '階段 {stage}',
   'companion.currentStageBadge': '目前階段',
-  'companion.unlockRule1': '第 0 天起',
-  'companion.unlockRule2': '累積 3 天解鎖',
-  'companion.unlockRule3': '累積 7 天解鎖',
-  'companion.stage1Name': '初遇微光',
-  'companion.stage2Name': '溫柔相伴',
-  'companion.stage3Name': '星空共鳴',
-  'companion.guestHint': '登入並持續寫日記，即可陪伴夥伴走過三個成長階段。',
-  'companion.memberHintNext': '再累積 {remaining} 天日記，就能解鎖下一階段台詞。',
-  'companion.memberHintMax': '已達成最高階段「星空共鳴」，感謝你溫柔地記錄日常。',
+  'companion.lockedBadge': '未解鎖',
+  'companion.unlockedBadge': '已解鎖',
+  'companion.unlockRule1': '0～5 篇',
+  'companion.unlockRule2': '6～11 篇',
+  'companion.unlockRule3': '12 篇以上',
+  'companion.stage1Name': '幼兒期',
+  'companion.stage2Name': '成長期',
+  'companion.stage3Name': '成人期',
+  'companion.guestHint':
+    '未登入狀態下夥伴皆為鎖定；登入後完成解鎖條件，夥伴便會出現在背景圖與書桌旁陪伴你。',
+  'companion.guestLockPrefix': '請先登入帳號 · ',
+  'companion.prince.lockRule':
+    '需登入並書寫滿 3 篇日記即可解鎖（目前：{current} / 3 篇）',
+  'companion.fox.lockRule':
+    '需登入並與 2 位用戶建立「心意連結」對話即可解鎖（目前：{current} / 2 位）',
+  'companion.rose.lockRule':
+    '需登入並累積送出 10 篇「心意回應」即可解鎖（目前：{current} / 10 篇）',
+  'companion.memberHintNext': '距離「{nextStage}」還差 {remaining} 篇日記',
+  'companion.memberHintMax': '已達最高成長階段',
   'companion.prince.name': '小王子',
   'companion.prince.role': 'B612 守燈人',
   'companion.prince.stage1':
@@ -314,22 +324,30 @@ const en: Partial<Record<TranslationKey, string>> = {
   // Glimmer Companion Widget
   'companion.sectionTitle': 'Glimmer Companion',
   'companion.sectionSubtitle':
-    'A quiet companion growing alongside your pages',
-  'companion.daysLabel': '{days} writing days',
+    'Unlocked companions appear beside your desk and window scene',
+  'companion.diariesLabel': '{count} diaries',
   'companion.stageLabel': 'Stage {stage}',
   'companion.currentStageBadge': 'Active',
-  'companion.unlockRule1': 'Day 0+',
-  'companion.unlockRule2': 'Unlocks at 3 days',
-  'companion.unlockRule3': 'Unlocks at 7 days',
-  'companion.stage1Name': 'First Glimmer',
-  'companion.stage2Name': 'Quiet Company',
-  'companion.stage3Name': 'Starlight Resonance',
+  'companion.lockedBadge': 'Locked',
+  'companion.unlockedBadge': 'Unlocked',
+  'companion.unlockRule1': '0–5 diaries',
+  'companion.unlockRule2': '6–11 diaries',
+  'companion.unlockRule3': '12+ diaries',
+  'companion.stage1Name': 'Early Stage',
+  'companion.stage2Name': 'Growing Stage',
+  'companion.stage3Name': 'Mature Stage',
   'companion.guestHint':
-    'Sign in and keep a daily diary to walk through all three stages together.',
+    'All companions stay locked while signed out. Sign in and reach each milestone to welcome them onto your desk.',
+  'companion.guestLockPrefix': 'Sign in required · ',
+  'companion.prince.lockRule':
+    'Sign in and write 3 diaries to unlock ({current} / 3)',
+  'companion.fox.lockRule':
+    'Sign in and chat with 2 users in Glimmer Links to unlock ({current} / 2)',
+  'companion.rose.lockRule':
+    'Sign in and send reactions to 10 diaries to unlock ({current} / 10)',
   'companion.memberHintNext':
-    'Write on {remaining} more days to unlock the next companion stage.',
-  'companion.memberHintMax':
-    'Reached Starlight Resonance—thank you for tending your quiet pages.',
+    '{remaining} more diaries to reach {nextStage}',
+  'companion.memberHintMax': 'Reached the highest growth stage',
   'companion.prince.name': 'Little Prince',
   'companion.prince.role': 'Lamplighter of B612',
   'companion.prince.stage1':
@@ -514,22 +532,30 @@ const ja: Partial<Record<TranslationKey, string>> = {
 
   // Glimmer Companion Widget
   'companion.sectionTitle': 'ともしびの仲間',
-  'companion.sectionSubtitle': '静かなページのあいだで一緒に育つ小さな相棒',
-  'companion.daysLabel': '記録 {days} 日目',
+  'companion.sectionSubtitle': '解放された仲間は机や窓辺の背景イラストに登場します',
+  'companion.diariesLabel': '日記 {count} 件',
   'companion.stageLabel': '段階 {stage}',
   'companion.currentStageBadge': '現在',
-  'companion.unlockRule1': '0日目〜',
-  'companion.unlockRule2': '3日記録で解放',
-  'companion.unlockRule3': '7日記録で解放',
-  'companion.stage1Name': 'はじまりの灯',
-  'companion.stage2Name': 'やさしい寄り添い',
-  'companion.stage3Name': '星降る共鳴',
+  'companion.lockedBadge': '未解放',
+  'companion.unlockedBadge': '解放済み',
+  'companion.unlockRule1': '0〜5件',
+  'companion.unlockRule2': '6〜11件',
+  'companion.unlockRule3': '12件以上',
+  'companion.stage1Name': '幼児期',
+  'companion.stage2Name': '成長期',
+  'companion.stage3Name': '成人期',
   'companion.guestHint':
-    'ログインして日記を重ねると、仲間との3つの成長段階を歩めます。',
+    '未ログイン時はすべての仲間がロックされています。ログインして条件を満たすと背景の机や窓辺に現れます。',
+  'companion.guestLockPrefix': 'ログインが必要です · ',
+  'companion.prince.lockRule':
+    'ログインして日記を3件以上書くと解放されます（現在：{current} / 3 件）',
+  'companion.fox.lockRule':
+    'ログインして「心のつながり」で2人以上と会話すると解放されます（現在：{current} / 2 人）',
+  'companion.rose.lockRule':
+    'ログインして10件以上の日記に「あたたかい反応」を送ると解放されます（現在：{current} / 10 件）',
   'companion.memberHintNext':
-    'あと {remaining} 日日記を書くと、次の段階のことばが開きます。',
-  'companion.memberHintMax':
-    '最終段階「星降る共鳴」に到達しました。日々の記録をありがとう。',
+    '「{nextStage}」まであと {remaining} 件の日記',
+  'companion.memberHintMax': '最高成長段階に到達しました',
   'companion.prince.name': '星の王子さま',
   'companion.prince.role': 'B612の点灯人',
   'companion.prince.stage1':

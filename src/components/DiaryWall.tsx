@@ -13,6 +13,10 @@ import {
   SafetyTarget,
   UnlockedConnection,
 } from '../types/diary';
+import {
+  type CompanionKey,
+  type CompanionProgressStats,
+} from '../utils/companionProgress';
 import {DiaryCard} from './DiaryCard';
 import {GlimmerCompanionCard} from './GlimmerCompanionCard';
 import {GlimmerNoteCard} from './GlimmerNoteCard';
@@ -22,7 +26,9 @@ const GUEST_DIARY_LIMIT = 3;
 interface DiaryWallProps {
   diaries: DiaryEntry[];
   currentUserId: string | null;
-  writingDays?: number;
+  companionStats: CompanionProgressStats;
+  selectedCompanion?: CompanionKey;
+  onSelectCompanion?: (companion: CompanionKey) => void;
   isLoading?: boolean;
   todayDateStr: string;
   activeFilter: MoodFilter;
@@ -69,7 +75,9 @@ function resolveDiaryForLanguage(diary: DiaryEntry, lang: Language): DiaryEntry 
 export function DiaryWall({
   diaries,
   currentUserId,
-  writingDays = 0,
+  companionStats,
+  selectedCompanion,
+  onSelectCompanion,
   isLoading = false,
   todayDateStr,
   activeFilter,
@@ -315,8 +323,9 @@ export function DiaryWall({
 
       {/* Glimmer Companion Widget (Little Prince / Rose / Fox 3-Stage Nurturing) */}
       <GlimmerCompanionCard
-        writingDays={writingDays}
-        isGuest={isGuest}
+        stats={companionStats}
+        selectedCompanion={selectedCompanion}
+        onSelectCompanion={onSelectCompanion}
         onOpenSignIn={onOpenSignIn}
       />
 

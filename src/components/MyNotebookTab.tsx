@@ -11,6 +11,10 @@ import {
 import {getSupabaseEnvDiagnostic} from '../lib/supabase';
 import {computeWritingDaysFromDiaries} from '../services/supabaseSync';
 import {BlockedUserItem, DiaryEntry, UserProfile} from '../types/diary';
+import {
+  type CompanionKey,
+  type CompanionProgressStats,
+} from '../utils/companionProgress';
 import type {AuthActionResult} from './AuthModal';
 import {AndroidApkDownloadButton} from './AndroidApkDownloadButton';
 import {DiaryCard} from './DiaryCard';
@@ -22,6 +26,9 @@ interface MyNotebookTabProps {
   currentUserId: string | null;
   profile: UserProfile;
   myDiaries: DiaryEntry[];
+  companionStats: CompanionProgressStats;
+  selectedCompanion?: CompanionKey;
+  onSelectCompanion?: (companion: CompanionKey) => void;
   blockedUsers: BlockedUserItem[];
   isSupabaseReady: boolean;
   authEmail: string | null;
@@ -44,6 +51,9 @@ export function MyNotebookTab({
   currentUserId,
   profile,
   myDiaries,
+  companionStats,
+  selectedCompanion,
+  onSelectCompanion,
   blockedUsers,
   isSupabaseReady,
   authEmail,
@@ -361,7 +371,11 @@ export function MyNotebookTab({
           </div>
 
           {/* Companion Widget */}
-          <GlimmerCompanionCard writingDays={writingDays} isGuest={false} />
+          <GlimmerCompanionCard
+            stats={companionStats}
+            selectedCompanion={selectedCompanion}
+            onSelectCompanion={onSelectCompanion}
+          />
 
           {/* My Diaries History */}
           <div className="space-y-3">
