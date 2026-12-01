@@ -8,22 +8,22 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #F2EFE8;
+    background-color: #EFECE2;
     color: #2C2A29;
   }
 }
 
 .desktop-backdrop {
-  background-color: #F2EFE8;
+  background-color: #EFECE2;
 }
 
 @media (min-width: 640px) {
   body,
   .desktop-backdrop {
-    background-color: #E9E2D4;
+    background-color: #EFECE2;
     background-image:
-      radial-gradient(circle at 20% 20%, rgba(246, 232, 206, 0.9), transparent 55%),
-      linear-gradient(135deg, #EAE2D3 0%, #DFD4C0 100%);
+      radial-gradient(circle at 18% 22%, rgba(255, 251, 240, 0.55), transparent 55%),
+      linear-gradient(135deg, #EFECE2 0%, #EAE5D8 100%);
     background-attachment: fixed;
   }
 }

@@ -19,12 +19,12 @@ interface CompanionPlacement {
 }
 
 /**
- * Coordinates relative to the 1376x768 desktop-bg.jpg watercolor illustration.
- * Using `bottom` anchors every character's base/paws cleanly onto its surface
- * across all 3 growth stages so taller/shorter sprites never float.
- * - fox: grounded on the left wooden desk corner (desktop & mobile)
- * - prince: bottom-right of the terracotta vase on the wooden table
- * - rose: upper-right beside the window, clear of the central 480px card
+ * Coordinates relative to the viewport / mobile preview backdrop using /desktop-bg.png
+ * (B612 planet & rose centered with warm yellow stars surrounding all sides).
+ * Using `bottom` anchors every character cleanly across all 3 growth stages:
+ * - fox: bottom-left area (clear of the central 480px card)
+ * - prince: bottom-right area
+ * - rose: upper-right area
  */
 const SCENE_PLACEMENTS: readonly CompanionPlacement[] = [
   {
@@ -41,7 +41,7 @@ const SCENE_PLACEMENTS: readonly CompanionPlacement[] = [
   },
   {
     key: 'prince',
-    style: {left: '85.5%', bottom: '16.5%', width: '10.2%'},
+    style: {left: '90.5%', bottom: '16.5%', width: '10.2%'},
     zIndex: 3,
     hasTableShadow: true,
   },
@@ -144,12 +144,12 @@ export function CompanionScene({
 
   if (variant === 'mobile-embedded') {
     return (
-      <div className="sm:hidden relative w-full aspect-[1376/768] rounded-[12px] overflow-hidden border border-[#4A5D4E]/25 bg-[#E9E2D4] shadow-inner">
+      <div className="sm:hidden relative w-full aspect-[1376/768] rounded-[12px] overflow-hidden border border-[#4A5D4E]/25 bg-[#EFECE2] shadow-inner">
         <img
-          src="/desktop-bg.jpg"
+          src="/desktop-bg.png"
           alt=""
           draggable={false}
-          className="w-full h-full object-cover select-none pointer-events-none"
+          className="w-full h-full object-cover object-center mix-blend-multiply select-none pointer-events-none"
         />
         {visiblePlacements.map((p) => (
           <CompanionSprite
@@ -168,20 +168,14 @@ export function CompanionScene({
   return (
     <div
       aria-hidden={visiblePlacements.length === 0}
-      className="hidden sm:flex fixed inset-0 z-0 overflow-hidden pointer-events-none items-center justify-center bg-[#E9E2D4]"
+      className="hidden sm:block fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#EFECE2]"
     >
-      <div
-        className="relative shrink-0"
-        style={{
-          width: 'max(100vw, calc(100vh * 1376 / 768))',
-          height: 'max(100vh, calc(100vw * 768 / 1376))',
-        }}
-      >
+      <div className="relative w-full h-full">
         <img
-          src="/desktop-bg.jpg"
+          src="/desktop-bg.png"
           alt=""
           draggable={false}
-          className="w-full h-full object-cover select-none pointer-events-none"
+          className="w-full h-full object-cover object-center mix-blend-multiply select-none pointer-events-none"
         />
         {visiblePlacements.map((p) => (
           <CompanionSprite

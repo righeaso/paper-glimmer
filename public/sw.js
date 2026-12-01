@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paper-glimmer-static-v4';
+const CACHE_NAME = 'paper-glimmer-static-v5';
 
 const STATIC_ASSETS = [
   '/',
