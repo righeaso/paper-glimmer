@@ -99,7 +99,7 @@ export function MyNotebookTab({
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
-    const cleanName = nicknameDraft.trim() || '匿名筆友';
+    const cleanName = nicknameDraft.trim() || t('app.anonymousPenpal');
     const cleanBio = bioDraft.trim();
     onUpdateProfile({nickname: cleanName, bio: cleanBio});
     setIsEditing(false);
@@ -112,18 +112,20 @@ export function MyNotebookTab({
 
     if (!isSupabaseReady) {
       setAuthError(
-        `尚未完成 Supabase 環境變數設定（${getSupabaseEnvDiagnostic()}）。請確認已設定 VITE_SUPABASE_URL 與 VITE_SUPABASE_ANON_KEY。`,
+        t('notebook.supabaseSetupError', {
+          diagnostic: getSupabaseEnvDiagnostic(),
+        }),
       );
       return;
     }
 
     const cleanEmail = emailInput.trim();
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setAuthError('請輸入有效的電子信箱。');
+      setAuthError(t('auth.errorInvalidEmail'));
       return;
     }
     if (passwordInput.length < 6) {
-      setAuthError('密碼至少需 6 個字元。');
+      setAuthError(t('auth.errorShortPassword'));
       return;
     }
 
@@ -146,131 +148,135 @@ export function MyNotebookTab({
   };
 
   const writingDays = computeWritingDaysFromDiaries(myDiaries);
+  const displayNickname =
+    profile.nickname === '匿名筆友'
+      ? t('app.anonymousPenpal')
+      : profile.nickname;
 
   return (
-    <section aria-label="我的本子" className="pt-4 space-y-5 pb-8">
+    <section aria-label={t('notebook.ariaLabel')} className="pt-4 space-y-5 pb-8">
       {!currentUserId ? (
         <>
-        <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
-          <div className="space-y-1">
-            <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
-              雲端同步我的本子
-            </h2>
-            <p className="text-xs text-[#7A756E] leading-relaxed">
-              登入或註冊帳號後，你的日記、微光夥伴成長天數與心意連結將安全同步至雲端。
-            </p>
-          </div>
+          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
+            <div className="space-y-1">
+              <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
+                {t('notebook.cloudTitle')}
+              </h2>
+              <p className="text-xs text-[#7A756E] leading-relaxed">
+                {t('notebook.cloudDesc')}
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[#F3EFE6] border border-[#E6E1D6]">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('signin');
-                setAuthError(null);
-                setAuthNotice(null);
-              }}
-              className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
-                authMode === 'signin'
-                  ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
-                  : 'text-[#7A756E]'
-              }`}
-            >
-              登入帳號
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('signup');
-                setAuthError(null);
-                setAuthNotice(null);
-              }}
-              className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
-                authMode === 'signup'
-                  ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
-                  : 'text-[#7A756E]'
-              }`}
-            >
-              註冊新帳號
-            </button>
-          </div>
+            <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[#F3EFE6] border border-[#E6E1D6]">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signin');
+                  setAuthError(null);
+                  setAuthNotice(null);
+                }}
+                className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
+                  authMode === 'signin'
+                    ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
+                    : 'text-[#7A756E]'
+                }`}
+              >
+                {t('auth.tabSignIn')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signup');
+                  setAuthError(null);
+                  setAuthNotice(null);
+                }}
+                className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
+                  authMode === 'signup'
+                    ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
+                    : 'text-[#7A756E]'
+                }`}
+              >
+                {t('auth.tabSignUp')}
+              </button>
+            </div>
 
-          <form onSubmit={handleAuthSubmit} className="space-y-3">
-            {authMode === 'signup' && (
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
+              {authMode === 'signup' && (
+                <input
+                  type="text"
+                  value={signupNicknameInput}
+                  onChange={(e) => setSignupNicknameInput(e.target.value)}
+                  maxLength={20}
+                  placeholder={t('auth.nicknameLabel')}
+                  className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+                />
+              )}
               <input
-                type="text"
-                value={signupNicknameInput}
-                onChange={(e) => setSignupNicknameInput(e.target.value)}
-                maxLength={20}
-                placeholder="筆友暱稱（選填）"
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                required
+                placeholder={t('auth.emailLabel')}
                 className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
               />
-            )}
-            <input
-              type="email"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              required
-              placeholder="電子信箱"
-              className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
-            />
-            <input
-              type="password"
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              required
-              minLength={6}
-              placeholder="密碼（至少 6 碼）"
-              className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
-            />
+              <input
+                type="password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                required
+                minLength={6}
+                placeholder={t('auth.passwordLabel')}
+                className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+              />
 
-            {authError && (
-              <p role="alert" className="text-xs text-[#9E4737]">
-                {authError}
-              </p>
-            )}
-            {authNotice && (
-              <p role="status" className="text-xs text-[#5C6B54]">
-                {authNotice}
-              </p>
-            )}
+              {authError && (
+                <p role="alert" className="text-xs text-[#9E4737]">
+                  {authError}
+                </p>
+              )}
+              {authNotice && (
+                <p role="status" className="text-xs text-[#5C6B54]">
+                  {authNotice}
+                </p>
+              )}
 
-            <button
-              type="submit"
-              disabled={authBusy}
-              className="w-full min-h-[42px] rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-60 text-[#FFFDF9] text-xs font-medium cursor-pointer transition-colors"
-            >
-              {authBusy
-                ? '處理中…'
-                : authMode === 'signin'
-                  ? '登入帳號'
-                  : '註冊並加入'}
-            </button>
-          </form>
-        </div>
-
-        {guestDiaries.length > 0 && (
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
-                {t('notebook.guestLocalTitle', {count: guestDiaries.length})}
-              </h3>
-              <p className="text-xs text-[#7A756E] leading-relaxed">
-                {t('notebook.guestLocalHint')}
-              </p>
-            </div>
-            <div className="space-y-3">
-              {guestDiaries.map((diary) => (
-                <DiaryCard
-                  key={`guest-${diary.id}`}
-                  diary={{
-                    ...diary,
-                    authorName: t('notebook.guestAuthorLabel'),
-                  }}
-                />
-              ))}
-            </div>
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="w-full min-h-[42px] rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-60 text-[#FFFDF9] text-xs font-medium cursor-pointer transition-colors"
+              >
+                {authBusy
+                  ? t('auth.busyBtn')
+                  : authMode === 'signin'
+                    ? t('auth.tabSignIn')
+                    : t('auth.submitSignUp')}
+              </button>
+            </form>
           </div>
-        )}
+
+          {guestDiaries.length > 0 && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+                  {t('notebook.guestLocalTitle', {count: guestDiaries.length})}
+                </h3>
+                <p className="text-xs text-[#7A756E] leading-relaxed">
+                  {t('notebook.guestLocalHint')}
+                </p>
+              </div>
+              <div className="space-y-3">
+                {guestDiaries.map((diary) => (
+                  <DiaryCard
+                    key={`guest-${diary.id}`}
+                    diary={{
+                      ...diary,
+                      authorName: t('notebook.guestAuthorLabel'),
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -280,10 +286,10 @@ export function MyNotebookTab({
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
                   <h2 className="font-serif text-[18px] font-semibold text-[#2C2A29] truncate">
-                    {profile.nickname}
+                    {displayNickname}
                   </h2>
                   <span className="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#EFECE2] text-[#4A5D4E] font-medium whitespace-nowrap tabular-nums">
-                    書寫 {writingDays} 天
+                    {t('notebook.writingDaysBadge', {days: writingDays})}
                   </span>
                 </div>
                 {authEmail && (
@@ -300,7 +306,7 @@ export function MyNotebookTab({
                   className="min-h-[34px] px-2.5 rounded-[7px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#EFECE2] text-xs text-[#7A756E] hover:text-[#2C2A29] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                 >
                   <Pencil className="w-3 h-3" />
-                  <span>編輯檔案</span>
+                  <span>{t('notebook.editProfileBtn')}</span>
                 </button>
               )}
             </div>
@@ -312,7 +318,7 @@ export function MyNotebookTab({
                     htmlFor="profile-nickname"
                     className="block text-xs text-[#7A756E] mb-1"
                   >
-                    筆友暱稱
+                    {t('notebook.nicknameField')}
                   </label>
                   <input
                     id="profile-nickname"
@@ -328,7 +334,7 @@ export function MyNotebookTab({
                     htmlFor="profile-bio"
                     className="block text-xs text-[#7A756E] mb-1"
                   >
-                    一句自我介紹
+                    {t('notebook.bioField')}
                   </label>
                   <textarea
                     id="profile-bio"
@@ -336,7 +342,7 @@ export function MyNotebookTab({
                     onChange={(e) => setBioDraft(e.target.value)}
                     rows={2}
                     maxLength={120}
-                    placeholder="寫一句描述自己日常的話…"
+                    placeholder={t('notebook.bioPlaceholder')}
                     className="w-full px-3 py-2 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] resize-none focus:outline-none focus:border-[#5C6B54]"
                   />
                 </div>
@@ -347,20 +353,20 @@ export function MyNotebookTab({
                     className="min-h-[36px] px-3 rounded-[8px] border border-[#E6E1D6] text-xs text-[#7A756E] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
-                    <span>取消</span>
+                    <span>{t('card.cancel')}</span>
                   </button>
                   <button
                     type="submit"
                     className="min-h-[36px] px-3.5 rounded-[8px] bg-[#5C6B54] text-[#FFFDF9] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>儲存</span>
+                    <span>{t('notebook.saveBtn')}</span>
                   </button>
                 </div>
               </form>
             ) : (
               <p className="text-xs text-[#7A756E] leading-relaxed">
-                {profile.bio || '在霧氣與茶香之間，安靜記錄每個日常微光。'}
+                {profile.bio || t('notebook.defaultBio')}
               </p>
             )}
 
@@ -377,7 +383,11 @@ export function MyNotebookTab({
                 ) : (
                   <Cloud className="w-3.5 h-3.5" />
                 )}
-                <span>{isSyncing ? '同步中…' : '立即雲端同步'}</span>
+                <span>
+                  {isSyncing
+                    ? t('notebook.syncingBtn')
+                    : t('notebook.syncNowBtn')}
+                </span>
               </button>
 
               <button
@@ -386,7 +396,7 @@ export function MyNotebookTab({
                 className="min-h-[36px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs text-[#7A756E] hover:text-[#2C2A29] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>登出帳號</span>
+                <span>{t('notebook.signOutBtn')}</span>
               </button>
             </div>
 
@@ -412,11 +422,11 @@ export function MyNotebookTab({
           {/* My Diaries History */}
           <div className="space-y-3">
             <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
-              我寫下的日記（{myDiaries.length}）
+              {t('notebook.myDiariesTitle', {count: myDiaries.length})}
             </h3>
             {myDiaries.length === 0 ? (
               <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 text-center text-xs text-[#7A756E]">
-                這本子裡還沒有日記，去「寫日記」留下第一頁吧。
+                {t('notebook.emptyDiaries')}
               </div>
             ) : (
               <div className="space-y-4">
@@ -436,7 +446,9 @@ export function MyNotebookTab({
             <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 space-y-3">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[#2C2A29]">
                 <ShieldBan className="w-3.5 h-3.5 text-[#9E4737]" />
-                <span>已封鎖名單（{blockedUsers.length}）</span>
+                <span>
+                  {t('notebook.blockedTitle', {count: blockedUsers.length})}
+                </span>
               </div>
               <div className="space-y-2">
                 {blockedUsers.map((item) => (
@@ -444,13 +456,17 @@ export function MyNotebookTab({
                     key={item.userId}
                     className="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-[#E6E1D6]/60 first:border-t-0"
                   >
-                    <span className="text-[#2C2A29] truncate">{item.name}</span>
+                    <span className="text-[#2C2A29] truncate">
+                      {item.name === '匿名筆友'
+                        ? t('app.anonymousPenpal')
+                        : item.name}
+                    </span>
                     <button
                       type="button"
                       onClick={() => onUnblockUser(item.userId)}
                       className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#EFECE2] text-[11px] text-[#5C6B54] cursor-pointer shrink-0"
                     >
-                      解除封鎖
+                      {t('notebook.unblockBtn')}
                     </button>
                   </div>
                 ))}

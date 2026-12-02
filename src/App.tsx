@@ -95,6 +95,9 @@ function generateDiaryId(): string {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const MIN_DIARY_CONTENT_LEN = 5;
+const SUBMIT_COOLDOWN_MS = 1500;
+
 function isOwnedByActor(diary: DiaryEntry, actorId: string): boolean {
   return diary.authorId === actorId || diary.userId === actorId;
 }
@@ -161,9 +164,29 @@ export default function App() {
     return 'prince';
   });
 
+  const [pendingReactionDiaryIds, setPendingReactionDiaryIds] = useState<
+    string[]
+  >([]);
+
   const bannerTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
   const activeAuthIdRef = useRef<string | null>(null);
+  const pendingReactionRef = useRef<Set<string>>(new Set());
+  const lastReactionAtRef = useRef<Map<string, number>>(new Map());
+  const isPublishingDiaryRef = useRef(false);
+  const lastPublishedDiaryRef = useRef<{signature: string; at: number} | null>(
+    null,
+  );
+  const isUpdatingDiaryRef = useRef(false);
+  const lastUpdatedDiaryRef = useRef<{signature: string; at: number} | null>(
+    null,
+  );
+  const isSendingMessageRef = useRef(false);
+  const lastSentMessageRef = useRef<{
+    partnerId: string;
+    text: string;
+    at: number;
+  } | null>(null);
   const myDiariesRef = useRef<DiaryEntry[]>(myDiaries);
   myDiariesRef.current = myDiaries;
   const unlockedConnectionsRef =
@@ -324,7 +347,8 @@ export default function App() {
 
       if (initialFetch.error || !initialFetch.data) {
         setIsSyncing(false);
-        const errMessage = initialFetch.error || '無法讀取雲端資料';
+        const errMessage =
+          initialFetch.error || tRef.current('sync.cloudReadErrorFallback');
         if (pendingGuestDiaries.length > 0) {
           // Keep guest diaries untouched in localStorage when cloud fetch/merge fails
           setMergeFeedback({
@@ -544,8 +568,13 @@ export default function App() {
       } else if (showSuccessNotice) {
         setSyncNotice(
           uploadedCount > 0
-            ? `已將 ${uploadedCount} 篇本機日記上傳並完成雲端同步（共 ${mergedMyDiaries.length} 篇）`
-            : `已完成雲端同步（共 ${mergedMyDiaries.length} 篇個人日記）`,
+            ? tRef.current('sync.syncedUploadedNotice', {
+                uploaded: uploadedCount,
+                total: mergedMyDiaries.length,
+              })
+            : tRef.current('sync.syncedAllNotice', {
+                total: mergedMyDiaries.length,
+              }),
         );
       }
     },
@@ -562,7 +591,7 @@ export default function App() {
     setIsPublicWallLoading(false);
     setWallDiaries(diaries);
     if (error) {
-      setSyncError(`公開日記牆載入失敗：${error}`);
+      setSyncError(tRef.current('sync.publicWallLoadError', {error}));
     }
   }, []);
 
@@ -691,90 +720,113 @@ export default function App() {
     const targetDiary = wallDiaries.find((d) => d.id === diaryId);
     if (!targetDiary || isOwnedByActor(targetDiary, authUserId)) return;
 
-    const prevReaction = targetDiary.myReaction ?? null;
-    const isDeselecting = prevReaction === reaction;
-    const nextReaction = isDeselecting ? null : reaction;
+    if (pendingReactionRef.current.has(diaryId)) return;
 
-    setWallDiaries((prev) =>
-      prev.map((d) =>
-        d.id === diaryId ? {...d, myReaction: nextReaction} : d,
-      ),
-    );
-
-    setSyncError(null);
-    const err = await syncReactionToSupabase(
-      authUserId,
-      diaryId,
-      targetDiary.authorId,
-      nextReaction,
-    );
-
-    if (activeAuthIdRef.current !== authUserId) {
+    const now = Date.now();
+    const lastReactionAt = lastReactionAtRef.current.get(diaryId) ?? 0;
+    if (now - lastReactionAt < SUBMIT_COOLDOWN_MS) {
+      showSafetyFeedback(t('validation.cooldownActive'));
       return;
     }
 
-    if (err) {
-      // 保留使用者此次選擇於本機畫面，並清楚提示雲端寫入狀況
-      setSyncError(`心意回應雲端寫入未完成：${err}`);
-      return;
-    }
-
-    // Re-read latest reactions & connections from Supabase to evaluate mutual unlock
-    const refreshed = await loadUserSnapshotFromSupabase(
-      authUserId,
-      userProfile,
+    const requestAuthId = authUserId;
+    pendingReactionRef.current.add(diaryId);
+    setPendingReactionDiaryIds((prev) =>
+      prev.includes(diaryId) ? prev : [...prev, diaryId],
     );
 
-    if (activeAuthIdRef.current !== authUserId) {
-      return;
-    }
+    try {
+      const prevReaction = targetDiary.myReaction ?? null;
+      const isDeselecting = prevReaction === reaction;
+      const nextReaction = isDeselecting ? null : reaction;
 
-    if (refreshed.error || !refreshed.data) {
-      if (refreshed.error) {
-        setSyncError(`重新讀取回應狀態失敗：${refreshed.error}`);
+      setWallDiaries((prev) =>
+        prev.map((d) =>
+          d.id === diaryId ? {...d, myReaction: nextReaction} : d,
+        ),
+      );
+
+      setSyncError(null);
+      const err = await syncReactionToSupabase(
+        requestAuthId,
+        diaryId,
+        targetDiary.authorId,
+        nextReaction,
+      );
+
+      if (activeAuthIdRef.current !== requestAuthId) {
+        return;
       }
-      return;
-    }
 
-    const previouslyUnlockedIds = new Set(
-      unlockedConnectionsRef.current.map((c) => c.partnerId),
-    );
-    const remoteData = refreshed.data;
+      if (err) {
+        // 保留使用者此次選擇於本機畫面，並清楚提示雲端寫入狀況
+        setSyncError(t('sync.reactionCloudError', {error: err}));
+        return;
+      }
 
-    const remoteMyDiaries = remoteData.diaries.filter((d) =>
-      isOwnedByActor(d, authUserId),
-    );
-    const remoteMyIds = new Set(remoteMyDiaries.map((d) => d.id));
-    const localOnlyMyDiaries = myDiariesRef.current.filter(
-      (d) => isOwnedByActor(d, authUserId) && !remoteMyIds.has(d.id),
-    );
-    const mergedMyDiaries = [...localOnlyMyDiaries, ...remoteMyDiaries];
+      // Re-read latest reactions & connections from Supabase to evaluate mutual unlock
+      const refreshed = await loadUserSnapshotFromSupabase(
+        requestAuthId,
+        userProfile,
+      );
 
-    const otherRemoteDiaries = remoteData.diaries.filter(
-      (d) => !isOwnedByActor(d, authUserId),
-    );
+      if (activeAuthIdRef.current !== requestAuthId) {
+        return;
+      }
 
-    setMyDiaries(mergedMyDiaries);
-    saveUserDiariesCache(authUserId, mergedMyDiaries);
-    setWallDiaries([...mergedMyDiaries, ...otherRemoteDiaries]);
+      if (refreshed.error || !refreshed.data) {
+        if (refreshed.error) {
+          setSyncError(
+            t('sync.reactionRefreshError', {error: refreshed.error}),
+          );
+        }
+        return;
+      }
 
-    setUnlockedConnections(remoteData.connections);
-    saveUserConnectionsCache(authUserId, remoteData.connections);
-    setPendingGlimmers(remoteData.incomingGlimmers);
+      const previouslyUnlockedIds = new Set(
+        unlockedConnectionsRef.current.map((c) => c.partnerId),
+      );
+      const remoteData = refreshed.data;
 
-    const remoteConnIds = new Set(
-      remoteData.connections.map((c) => c.partnerId),
-    );
-    if (
-      nextReaction &&
-      remoteConnIds.has(targetDiary.authorId) &&
-      !previouslyUnlockedIds.has(targetDiary.authorId)
-    ) {
-      showUnlockBanner(targetDiary.authorId, targetDiary.authorName);
+      const remoteMyDiaries = remoteData.diaries.filter((d) =>
+        isOwnedByActor(d, requestAuthId),
+      );
+      const remoteMyIds = new Set(remoteMyDiaries.map((d) => d.id));
+      const localOnlyMyDiaries = myDiariesRef.current.filter(
+        (d) => isOwnedByActor(d, requestAuthId) && !remoteMyIds.has(d.id),
+      );
+      const mergedMyDiaries = [...localOnlyMyDiaries, ...remoteMyDiaries];
+
+      const otherRemoteDiaries = remoteData.diaries.filter(
+        (d) => !isOwnedByActor(d, requestAuthId),
+      );
+
+      setMyDiaries(mergedMyDiaries);
+      saveUserDiariesCache(requestAuthId, mergedMyDiaries);
+      setWallDiaries([...mergedMyDiaries, ...otherRemoteDiaries]);
+
+      setUnlockedConnections(remoteData.connections);
+      saveUserConnectionsCache(requestAuthId, remoteData.connections);
+      setPendingGlimmers(remoteData.incomingGlimmers);
+
+      const remoteConnIds = new Set(
+        remoteData.connections.map((c) => c.partnerId),
+      );
+      if (
+        nextReaction &&
+        remoteConnIds.has(targetDiary.authorId) &&
+        !previouslyUnlockedIds.has(targetDiary.authorId)
+      ) {
+        showUnlockBanner(targetDiary.authorId, targetDiary.authorName);
+      }
+    } finally {
+      pendingReactionRef.current.delete(diaryId);
+      setPendingReactionDiaryIds((prev) => prev.filter((id) => id !== diaryId));
+      lastReactionAtRef.current.set(diaryId, Date.now());
     }
   };
 
-  const handlePublishDiary = ({
+  const handlePublishDiary = async ({
     title,
     content,
     mood,
@@ -782,85 +834,126 @@ export default function App() {
     title: string;
     content: string;
     mood: MoodTag;
-  }) => {
-    if (!authUserId) {
+  }): Promise<boolean> => {
+    const cleanTitle = title.trim();
+    const cleanContent = content.trim();
+    const meaningfulContent = cleanContent.replace(/[\r\n]+/g, '').trim();
+
+    if (!cleanTitle) {
+      setSyncError(t('write.errorTitle'));
+      return false;
+    }
+    if (
+      !cleanContent ||
+      cleanContent.length < MIN_DIARY_CONTENT_LEN ||
+      meaningfulContent.length < MIN_DIARY_CONTENT_LEN
+    ) {
+      setSyncError(
+        t('validation.minContentLength', {min: MIN_DIARY_CONTENT_LEN}),
+      );
+      return false;
+    }
+
+    if (isPublishingDiaryRef.current) return false;
+
+    const signature = `${authUserId ?? 'guest'}|${mood}|${cleanTitle}|${cleanContent}`;
+    const now = Date.now();
+    if (
+      lastPublishedDiaryRef.current &&
+      lastPublishedDiaryRef.current.signature === signature &&
+      now - lastPublishedDiaryRef.current.at < SUBMIT_COOLDOWN_MS
+    ) {
+      showSafetyFeedback(t('validation.cooldownActive'));
+      return false;
+    }
+
+    isPublishingDiaryRef.current = true;
+    try {
+      if (!authUserId) {
+        const newId = generateDiaryId();
+        const timeStr = `今天 ${formatCurrentTime()}`;
+        const guestEntry: DiaryEntry = {
+          id: newId,
+          authorId: GUEST_AUTHOR_ID,
+          authorName: t('notebook.guestAuthorLabel'),
+          createdAt: timeStr,
+          publishedDate: todayDateStr,
+          entryDate: todayDateStr,
+          updatedAt: timeStr,
+          isEdited: false,
+          mood,
+          title: cleanTitle,
+          content: cleanContent,
+          isMine: true,
+          receivedReactions: [],
+        };
+        const nextGuestDiaries = [guestEntry, ...guestDiaries];
+        setGuestDiaries(nextGuestDiaries);
+        saveGuestDiaries(nextGuestDiaries);
+        lastPublishedDiaryRef.current = {signature, at: Date.now()};
+        return true;
+      }
+
+      if (todaysDiary) {
+        setSyncError(t('sync.dailyLimitError'));
+        return false;
+      }
+
       const newId = generateDiaryId();
       const timeStr = `今天 ${formatCurrentTime()}`;
-      const guestEntry: DiaryEntry = {
+      const newEntry: DiaryEntry = {
         id: newId,
-        authorId: GUEST_AUTHOR_ID,
-        authorName: t('notebook.guestAuthorLabel'),
+        authorId: authUserId,
+        userId: authUserId,
+        authorName: userProfile.nickname,
         createdAt: timeStr,
         publishedDate: todayDateStr,
         entryDate: todayDateStr,
         updatedAt: timeStr,
         isEdited: false,
         mood,
-        title,
-        content,
+        title: cleanTitle,
+        content: cleanContent,
         isMine: true,
         receivedReactions: [],
       };
-      const nextGuestDiaries = [guestEntry, ...guestDiaries];
-      setGuestDiaries(nextGuestDiaries);
-      saveGuestDiaries(nextGuestDiaries);
-      return;
+
+      const nextMyDiaries = [newEntry, ...myDiaries];
+      setMyDiaries(nextMyDiaries);
+      saveUserDiariesCache(authUserId, nextMyDiaries);
+
+      setWallDiaries((prev) => [newEntry, ...prev]);
+
+      const nextWritingDays = computeWritingDaysFromDiaries(nextMyDiaries);
+      const nextProfile = {...userProfile, writingDays: nextWritingDays};
+      setUserProfile(nextProfile);
+      saveUserProfileCache(authUserId, nextProfile);
+
+      setSyncError(null);
+      setSyncNotice(null);
+      const err = await syncUpsertDiaryToSupabase(
+        authUserId,
+        newEntry,
+        nextProfile,
+      );
+      if (err) {
+        setSyncError(t('sync.publishCloudError', {error: err}));
+      } else {
+        await syncProfileToSupabase(authUserId, nextProfile);
+      }
+
+      lastPublishedDiaryRef.current = {signature, at: Date.now()};
+      setActiveFilter('全部');
+      setActiveTab('wall');
+      setHighlightedDiaryId(newId);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      return true;
+    } finally {
+      isPublishingDiaryRef.current = false;
     }
-
-    if (todaysDiary) {
-      setSyncError('今天已經發布過一篇日記了，每日限發布一篇，當日仍可直接修改內容。');
-      return;
-    }
-
-    const newId = generateDiaryId();
-    const timeStr = `今天 ${formatCurrentTime()}`;
-    const newEntry: DiaryEntry = {
-      id: newId,
-      authorId: authUserId,
-      userId: authUserId,
-      authorName: userProfile.nickname,
-      createdAt: timeStr,
-      publishedDate: todayDateStr,
-      entryDate: todayDateStr,
-      updatedAt: timeStr,
-      isEdited: false,
-      mood,
-      title,
-      content,
-      isMine: true,
-      receivedReactions: [],
-    };
-
-    const nextMyDiaries = [newEntry, ...myDiaries];
-    setMyDiaries(nextMyDiaries);
-    saveUserDiariesCache(authUserId, nextMyDiaries);
-
-    setWallDiaries((prev) => [newEntry, ...prev]);
-
-    const nextWritingDays = computeWritingDaysFromDiaries(nextMyDiaries);
-    const nextProfile = {...userProfile, writingDays: nextWritingDays};
-    setUserProfile(nextProfile);
-    saveUserProfileCache(authUserId, nextProfile);
-
-    setSyncError(null);
-    setSyncNotice(null);
-    void syncUpsertDiaryToSupabase(authUserId, newEntry, nextProfile).then(
-      (err) => {
-        if (err) {
-          setSyncError(`日記發布雲端同步失敗：${err}`);
-        } else {
-          void syncProfileToSupabase(authUserId, nextProfile);
-        }
-      },
-    );
-
-    setActiveFilter('全部');
-    setActiveTab('wall');
-    setHighlightedDiaryId(newId);
-    window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
-  const handleUpdateTodaysDiary = ({
+  const handleUpdateTodaysDiary = async ({
     id,
     title,
     content,
@@ -870,41 +963,79 @@ export default function App() {
     title: string;
     content: string;
     mood: MoodTag;
-  }) => {
-    if (!authUserId) return;
+  }): Promise<boolean> => {
+    if (!authUserId) return false;
 
-    const updatedTimeStr = `今天 ${formatCurrentTime()}`;
+    const cleanTitle = title.trim();
+    const cleanContent = content.trim();
+    const meaningfulContent = cleanContent.replace(/[\r\n]+/g, '').trim();
 
-    const applyUpdate = (entry: DiaryEntry): DiaryEntry =>
-      entry.id === id && isOwnedByActor(entry, authUserId)
-        ? {
-            ...entry,
-            title,
-            content,
-            mood,
-            isEdited: true,
-            updatedAt: updatedTimeStr,
-          }
-        : entry;
+    if (!cleanTitle) {
+      setSyncError(t('card.inlineEditTitleRequired'));
+      return false;
+    }
+    if (
+      !cleanContent ||
+      cleanContent.length < MIN_DIARY_CONTENT_LEN ||
+      meaningfulContent.length < MIN_DIARY_CONTENT_LEN
+    ) {
+      setSyncError(
+        t('validation.minContentLength', {min: MIN_DIARY_CONTENT_LEN}),
+      );
+      return false;
+    }
 
-    setMyDiaries((prev) => {
-      const next = prev.map(applyUpdate);
-      saveUserDiariesCache(authUserId, next);
-      return next;
-    });
-    setWallDiaries((prev) => prev.map(applyUpdate));
+    if (isUpdatingDiaryRef.current) return false;
 
-    setSyncError(null);
-    void syncUpdateDiaryToSupabase(authUserId, {
-      id,
-      title,
-      content,
-      mood,
-    }).then((err) => {
+    const signature = `${id}|${mood}|${cleanTitle}|${cleanContent}`;
+    const now = Date.now();
+    if (
+      lastUpdatedDiaryRef.current &&
+      lastUpdatedDiaryRef.current.signature === signature &&
+      now - lastUpdatedDiaryRef.current.at < SUBMIT_COOLDOWN_MS
+    ) {
+      showSafetyFeedback(t('validation.cooldownActive'));
+      return false;
+    }
+
+    isUpdatingDiaryRef.current = true;
+    try {
+      const updatedTimeStr = `今天 ${formatCurrentTime()}`;
+
+      const applyUpdate = (entry: DiaryEntry): DiaryEntry =>
+        entry.id === id && isOwnedByActor(entry, authUserId)
+          ? {
+              ...entry,
+              title: cleanTitle,
+              content: cleanContent,
+              mood,
+              isEdited: true,
+              updatedAt: updatedTimeStr,
+            }
+          : entry;
+
+      setMyDiaries((prev) => {
+        const next = prev.map(applyUpdate);
+        saveUserDiariesCache(authUserId, next);
+        return next;
+      });
+      setWallDiaries((prev) => prev.map(applyUpdate));
+
+      setSyncError(null);
+      const err = await syncUpdateDiaryToSupabase(authUserId, {
+        id,
+        title: cleanTitle,
+        content: cleanContent,
+        mood,
+      });
       if (err) {
-        setSyncError(`日記修改雲端同步失敗：${err}`);
+        setSyncError(t('sync.updateCloudError', {error: err}));
       }
-    });
+      lastUpdatedDiaryRef.current = {signature, at: Date.now()};
+      return true;
+    } finally {
+      isUpdatingDiaryRef.current = false;
+    }
   };
 
   const handleJumpToDiary = (diaryId: string) => {
@@ -924,34 +1055,66 @@ export default function App() {
     setBannerInfo(null);
   };
 
-  const handleSendMessage = (partnerId: string, text: string) => {
-    if (!authUserId) return;
+  const handleSendMessage = async (
+    partnerId: string,
+    text: string,
+  ): Promise<boolean> => {
+    if (!authUserId) return false;
+    const cleanText = text.trim();
+    if (!cleanText) return false;
+    if (isSendingMessageRef.current) return false;
 
-    const msgId = `msg-${Date.now()}`;
-    const timeStr = formatCurrentTime();
+    const now = Date.now();
+    if (
+      lastSentMessageRef.current &&
+      lastSentMessageRef.current.partnerId === partnerId &&
+      lastSentMessageRef.current.text === cleanText &&
+      now - lastSentMessageRef.current.at < SUBMIT_COOLDOWN_MS
+    ) {
+      showSafetyFeedback(t('validation.cooldownActive'));
+      return false;
+    }
 
-    setUnlockedConnections((prev) => {
-      const updated = prev.map((conn) =>
-        conn.partnerId === partnerId
-          ? {
-              ...conn,
-              messages: [
-                ...conn.messages,
-                {id: msgId, sender: 'me' as const, text, timestamp: timeStr},
-              ],
-            }
-          : conn,
-      );
-      saveUserConnectionsCache(authUserId, updated);
-      return updated;
-    });
+    isSendingMessageRef.current = true;
+    try {
+      const msgId = `msg-${Date.now()}`;
+      const timeStr = formatCurrentTime();
 
-    setSyncError(null);
-    void syncMessageToSupabase(authUserId, partnerId, text).then((err) => {
+      setUnlockedConnections((prev) => {
+        const updated = prev.map((conn) =>
+          conn.partnerId === partnerId
+            ? {
+                ...conn,
+                messages: [
+                  ...conn.messages,
+                  {
+                    id: msgId,
+                    sender: 'me' as const,
+                    text: cleanText,
+                    timestamp: timeStr,
+                  },
+                ],
+              }
+            : conn,
+        );
+        saveUserConnectionsCache(authUserId, updated);
+        return updated;
+      });
+
+      setSyncError(null);
+      const err = await syncMessageToSupabase(authUserId, partnerId, cleanText);
       if (err) {
-        setSyncError(`訊息送出失敗：${err}`);
+        setSyncError(t('sync.messageSendError', {error: err}));
       }
-    });
+      lastSentMessageRef.current = {
+        partnerId,
+        text: cleanText,
+        at: Date.now(),
+      };
+      return true;
+    } finally {
+      isSendingMessageRef.current = false;
+    }
   };
 
   const handleUpdateProfile = ({
@@ -997,7 +1160,9 @@ export default function App() {
   ): Promise<AuthActionResult> => {
     if (!supabase) {
       return {
-        error: `尚未設定 Supabase 環境變數（${getSupabaseEnvDiagnostic()}）。`,
+        error: t('app.supabaseMissingEnv', {
+          diagnostic: getSupabaseEnvDiagnostic(),
+        }),
       };
     }
     try {
@@ -1008,7 +1173,10 @@ export default function App() {
       return {error: null};
     } catch (err) {
       return {
-        error: err instanceof Error ? err.message : '登入連線失敗，請稍後再試。',
+        error:
+          err instanceof Error
+            ? err.message
+            : t('app.signInFailedFallback'),
       };
     }
   };
@@ -1020,7 +1188,9 @@ export default function App() {
   ): Promise<AuthActionResult> => {
     if (!supabase) {
       return {
-        error: `尚未設定 Supabase 環境變數（${getSupabaseEnvDiagnostic()}）。`,
+        error: t('app.supabaseMissingEnv', {
+          diagnostic: getSupabaseEnvDiagnostic(),
+        }),
       };
     }
     try {
@@ -1046,14 +1216,17 @@ export default function App() {
       if (data.user && !data.session) {
         return {
           error: null,
-          notice: '註冊成功！請至信箱點擊驗證信完成啟用後再登入。',
+          notice: t('app.signUpVerifyEmailNotice'),
         };
       }
 
       return {error: null};
     } catch (err) {
       return {
-        error: err instanceof Error ? err.message : '註冊連線失敗，請稍後再試。',
+        error:
+          err instanceof Error
+            ? err.message
+            : t('app.signUpFailedFallback'),
       };
     }
   };
@@ -1125,7 +1298,7 @@ export default function App() {
         });
     }
     setReportTarget(null);
-    showSafetyFeedback('已收到您的檢舉，我們將儘快處理');
+    showSafetyFeedback(t('safety.reportSubmittedNotice'));
   };
 
   const handleConfirmBlock = () => {
@@ -1149,7 +1322,11 @@ export default function App() {
       setBannerInfo(null);
     }
     setBlockTarget(null);
-    showSafetyFeedback(`已封鎖「${targetName}」，已隱藏其所有日記與對話。`);
+    const resolvedTargetName =
+      !targetName || targetName === '匿名筆友'
+        ? t('app.anonymousPenpal')
+        : targetName;
+    showSafetyFeedback(t('safety.blockedNotice', {name: resolvedTargetName}));
   };
 
   const handleUnblockUser = (userId: string) => {
@@ -1161,9 +1338,11 @@ export default function App() {
       }
       return next;
     });
-    showSafetyFeedback(
-      `已將「${target?.name || '匿名筆友'}」移出封鎖名單，已恢復顯示其日記與對話。`,
-    );
+    const resolvedName =
+      !target?.name || target.name === '匿名筆友'
+        ? t('app.anonymousPenpal')
+        : target.name;
+    showSafetyFeedback(t('safety.unblockedNotice', {name: resolvedName}));
   };
 
   const blockedSet = new Set(blockedUsers.map((u) => u.userId));
@@ -1210,7 +1389,7 @@ export default function App() {
         if (el) {
           el.scrollIntoView({behavior: 'smooth', block: 'center'});
         }
-      }, 60);
+      }, 100);
     },
     [activeTab, handleSelectCompanion],
   );
@@ -1303,7 +1482,9 @@ export default function App() {
             <div className="flex sm:hidden items-center shrink-0">
               {authUserId ? (
                 <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[120px] truncate">
-                  {userProfile.nickname}
+                  {userProfile.nickname === '匿名筆友'
+                    ? t('app.anonymousPenpal')
+                    : userProfile.nickname}
                 </span>
               ) : (
                 <button
@@ -1350,7 +1531,9 @@ export default function App() {
             <div className="hidden sm:flex items-center shrink-0">
               {authUserId ? (
                 <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[72px] truncate">
-                  {userProfile.nickname}
+                  {userProfile.nickname === '匿名筆友'
+                    ? t('app.anonymousPenpal')
+                    : userProfile.nickname}
                 </span>
               ) : (
                 <button
@@ -1455,6 +1638,7 @@ export default function App() {
               pendingGlimmers={visiblePendingGlimmers}
               unlockedConnections={visibleConnections}
               highlightedDiaryId={highlightedDiaryId}
+              pendingReactionDiaryIds={pendingReactionDiaryIds}
               onClearHighlight={clearHighlight}
               onToggleReaction={handleToggleReaction}
               onOpenPartnerChat={handleOpenPartnerChat}

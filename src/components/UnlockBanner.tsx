@@ -1,4 +1,5 @@
 import {HeartHandshake, X} from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 
 interface UnlockBannerProps {
   partnerName: string | null;
@@ -11,7 +12,11 @@ export function UnlockBanner({
   onDismiss,
   onGoToChat,
 }: UnlockBannerProps) {
+  const {t} = useLanguage();
   if (!partnerName) return null;
+
+  const displayName =
+    partnerName === '匿名筆友' ? t('app.anonymousPenpal') : partnerName;
 
   return (
     <div
@@ -24,10 +29,10 @@ export function UnlockBanner({
         </div>
         <div className="min-w-0">
           <p className="text-xs font-medium text-[#2C2A29] truncate">
-            你與「{partnerName}」互相送出了微光回應
+            {t('unlockBanner.title', {name: displayName})}
           </p>
           <p className="text-[11px] text-[#7A756E] truncate">
-            已開啟安靜的一對一對話空間
+            {t('unlockBanner.subtitle')}
           </p>
         </div>
       </div>
@@ -38,12 +43,12 @@ export function UnlockBanner({
           onClick={onGoToChat}
           className="min-h-[34px] px-3 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors"
         >
-          前往對話
+          {t('unlockBanner.goChat')}
         </button>
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="關閉通知"
+          aria-label={t('app.closeAlert')}
           className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />

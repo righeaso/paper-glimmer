@@ -147,30 +147,28 @@ function MobileCompanionBadgeItem({
   const src = `/companions/${companion}-${stage}.png`;
 
   const inner = (
-    <div className="flex items-center gap-2 min-w-0">
-      <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        onError={() => setHiddenOnError(true)}
-        draggable={false}
-        className="w-10 h-10 object-contain shrink-0 select-none drop-shadow-[0_2px_4px_rgba(68,54,38,0.18)]"
-      />
-      <div className="min-w-0 text-left leading-tight">
-        <div className="font-serif text-[12px] font-semibold text-[#4A5D4E] whitespace-nowrap truncate">
-          {name}
-        </div>
-        <div className="text-[10px] text-[#7A756E] whitespace-nowrap truncate">
-          {stageLabel} · {stageName}
-        </div>
+    <>
+      <div className="w-9 h-9 rounded-[10px] bg-[#FFFDF9] border border-[#4A5D4E]/25 p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          onError={() => setHiddenOnError(true)}
+          draggable={false}
+          className="w-full h-full object-contain select-none"
+        />
       </div>
-    </div>
+      <span className="text-[12px] leading-tight whitespace-nowrap">
+        <span className="font-serif font-semibold text-[#4A5D4E]">{name}</span>
+        <span className="text-[#7A756E]"> · {stageName}</span>
+      </span>
+    </>
   );
 
   if (!onSelect) {
     return (
-      <div className="min-h-[44px] px-2 py-1 flex items-center min-w-0">
+      <div className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#EFECE2] border border-[#4A5D4E]/35 inline-flex items-center gap-2 shrink-0">
         {inner}
       </div>
     );
@@ -182,7 +180,7 @@ function MobileCompanionBadgeItem({
       onClick={() => onSelect(companion)}
       title={`${name} · ${stageLabel} · ${stageName}`}
       aria-label={`${name} · ${stageLabel} · ${stageName}`}
-      className="min-h-[44px] px-2 py-1 rounded-[8px] hover:bg-[#FFFDF9]/75 active:scale-[0.98] transition-all flex items-center min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
+      className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#EFECE2] border border-[#4A5D4E]/35 hover:bg-[#E7E2D4] active:scale-[0.98] transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
     >
       {inner}
     </button>
@@ -214,11 +212,11 @@ export function CompanionScene({
     }
 
     return (
-      <div className="md:hidden px-4 pt-3 pb-0.5">
+      <div className="md:hidden px-4 pt-3 pb-1">
         <div
           role="region"
           aria-label={t('companion.mobileStripAria')}
-          className="bg-[#EFECE2] border border-[#4A5D4E]/35 rounded-[12px] px-2.5 py-1 shadow-[0_2px_10px_rgba(44,42,41,0.03)] flex items-center justify-around gap-1.5 overflow-x-auto no-scrollbar"
+          className="flex flex-wrap items-center gap-2"
         >
           {visiblePlacements.map((p) => (
             <MobileCompanionBadgeItem

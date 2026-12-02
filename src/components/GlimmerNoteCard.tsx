@@ -10,15 +10,17 @@ interface GlimmerNoteCardProps {
 }
 
 const MAX_QUOTE_LEN = 45;
+const MIN_QUOTE_LEN = 5;
+const GENERATE_COOLDOWN_MS = 1500;
 
 function getCanvasFontFamily(lang: Language): string {
   if (lang === 'en') {
-    return 'Georgia, "Noto Sans TC", serif';
+    return 'Georgia, "Noto Serif TC", serif';
   }
   if (lang === 'ja') {
     return '"Noto Serif JP", "Noto Serif TC", serif';
   }
-  return '"Noto Serif TC", "Noto Sans TC", sans-serif';
+  return '"Noto Serif TC", "Noto Sans TC", serif';
 }
 
 function wrapCanvasText(
@@ -121,6 +123,12 @@ export function GlimmerNoteCard({
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isGeneratingRef = useRef(false);
+  const lastGeneratedRef = useRef<{
+    text: string;
+    lang: Language;
+    at: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!isUserEdited) {
@@ -129,6 +137,31 @@ export function GlimmerNoteCard({
   }, [lang, isUserEdited, t]);
 
   const handleGenerate = async () => {
+    if (isGeneratingRef.current) return;
+
+    const cleanQuote = quote.trim();
+    const meaningfulQuote = cleanQuote.replace(/[\r\n]+/g, '').trim();
+    if (
+      !cleanQuote ||
+      cleanQuote.length < MIN_QUOTE_LEN ||
+      meaningfulQuote.length < MIN_QUOTE_LEN
+    ) {
+      setErrorMsg(t('glimmerNote.errorMinLength', {min: MIN_QUOTE_LEN}));
+      return;
+    }
+
+    const now = Date.now();
+    if (
+      lastGeneratedRef.current &&
+      lastGeneratedRef.current.text === cleanQuote &&
+      lastGeneratedRef.current.lang === lang &&
+      now - lastGeneratedRef.current.at < GENERATE_COOLDOWN_MS
+    ) {
+      setErrorMsg(t('validation.cooldownActive'));
+      return;
+    }
+
+    isGeneratingRef.current = true;
     setErrorMsg(null);
     setIsGenerating(true);
 
@@ -203,33 +236,46 @@ export function GlimmerNoteCard({
       }
 
       // User quote text
-      const activeText = quote.trim() || t('glimmerNote.defaultQuote');
+      const activeText = cleanQuote;
       const fontSize = lang === 'en' ? 44 : 48;
-      const lineHeight = lang === 'en' ? 74 : 82;
+      const lineHeight = lang === 'en' ? 72 : 78;
       ctx.fillStyle = '#2C2A29';
       ctx.font = `600 ${fontSize}px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const wrappedLines = wrapCanvasText(ctx, activeText, 740, lang);
+      const wrappedLines = wrapCanvasText(ctx, activeText, 740, lang).slice(
+        0,
+        5,
+      );
       const totalHeight = wrappedLines.length * lineHeight;
       const centerBlockY = 665;
-      const startY = centerBlockY - totalHeight / 2 + lineHeight / 2;
+      const startY = Math.max(
+        500,
+        centerBlockY - totalHeight / 2 + lineHeight / 2,
+      );
 
       wrappedLines.forEach((line, index) => {
         ctx.fillText(line, 540, startY + index * lineHeight);
       });
 
-      // Bottom URL footer
-      ctx.fillStyle = '#4A5D4E';
-      ctx.font = `500 28px ${fontFamily}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('paper-glimmer.vercel.app', 540, 916);
+      // Subtle brand & URL mark in the bottom-right corner inside the inner frame
+      ctx.fillStyle = 'rgba(74, 93, 78, 0.72)';
+      ctx.font = `500 22px ${fontFamily}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('紙間微光 · paper-glimmer.vercel.app', 944, 942);
 
+      lastGeneratedRef.current = {
+        text: cleanQuote,
+        lang,
+        at: Date.now(),
+      };
       setPreviewDataUrl(canvas.toDataURL('image/png'));
     } catch {
       setErrorMsg(t('glimmerNote.genericError'));
     } finally {
+      isGeneratingRef.current = false;
       setIsGenerating(false);
     }
   };
@@ -270,6 +316,7 @@ export function GlimmerNoteCard({
           onChange={(e) => {
             setIsUserEdited(true);
             setQuote(e.target.value.slice(0, MAX_QUOTE_LEN));
+            if (errorMsg) setErrorMsg(null);
           }}
           maxLength={MAX_QUOTE_LEN}
           rows={2}
@@ -285,7 +332,7 @@ export function GlimmerNoteCard({
               type="button"
               onClick={() => void handleGenerate()}
               disabled={isGenerating}
-              className="min-h-[38px] px-4 rounded-[8px] bg-[#4A5D4E] hover:bg-[#3D4E41] disabled:opacity-60 text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-4 rounded-[8px] bg-[#4A5D4E] hover:bg-[#3D4E41] disabled:opacity-60 disabled:cursor-not-allowed text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
               {isGenerating
                 ? t('glimmerNote.generatingBtn')

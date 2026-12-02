@@ -1,4 +1,5 @@
 import {createClient, type SupabaseClient} from '@supabase/supabase-js';
+import {translateStatic} from '../i18n/translations';
 
 const rawViteUrl = (import.meta.env?.VITE_SUPABASE_URL || '').trim();
 const rawNextUrl = (import.meta.env?.NEXT_PUBLIC_SUPABASE_URL || '').trim();
@@ -41,27 +42,29 @@ export const isSupabaseConfigured = Boolean(
 );
 
 export function getSupabaseEnvDiagnostic(): string {
+  const detected = translateStatic('app.envDetected');
+  const missing = translateStatic('app.envMissing');
   const urlItems = [
-    `VITE_SUPABASE_URL: ${supabaseEnvStatus.VITE_SUPABASE_URL ? '已偵測' : '未偵測'}`,
-    `VITE_SUPABASE_ANON_KEY: ${supabaseEnvStatus.VITE_SUPABASE_ANON_KEY ? '已偵測' : '未偵測'}`,
+    `VITE_SUPABASE_URL: ${supabaseEnvStatus.VITE_SUPABASE_URL ? detected : missing}`,
+    `VITE_SUPABASE_ANON_KEY: ${supabaseEnvStatus.VITE_SUPABASE_ANON_KEY ? detected : missing}`,
   ];
   const fallbackItems: string[] = [];
   if (supabaseEnvStatus.NEXT_PUBLIC_SUPABASE_URL) {
-    fallbackItems.push('NEXT_PUBLIC_SUPABASE_URL: 已偵測');
+    fallbackItems.push(`NEXT_PUBLIC_SUPABASE_URL: ${detected}`);
   }
   if (supabaseEnvStatus.VITE_SUPABASE_PUBLISHABLE_KEY) {
-    fallbackItems.push('VITE_SUPABASE_PUBLISHABLE_KEY: 已偵測');
+    fallbackItems.push(`VITE_SUPABASE_PUBLISHABLE_KEY: ${detected}`);
   }
   if (supabaseEnvStatus.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    fallbackItems.push('NEXT_PUBLIC_SUPABASE_ANON_KEY: 已偵測');
+    fallbackItems.push(`NEXT_PUBLIC_SUPABASE_ANON_KEY: ${detected}`);
   }
   if (supabaseEnvStatus.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    fallbackItems.push('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 已偵測');
+    fallbackItems.push(`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${detected}`);
   }
 
   const invalidUrlHint =
     supabaseUrl && !isValidHttpUrl(supabaseUrl)
-      ? '；偵測到的 URL 格式無效（需為 https:// 開頭）'
+      ? translateStatic('app.envInvalidUrl')
       : '';
 
   return [...urlItems, ...fallbackItems].join(' · ') + invalidUrlHint;

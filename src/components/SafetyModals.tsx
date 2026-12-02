@@ -1,5 +1,7 @@
 import {FormEvent, useState} from 'react';
 import {AlertTriangle, ShieldBan, X} from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
+import type {TranslationKey} from '../i18n/translations';
 import {SafetyTarget} from '../types/diary';
 
 interface SafetyModalsProps {
@@ -11,12 +13,12 @@ interface SafetyModalsProps {
   onConfirmBlock: () => void;
 }
 
-const REPORT_REASONS = [
-  '垃圾廣告或推銷內容',
-  '騷擾、攻擊或不友善言論',
-  '涉及自傷或危險內容',
-  '其他不適當的內容',
-];
+const REPORT_REASON_KEYS: readonly TranslationKey[] = [
+  'safety.reason1',
+  'safety.reason2',
+  'safety.reason3',
+  'safety.reason4',
+] as const;
 
 export function SafetyModals({
   reportTarget,
@@ -26,13 +28,16 @@ export function SafetyModals({
   onCloseBlock,
   onConfirmBlock,
 }: SafetyModalsProps) {
-  const [reason, setReason] = useState(REPORT_REASONS[0]);
+  const {t} = useLanguage();
+  const [reasonKey, setReasonKey] = useState<TranslationKey>(
+    REPORT_REASON_KEYS[0],
+  );
   const [details, setDetails] = useState('');
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmitReport(reason, details.trim());
-    setReason(REPORT_REASONS[0]);
+    onSubmitReport(t(reasonKey), details.trim());
+    setReasonKey(REPORT_REASON_KEYS[0]);
     setDetails('');
   };
 
@@ -53,13 +58,13 @@ export function SafetyModals({
                   id="report-modal-title"
                   className="font-serif text-[16px] font-semibold text-[#2C2A29]"
                 >
-                  檢舉「{reportTarget.targetName}」的內容
+                  {t('safety.reportTitle', {name: reportTarget.targetName})}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onCloseReport}
-                aria-label="關閉檢舉視窗"
+                aria-label={t('safety.closeReportAria')}
                 className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -68,21 +73,23 @@ export function SafetyModals({
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-1.5">
-                <span className="block text-xs text-[#7A756E]">檢舉原因</span>
-                {REPORT_REASONS.map((option) => (
+                <span className="block text-xs text-[#7A756E]">
+                  {t('safety.reportReasonLabel')}
+                </span>
+                {REPORT_REASON_KEYS.map((optionKey) => (
                   <label
-                    key={option}
+                    key={optionKey}
                     className="flex items-center gap-2 text-xs text-[#2C2A29] py-1 cursor-pointer"
                   >
                     <input
                       type="radio"
                       name="report-reason"
-                      value={option}
-                      checked={reason === option}
-                      onChange={() => setReason(option)}
+                      value={optionKey}
+                      checked={reasonKey === optionKey}
+                      onChange={() => setReasonKey(optionKey)}
                       className="accent-[#9E4737]"
                     />
-                    <span>{option}</span>
+                    <span>{t(optionKey)}</span>
                   </label>
                 ))}
               </div>
@@ -92,14 +99,14 @@ export function SafetyModals({
                   htmlFor="report-details"
                   className="block text-xs text-[#7A756E] mb-1"
                 >
-                  補充說明（選填）
+                  {t('safety.reportDetailsLabel')}
                 </label>
                 <textarea
                   id="report-details"
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   rows={3}
-                  placeholder="簡述令你感到不適的地方…"
+                  placeholder={t('safety.reportDetailsPlaceholder')}
                   className="w-full rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 px-3 py-2 text-xs text-[#2C2A29] placeholder:text-[#B5AEA4] resize-none focus:outline-none focus:border-[#9E4737]"
                 />
               </div>
@@ -110,13 +117,13 @@ export function SafetyModals({
                   onClick={onCloseReport}
                   className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
                 >
-                  取消
+                  {t('card.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
                 >
-                  送出檢舉
+                  {t('safety.submitReport')}
                 </button>
               </div>
             </form>
@@ -139,13 +146,13 @@ export function SafetyModals({
                   id="block-modal-title"
                   className="font-serif text-[16px] font-semibold text-[#2C2A29]"
                 >
-                  確定封鎖「{blockTarget.targetName}」？
+                  {t('safety.blockTitle', {name: blockTarget.targetName})}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onCloseBlock}
-                aria-label="關閉封鎖確認"
+                aria-label={t('safety.closeBlockAria')}
                 className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -153,7 +160,7 @@ export function SafetyModals({
             </div>
 
             <p className="text-xs text-[#7A756E] leading-relaxed">
-              封鎖後將立刻隱藏對方的所有公開日記與心意對話，之後也可隨時於「我的本子」解除封鎖。
+              {t('safety.blockDesc')}
             </p>
 
             <div className="flex items-center justify-end gap-2">
@@ -162,14 +169,14 @@ export function SafetyModals({
                 onClick={onCloseBlock}
                 className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
               >
-                取消
+                {t('card.cancel')}
               </button>
               <button
                 type="button"
                 onClick={onConfirmBlock}
                 className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
               >
-                確認封鎖
+                {t('safety.confirmBlock')}
               </button>
             </div>
           </div>

@@ -25,6 +25,16 @@ const zhTW = {
   'app.footerTrustNote':
     '本網站支援免登入體驗、不蒐集敏感個資，由獨立開發者溫柔維護，請安心使用。',
   'app.closeAlert': '關閉提示',
+  'app.anonymousPenpal': '匿名筆友',
+  'app.supabaseMissingEnv': '尚未設定 Supabase 環境變數（{diagnostic}）。',
+  'app.supabaseNotConfigured': '尚未設定 Supabase 連線資訊',
+  'app.signInFailedFallback': '登入連線失敗，請稍後再試。',
+  'app.signUpVerifyEmailNotice':
+    '註冊成功！請至信箱點擊驗證信完成啟用後再登入。',
+  'app.signUpFailedFallback': '註冊連線失敗，請稍後再試。',
+  'app.envDetected': '已偵測',
+  'app.envMissing': '未偵測',
+  'app.envInvalidUrl': '；偵測到的 URL 格式無效（需為 https:// 開頭）',
 
   // Background Music Toggle
   'bgm.off': '音樂關',
@@ -115,6 +125,7 @@ const zhTW = {
   'card.inlineEditContentRequired': '請輸入日記內容。',
   'card.cancel': '取消',
   'card.saveEdit': '儲存修改',
+  'card.untitledDiary': '無題日記',
 
   // Glimmer Companion Widget
   'companion.sectionTitle': '微光夥伴養成',
@@ -186,6 +197,8 @@ const zhTW = {
   'glimmerNote.canvasTitle': '紙間微光｜微光便利貼',
   'glimmerNote.canvasError': '無法建立畫布環境，請更換瀏覽器後重試。',
   'glimmerNote.genericError': '生成圖卡時發生錯誤，請稍後再試。',
+  'glimmerNote.errorMinLength':
+    '請先輸入至少 {min} 個字（不含前後空白與換行），再製作微光便利貼。',
 
   // Install & Platform Guides
   'apk.buttonLabel': '📱 下載 Android App (APK)',
@@ -253,18 +266,164 @@ const zhTW = {
   'write.submitUpdate': '儲存今日修訂',
   'write.submitPublishMember': '發布今日日記',
   'write.submitPublishGuest': '暫存本機日記',
+  'write.submittingBtn': '送出中…',
   'write.viewLocalNotebook': '前往我的本子查看 →',
+  'write.prompt1': '今天有哪個瞬間讓你覺得被療癒了？',
+  'write.prompt2': '如果把今天的心情折成一張信紙，你想對誰說些什麼？',
+  'write.prompt3': '最近一次停下腳步好好呼吸，是在什麼樣的場景裡？',
+  'write.prompt4': '有沒有一個微小的日常習慣，悄悄撐住了這陣子的你？',
+  'write.prompt5': '此刻窗外的光線或天氣，讓你聯想到了什麼記憶？',
+  'write.prompt6': '寫一件今天雖然有點遺憾，但仍想溫柔看待的小事。',
+  'validation.minContentLength': '內容去除前後空白後至少需要 {min} 個字喔。',
+  'validation.cooldownActive': '送出太快了，請稍候一下再試。',
 
   // Guest Local Notebook & Auto-Merge Feedback
   'notebook.guestLocalTitle': '尚未合併的本機日記（{count}）',
   'notebook.guestLocalHint':
     '以下日記目前暫存於此瀏覽器。完成註冊或登入後，將自動合併寫入您的帳號並納入微光夥伴計算。',
   'notebook.guestAuthorLabel': '訪客本機日記',
+  'notebook.ariaLabel': '我的本子',
+  'notebook.cloudTitle': '雲端同步我的本子',
+  'notebook.cloudDesc':
+    '登入或註冊帳號後，你的日記、微光夥伴成長天數與心意連結將安全同步至雲端。',
+  'notebook.supabaseSetupError':
+    '尚未完成 Supabase 環境變數設定（{diagnostic}）。請確認已設定 VITE_SUPABASE_URL 與 VITE_SUPABASE_ANON_KEY。',
+  'notebook.writingDaysBadge': '書寫 {days} 天',
+  'notebook.editProfileBtn': '編輯檔案',
+  'notebook.nicknameField': '筆友暱稱',
+  'notebook.bioField': '一句自我介紹',
+  'notebook.bioPlaceholder': '寫一句描述自己日常的話…',
+  'notebook.saveBtn': '儲存',
+  'notebook.defaultBio': '在霧氣與茶香之間，安靜記錄每個日常微光。',
+  'notebook.syncingBtn': '同步中…',
+  'notebook.syncNowBtn': '立即雲端同步',
+  'notebook.signOutBtn': '登出帳號',
+  'notebook.myDiariesTitle': '我寫下的日記（{count}）',
+  'notebook.emptyDiaries': '這本子裡還沒有日記，去「寫日記」留下第一頁吧。',
+  'notebook.blockedTitle': '已封鎖名單（{count}）',
+  'notebook.unblockBtn': '解除封鎖',
+
   'sync.guestMergedSuccess':
     '已為您將先前寫下的 {count} 篇本機日記合併至帳號，微光夥伴進度已同步更新。',
   'sync.guestMergeCloudError':
     '合併寫入雲端時發生錯誤（{error}），已為您完整保留 {count} 篇本機日記不刪除，請稍後點擊「立即雲端同步」重試。',
   'sync.cloudErrorPreserveLocal': '{error}（已為您安全保留本機資料）',
+  'sync.cloudReadErrorFallback': '無法讀取雲端資料',
+  'sync.publicWallLoadError': '公開日記牆載入失敗：{error}',
+  'sync.reactionCloudError': '心意回應雲端寫入未完成：{error}',
+  'sync.reactionRefreshError': '重新讀取回應狀態失敗：{error}',
+  'sync.publishCloudError': '日記發布雲端同步失敗：{error}',
+  'sync.updateCloudError': '日記修改雲端同步失敗：{error}',
+  'sync.messageSendError': '訊息送出失敗：{error}',
+  'sync.dailyLimitError':
+    '今天已經發布過一篇日記了，每日限發布一篇，當日仍可直接修改內容。',
+  'sync.syncedUploadedNotice':
+    '已將 {uploaded} 篇本機日記上傳並完成雲端同步（共 {total} 篇）',
+  'sync.syncedAllNotice': '已完成雲端同步（共 {total} 篇個人日記）',
+  'sync.errLoadPublicWall': '無法讀取公開日記牆',
+  'sync.errSyncSupabase': '同步 Supabase 資料時發生錯誤',
+  'sync.errUpdateProfile': '無法更新個人檔案',
+  'sync.errUpsertDiary': '無法寫入日記至 Supabase',
+  'sync.errSaveDiaryCloud': '無法儲存日記到雲端',
+  'sync.errUpdateDiaryCloud': '無法更新雲端日記',
+  'sync.errReactionRls':
+    '權限不足，無法寫入雲端心意回應（請確認資料表 RLS 政策）。',
+  'sync.errReactionDuplicate':
+    '雲端已存在同一組心意回應紀錄，請重新整理後再試一次。',
+  'sync.errUpdateReaction': '無法更新心意回應',
+  'sync.errWriteReactionCloud': '無法寫入心意回應至雲端',
+  'sync.errSyncReaction': '無法同步心意回應',
+  'sync.errSendMessageCloud': '無法寄出雲端訊息',
+
+  // Auth Modal
+  'auth.titleSignIn': '回到紙間微光',
+  'auth.titleSignUp': '建立你的紙間帳號',
+  'auth.descSignIn': '登入後即可完整瀏覽日記牆、寫下心情並送出微光回應。',
+  'auth.descSignUp': '只需電子信箱即可加入，所有心事都在安靜的紙頁之間。',
+  'auth.closeAria': '關閉登入視窗',
+  'auth.tabSignIn': '登入帳號',
+  'auth.tabSignUp': '註冊新帳號',
+  'auth.nicknameLabel': '筆友暱稱（選填）',
+  'auth.nicknamePlaceholder': '例如：月下茶席',
+  'auth.emailLabel': '電子信箱',
+  'auth.passwordLabel': '密碼（至少 6 碼）',
+  'auth.errorInvalidEmail': '請輸入有效的電子信箱。',
+  'auth.errorShortPassword': '密碼至少需 6 個字元。',
+  'auth.busyBtn': '處理中…',
+  'auth.submitSignIn': '登入並同步日記',
+  'auth.submitSignUp': '註冊並加入',
+  'auth.privacyPre': '繼續即表示同意我們的',
+  'auth.privacyPost': '，我們不會公開顯示你的信箱。',
+
+  // Connections Tab
+  'connections.ariaLabel': '心意連結',
+  'connections.chatAriaLabel': '專屬對話空間',
+  'connections.backAria': '返回心意連結列表',
+  'connections.unlockedAt': '{time} 開啟對話',
+  'connections.contextTitle': '彼此留下的微光印記',
+  'connections.rereadDiary': '重讀對方日記',
+  'connections.contextSummary':
+    '對方對你的〈{myTitle}〉送出「{theirReaction}」；你對〈{theirTitle}〉送出「{myReaction}」。',
+  'connections.emptyMessages': '你們已經交換了微光，寫下第一句安靜的問候吧。',
+  'connections.messagePlaceholder': '寫一句溫暖的訊息…',
+  'connections.sendAria': '送出訊息',
+  'connections.incomingTitle': '收到的微光回應',
+  'connections.incomingEmpty':
+    '目前沒有待回應的微光。寫下日記並對有共鳴的文章送出回應，就有機會開啟一對一對話。',
+  'connections.sentReactionPrefix': '送出了 {reaction}',
+  'connections.incomingDiaryMeta': '給你的〈{title}〉 · {time}',
+  'connections.readTheirDiary': '去讀他的日記',
+  'connections.partnersTitle': '已開啟的一對一筆友',
+  'connections.partnersEmpty':
+    '尚未解鎖雙向對話。當你與某位作者彼此送出心意回應後，這裡會為你們保留專屬的書信對話空間。',
+  'connections.resonatedFrom': '因〈{title}〉產生共鳴',
+
+  // Unlock Banner
+  'unlockBanner.title': '你與「{name}」互相送出了微光回應',
+  'unlockBanner.subtitle': '已開啟安靜的一對一對話空間',
+  'unlockBanner.goChat': '前往對話',
+
+  // Safety Modals & Feedback
+  'safety.reason1': '垃圾廣告或推銷內容',
+  'safety.reason2': '騷擾、攻擊或不友善言論',
+  'safety.reason3': '涉及自傷或危險內容',
+  'safety.reason4': '其他不適當的內容',
+  'safety.reportTitle': '檢舉「{name}」的內容',
+  'safety.closeReportAria': '關閉檢舉視窗',
+  'safety.reportReasonLabel': '檢舉原因',
+  'safety.reportDetailsLabel': '補充說明（選填）',
+  'safety.reportDetailsPlaceholder': '簡述令你感到不適的地方…',
+  'safety.submitReport': '送出檢舉',
+  'safety.blockTitle': '確定封鎖「{name}」？',
+  'safety.closeBlockAria': '關閉封鎖確認',
+  'safety.blockDesc':
+    '封鎖後將立刻隱藏對方的所有公開日記與心意對話，之後也可隨時於「我的本子」解除封鎖。',
+  'safety.confirmBlock': '確認封鎖',
+  'safety.reportSubmittedNotice': '已收到您的檢舉，我們將儘快處理',
+  'safety.blockedNotice': '已封鎖「{name}」，已隱藏其所有日記與對話。',
+  'safety.unblockedNotice':
+    '已將「{name}」移出封鎖名單，已恢復顯示其日記與對話。',
+
+  // Privacy Policy Page
+  'privacy.backHome': '返回首頁',
+  'privacy.title': '隱私權政策',
+  'privacy.s1Title': '1. 我們如何保護你的心事與資料',
+  'privacy.s1Body':
+    '《紙間微光 Paper Glimmer》支援免登入試閱與「微光便利貼」圖卡生成，訪客體驗期間不會蒐集你的電子郵件或身分資訊。',
+  'privacy.s2Title': '2. 帳號與日記資料用途',
+  'privacy.s2Body':
+    '若你選擇註冊帳號，我們僅透過 Supabase 安全儲存你的電子信箱（用於登入驗證，不會對其他使用者公開）、筆友暱稱、日記內容與心意回應紀錄。',
+  'privacy.s3Title': '3. 本機儲存與語系偏好',
+  'privacy.s3Body':
+    '介面語系偏好（pg_lang）與登入後的使用者暫存資料僅存於你的瀏覽器 localStorage，並於登出或切換帳號時自動清除異帳號快取。',
+  'privacy.s4Title': '4. 封鎖與檢舉機制',
+  'privacy.s4Body':
+    '當你封鎖特定作者或送出檢舉時，系統會立即隱藏對方的日記與對話，維護安靜且不被打擾的書寫空間。',
+
+  // Error Boundary
+  'errorBoundary.title': '紙間微光暫時無法顯示',
+  'errorBoundary.fallbackMessage': '頁面載入時發生未預期的執行錯誤。',
+  'errorBoundary.reloadBtn': '重新整理頁面',
 
   // First-Visit Welcome Hint Card
   'welcome.ariaLabel': '紙間微光新手小提示',
@@ -288,6 +447,17 @@ const en: Partial<Record<TranslationKey, string>> = {
   'app.footerTrustNote':
     'No sign-up required to explore. No sensitive personal data collected. Maintained with care by an indie developer.',
   'app.closeAlert': 'Dismiss notice',
+  'app.anonymousPenpal': 'Anonymous Penpal',
+  'app.supabaseMissingEnv':
+    'Supabase environment variables are not configured ({diagnostic}).',
+  'app.supabaseNotConfigured': 'Supabase connection is not configured.',
+  'app.signInFailedFallback': 'Sign-in failed. Please try again later.',
+  'app.signUpVerifyEmailNotice':
+    'Sign-up successful! Please check your inbox and confirm your email before signing in.',
+  'app.signUpFailedFallback': 'Sign-up failed. Please try again later.',
+  'app.envDetected': 'detected',
+  'app.envMissing': 'missing',
+  'app.envInvalidUrl': '; invalid URL format (must start with https://)',
 
   // Background Music Toggle
   'bgm.off': 'Music Off',
@@ -384,6 +554,7 @@ const en: Partial<Record<TranslationKey, string>> = {
   'card.inlineEditContentRequired': 'Please enter diary content.',
   'card.cancel': 'Cancel',
   'card.saveEdit': 'Save Changes',
+  'card.untitledDiary': 'Untitled Diary',
 
   // Glimmer Companion Widget
   'companion.sectionTitle': 'Glimmer Companion',
@@ -459,6 +630,8 @@ const en: Partial<Record<TranslationKey, string>> = {
     'Unable to initialize canvas. Please try another browser.',
   'glimmerNote.genericError':
     'Something went wrong while creating the card. Please try again.',
+  'glimmerNote.errorMinLength':
+    'Please enter at least {min} characters (excluding spaces) before generating your card.',
 
   // Install & Platform Guides
   'apk.buttonLabel': '📱 Download Android App (APK)',
@@ -530,18 +703,180 @@ const en: Partial<Record<TranslationKey, string>> = {
   'write.submitUpdate': 'Save Today’s Edit',
   'write.submitPublishMember': 'Publish Today’s Diary',
   'write.submitPublishGuest': 'Save Diary Locally',
+  'write.submittingBtn': 'Saving…',
   'write.viewLocalNotebook': 'View in My Notebook →',
+  'write.prompt1': 'What small moment today made you feel gently comforted?',
+  'write.prompt2':
+    'If you folded today’s feelings into a letter, who would you write to and what would you say?',
+  'write.prompt3':
+    'When was the last time you paused to take a slow, quiet breath, and where were you?',
+  'write.prompt4':
+    'Is there a small daily ritual that has quietly been holding you steady lately?',
+  'write.prompt5':
+    'What memory does the light or weather outside your window remind you of right now?',
+  'write.prompt6':
+    'Write about one small regret from today that you still want to hold gently.',
+  'validation.minContentLength':
+    'Please write at least {min} characters (excluding leading/trailing spaces).',
+  'validation.cooldownActive':
+    'You are submitting too quickly—please wait a moment and try again.',
 
   // Guest Local Notebook & Auto-Merge Feedback
   'notebook.guestLocalTitle': 'Local Guest Diaries ({count})',
   'notebook.guestLocalHint':
     'These entries are currently stored in this browser. When you sign in or register, they will merge automatically into your account and count toward companion progress.',
   'notebook.guestAuthorLabel': 'Guest Local Entry',
+  'notebook.ariaLabel': 'My Notebook',
+  'notebook.cloudTitle': 'Cloud Sync My Notebook',
+  'notebook.cloudDesc':
+    'Sign in or register to safely sync your diaries, companion progress, and glimmer links across devices.',
+  'notebook.supabaseSetupError':
+    'Supabase environment variables are not configured ({diagnostic}). Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
+  'notebook.writingDaysBadge': '{days} writing days',
+  'notebook.editProfileBtn': 'Edit Profile',
+  'notebook.nicknameField': 'Penpal Nickname',
+  'notebook.bioField': 'Short Bio',
+  'notebook.bioPlaceholder': 'Write a quiet line about your days…',
+  'notebook.saveBtn': 'Save',
+  'notebook.defaultBio':
+    'Quietly capturing daily glimmers between morning mist and warm tea.',
+  'notebook.syncingBtn': 'Syncing…',
+  'notebook.syncNowBtn': 'Sync Now',
+  'notebook.signOutBtn': 'Sign Out',
+  'notebook.myDiariesTitle': 'My Diaries ({count})',
+  'notebook.emptyDiaries':
+    'No diaries in this notebook yet. Go to Write to leave your first page.',
+  'notebook.blockedTitle': 'Blocked Writers ({count})',
+  'notebook.unblockBtn': 'Unblock',
+
   'sync.guestMergedSuccess':
     'Merged {count} previously saved local diary entries into your account and updated your companion progress.',
   'sync.guestMergeCloudError':
     'Cloud merge failed ({error}). Your {count} local diary entries are kept safe on this device—please retry with Sync Now later.',
   'sync.cloudErrorPreserveLocal': '{error} (Local data safely preserved)',
+  'sync.cloudReadErrorFallback': 'Unable to load cloud data',
+  'sync.publicWallLoadError': 'Failed to load public diary wall: {error}',
+  'sync.reactionCloudError': 'Could not save reaction to cloud: {error}',
+  'sync.reactionRefreshError': 'Failed to refresh reaction status: {error}',
+  'sync.publishCloudError': 'Failed to sync published diary to cloud: {error}',
+  'sync.updateCloudError': 'Failed to sync diary edit to cloud: {error}',
+  'sync.messageSendError': 'Failed to send message: {error}',
+  'sync.dailyLimitError':
+    'You have already published today’s diary (1 entry per day). You can still edit today’s entry directly.',
+  'sync.syncedUploadedNotice':
+    'Uploaded {uploaded} local diary entries and synced to cloud ({total} total).',
+  'sync.syncedAllNotice': 'Cloud sync complete ({total} personal diaries).',
+  'sync.errLoadPublicWall': 'Unable to load public diary wall',
+  'sync.errSyncSupabase': 'Error syncing data with Supabase',
+  'sync.errUpdateProfile': 'Unable to update profile',
+  'sync.errUpsertDiary': 'Unable to save diary to Supabase',
+  'sync.errSaveDiaryCloud': 'Unable to save diary to cloud',
+  'sync.errUpdateDiaryCloud': 'Unable to update cloud diary',
+  'sync.errReactionRls':
+    'Permission denied while saving reaction to cloud (check RLS policies).',
+  'sync.errReactionDuplicate':
+    'A reaction record already exists in the cloud. Please refresh and try again.',
+  'sync.errUpdateReaction': 'Unable to update reaction',
+  'sync.errWriteReactionCloud': 'Unable to write reaction to cloud',
+  'sync.errSyncReaction': 'Unable to sync reaction',
+  'sync.errSendMessageCloud': 'Unable to send message to cloud',
+
+  // Auth Modal
+  'auth.titleSignIn': 'Welcome Back',
+  'auth.titleSignUp': 'Create Your Account',
+  'auth.descSignIn':
+    'Sign in to read the full diary wall, write your reflections, and send warm glimmers.',
+  'auth.descSignUp':
+    'Join with just your email—keep your quiet thoughts safely between calm pages.',
+  'auth.closeAria': 'Close sign-in modal',
+  'auth.tabSignIn': 'Sign In',
+  'auth.tabSignUp': 'Sign Up',
+  'auth.nicknameLabel': 'Penpal Nickname (optional)',
+  'auth.nicknamePlaceholder': 'e.g. Moonlit Tea',
+  'auth.emailLabel': 'Email',
+  'auth.passwordLabel': 'Password (min. 6 characters)',
+  'auth.errorInvalidEmail': 'Please enter a valid email address.',
+  'auth.errorShortPassword': 'Password must be at least 6 characters.',
+  'auth.busyBtn': 'Please wait…',
+  'auth.submitSignIn': 'Sign In & Sync',
+  'auth.submitSignUp': 'Create Account',
+  'auth.privacyPre': 'By continuing, you agree to our',
+  'auth.privacyPost': '—we never display your email publicly.',
+
+  // Connections Tab
+  'connections.ariaLabel': 'Glimmer Links',
+  'connections.chatAriaLabel': 'Private Chat Space',
+  'connections.backAria': 'Back to Glimmer Links',
+  'connections.unlockedAt': 'Unlocked {time}',
+  'connections.contextTitle': 'Shared Glimmer Moments',
+  'connections.rereadDiary': 'Re-read Diary',
+  'connections.contextSummary':
+    'They sent “{theirReaction}” to “{myTitle}”; you sent “{myReaction}” to “{theirTitle}”.',
+  'connections.emptyMessages':
+    'You’ve exchanged a quiet glimmer—write your first gentle hello.',
+  'connections.messagePlaceholder': 'Write a warm message…',
+  'connections.sendAria': 'Send message',
+  'connections.incomingTitle': 'Incoming Glimmers',
+  'connections.incomingEmpty':
+    'No pending glimmers yet. Write a diary and react to entries that resonate with you to unlock 1-on-1 chats.',
+  'connections.sentReactionPrefix': 'sent {reaction}',
+  'connections.incomingDiaryMeta': 'For your “{title}” · {time}',
+  'connections.readTheirDiary': 'Read Their Diary',
+  'connections.partnersTitle': 'Unlocked 1-on-1 Penpals',
+  'connections.partnersEmpty':
+    'No mutual chats unlocked yet. When you and another writer both react to each other’s diaries, a private space opens here.',
+  'connections.resonatedFrom': 'Connected through “{title}”',
+
+  // Unlock Banner
+  'unlockBanner.title': 'You and “{name}” exchanged warm glimmers',
+  'unlockBanner.subtitle': 'A quiet 1-on-1 chat space is now open',
+  'unlockBanner.goChat': 'Open Chat',
+
+  // Safety Modals & Feedback
+  'safety.reason1': 'Spam or promotional content',
+  'safety.reason2': 'Harassment, hostility, or unkind remarks',
+  'safety.reason3': 'Self-harm or dangerous content',
+  'safety.reason4': 'Other inappropriate content',
+  'safety.reportTitle': 'Report content from “{name}”',
+  'safety.closeReportAria': 'Close report modal',
+  'safety.reportReasonLabel': 'Reason for reporting',
+  'safety.reportDetailsLabel': 'Additional details (optional)',
+  'safety.reportDetailsPlaceholder':
+    'Briefly describe what made you uncomfortable…',
+  'safety.submitReport': 'Submit Report',
+  'safety.blockTitle': 'Block “{name}”?',
+  'safety.closeBlockAria': 'Close block confirmation',
+  'safety.blockDesc':
+    'All of their public diaries and chats will be hidden immediately. You can unblock them anytime in My Notebook.',
+  'safety.confirmBlock': 'Confirm Block',
+  'safety.reportSubmittedNotice':
+    'Thank you—your report has been received and will be reviewed shortly.',
+  'safety.blockedNotice':
+    'Blocked “{name}”. All their diaries and chats are now hidden.',
+  'safety.unblockedNotice':
+    'Unblocked “{name}”. Their diaries and chats are visible again.',
+
+  // Privacy Policy Page
+  'privacy.backHome': 'Back Home',
+  'privacy.title': 'Privacy Policy',
+  'privacy.s1Title': '1. How We Protect Your Thoughts & Data',
+  'privacy.s1Body':
+    'Paper Glimmer supports guest reading and Glimmer Note card creation without signing in. We do not collect your email or identity during guest browsing.',
+  'privacy.s2Title': '2. Account & Diary Data Usage',
+  'privacy.s2Body':
+    'If you choose to register, we securely store only your email via Supabase (used for authentication and never shown publicly), penpal nickname, diary entries, and reaction records.',
+  'privacy.s3Title': '3. Local Storage & Language Preferences',
+  'privacy.s3Body':
+    'Your language preference (pg_lang) and signed-in session caches are stored only in your browser’s localStorage, and foreign-account caches are cleared automatically on sign-out or account switch.',
+  'privacy.s4Title': '4. Blocking & Reporting Safety Tools',
+  'privacy.s4Body':
+    'When you block a writer or submit a report, their diaries and conversations are hidden immediately to preserve a quiet, respectful writing space.',
+
+  // Error Boundary
+  'errorBoundary.title': 'Paper Glimmer could not be displayed',
+  'errorBoundary.fallbackMessage':
+    'An unexpected error occurred while loading the page.',
+  'errorBoundary.reloadBtn': 'Reload Page',
 
   // First-Visit Welcome Hint Card
   'welcome.ariaLabel': 'First-visit welcome hint',
@@ -563,6 +898,19 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'app.footerTrustNote':
     'ログイン不要でお試しいただけます。機密性の高い個人情報は収集せず、個人開発者が丁寧に運営しています。',
   'app.closeAlert': '通知を閉じる',
+  'app.anonymousPenpal': '匿名のペンパル',
+  'app.supabaseMissingEnv':
+    'Supabase の環境変数が設定されていません（{diagnostic}）。',
+  'app.supabaseNotConfigured': 'Supabase の接続情報が設定されていません。',
+  'app.signInFailedFallback':
+    'ログインに失敗しました。しばらくしてからもう一度お試しください。',
+  'app.signUpVerifyEmailNotice':
+    '登録が完了しました！届いた確認メールのリンクから有効化してからログインしてください。',
+  'app.signUpFailedFallback':
+    '登録に失敗しました。しばらくしてからもう一度お試しください。',
+  'app.envDetected': '検出済み',
+  'app.envMissing': '未設定',
+  'app.envInvalidUrl': '；URL の形式が正しくありません（https:// で始まる必要があります）',
 
   // Background Music Toggle
   'bgm.off': '音楽オフ',
@@ -659,6 +1007,7 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'card.inlineEditContentRequired': '本文を入力してください。',
   'card.cancel': 'キャンセル',
   'card.saveEdit': '変更を保存',
+  'card.untitledDiary': '無題の日記',
 
   // Glimmer Companion Widget
   'companion.sectionTitle': 'ともしびの仲間',
@@ -733,6 +1082,8 @@ const ja: Partial<Record<TranslationKey, string>> = {
     'キャンバスを初期化できませんでした。別のブラウザでお試しください。',
   'glimmerNote.genericError':
     'カードの作成中にエラーが発生しました。もう一度お試しください。',
+  'glimmerNote.errorMinLength':
+    'カードを作成するには、前後の空白を除いて {min} 文字以上入力してください。',
 
   // Install & Platform Guides
   'apk.buttonLabel': '📱 Android アプリ (APK) を入手',
@@ -804,18 +1155,183 @@ const ja: Partial<Record<TranslationKey, string>> = {
   'write.submitUpdate': '今日の編集を保存',
   'write.submitPublishMember': '今日の日記を投稿',
   'write.submitPublishGuest': '端末に日記を保存',
+  'write.submittingBtn': '送信中…',
   'write.viewLocalNotebook': 'マイノートで確認 →',
+  'write.prompt1': '今日、ふと心が癒やされた瞬間はありましたか？',
+  'write.prompt2':
+    '今日の気持ちを便せんに折りたたむなら、誰にどんな言葉を送りたいですか？',
+  'write.prompt3':
+    '最近、立ち止まってゆっくり深呼吸できたのはどんな場面でしたか？',
+  'write.prompt4':
+    'このごろのあなたをそっと支えている、小さな毎日の習慣はありますか？',
+  'write.prompt5':
+    'いま窓の外に見える光や天気から、どんな記憶が思い浮かびますか？',
+  'write.prompt6':
+    '今日は少し心残りだったけれど、それでもやさしく見つめたい小さな出来事を書いてみてください。',
+  'validation.minContentLength':
+    '前後の空白を除いて {min} 文字以上入力してください。',
+  'validation.cooldownActive':
+    '送信が速すぎます。少し待ってからもう一度お試しください。',
 
   // Guest Local Notebook & Auto-Merge Feedback
   'notebook.guestLocalTitle': '未統合のローカル日記（{count}）',
   'notebook.guestLocalHint':
     '以下の日記は現在このブラウザに一時保存されています。ログインまたは新規登録すると自動的にアカウントへ統合され、ともしびの仲間の進捗に反映されます。',
   'notebook.guestAuthorLabel': 'ゲスト端末保存',
+  'notebook.ariaLabel': 'マイノート',
+  'notebook.cloudTitle': 'マイノートをクラウド同期',
+  'notebook.cloudDesc':
+    'ログインまたは新規登録すると、日記や仲間の成長記録、心のつながりがクラウドに安全に同期されます。',
+  'notebook.supabaseSetupError':
+    'Supabase の環境変数が設定されていません（{diagnostic}）。VITE_SUPABASE_URL と VITE_SUPABASE_ANON_KEY をご確認ください。',
+  'notebook.writingDaysBadge': '執筆 {days} 日',
+  'notebook.editProfileBtn': '編集',
+  'notebook.nicknameField': 'ペンネーム',
+  'notebook.bioField': 'ひとこと自己紹介',
+  'notebook.bioPlaceholder': '日々のことをひとこと綴ってみましょう…',
+  'notebook.saveBtn': '保存',
+  'notebook.defaultBio': '霧と茶の香りのあいだで、日々の小さな微光を静かに綴っています。',
+  'notebook.syncingBtn': '同期中…',
+  'notebook.syncNowBtn': '今すぐ同期',
+  'notebook.signOutBtn': 'ログアウト',
+  'notebook.myDiariesTitle': '書いた日記（{count}）',
+  'notebook.emptyDiaries':
+    'まだ日記がありません。「日記を書く」から最初のページを残しましょう。',
+  'notebook.blockedTitle': 'ブロックリスト（{count}）',
+  'notebook.unblockBtn': '解除',
+
   'sync.guestMergedSuccess':
     '以前に作成した {count} 件のローカル日記をアカウントへ統合し、ともしびの仲間の進捗を更新しました。',
   'sync.guestMergeCloudError':
     'クラウドへの統合時にエラーが発生しました（{error}）。{count} 件のローカル日記は削除せず保持しています。時間をおいて「今すぐ同期」をお試しください。',
   'sync.cloudErrorPreserveLocal': '{error}（ローカルデータは安全に保持されています）',
+  'sync.cloudReadErrorFallback': 'クラウドデータを読み込めませんでした',
+  'sync.publicWallLoadError':
+    '公開日記ウォールの読み込みに失敗しました：{error}',
+  'sync.reactionCloudError':
+    'リアクションのクラウド保存に失敗しました：{error}',
+  'sync.reactionRefreshError':
+    'リアクション状態の再読み込みに失敗しました：{error}',
+  'sync.publishCloudError': '日記のクラウド同期に失敗しました：{error}',
+  'sync.updateCloudError': '日記の編集内容のクラウド同期に失敗しました：{error}',
+  'sync.messageSendError': 'メッセージの送信に失敗しました：{error}',
+  'sync.dailyLimitError':
+    '本日はすでに日記を投稿しています（1日1件まで）。当日の記事はそのまま編集できます。',
+  'sync.syncedUploadedNotice':
+    '{uploaded} 件のローカル日記をアップロードし、クラウド同期を完了しました（計 {total} 件）。',
+  'sync.syncedAllNotice':
+    'クラウド同期が完了しました（マイ日記計 {total} 件）。',
+  'sync.errLoadPublicWall': '公開日記ウォールを読み込めません',
+  'sync.errSyncSupabase': 'Supabase とのデータ同期中にエラーが発生しました',
+  'sync.errUpdateProfile': 'プロフィールを更新できませんでした',
+  'sync.errUpsertDiary': 'Supabase に日記を保存できませんでした',
+  'sync.errSaveDiaryCloud': 'クラウドに日記を保存できませんでした',
+  'sync.errUpdateDiaryCloud': 'クラウド上の日記を更新できませんでした',
+  'sync.errReactionRls':
+    '権限が不足しているためリアクションを保存できません（RLS ポリシーをご確認ください）。',
+  'sync.errReactionDuplicate':
+    'クラウド上に同じリアクション記録がすでに存在します。再読み込みしてお試しください。',
+  'sync.errUpdateReaction': 'リアクションを更新できませんでした',
+  'sync.errWriteReactionCloud': 'クラウドにリアクションを保存できませんでした',
+  'sync.errSyncReaction': 'リアクションを同期できませんでした',
+  'sync.errSendMessageCloud': 'クラウドへメッセージを送信できませんでした',
+
+  // Auth Modal
+  'auth.titleSignIn': 'おかえりなさい',
+  'auth.titleSignUp': 'アカウントを作成',
+  'auth.descSignIn':
+    'ログインすると日記ウォールの全記事閲覧、日記の投稿、リアクションの送信ができます。',
+  'auth.descSignUp':
+    'メールアドレスだけで登録できます。静かなページの間で思いを綴りましょう。',
+  'auth.closeAria': 'ログインウィンドウを閉じる',
+  'auth.tabSignIn': 'ログイン',
+  'auth.tabSignUp': '新規登録',
+  'auth.nicknameLabel': 'ペンネーム（任意）',
+  'auth.nicknamePlaceholder': '例：月下の茶席',
+  'auth.emailLabel': 'メールアドレス',
+  'auth.passwordLabel': 'パスワード（6文字以上）',
+  'auth.errorInvalidEmail': '有効なメールアドレスを入力してください。',
+  'auth.errorShortPassword': 'パスワードは6文字以上で入力してください。',
+  'auth.busyBtn': '処理中…',
+  'auth.submitSignIn': 'ログインして同期',
+  'auth.submitSignUp': '登録して始める',
+  'auth.privacyPre': '続行すると',
+  'auth.privacyPost':
+    'に同意したものとみなされます。メールアドレスは公開されません。',
+
+  // Connections Tab
+  'connections.ariaLabel': '心のつながり',
+  'connections.chatAriaLabel': '専用チャット空間',
+  'connections.backAria': '心のつながり一覧へ戻る',
+  'connections.unlockedAt': '{time} に会話開始',
+  'connections.contextTitle': '互いに届け合った微光のしるし',
+  'connections.rereadDiary': '相手の日記を読む',
+  'connections.contextSummary':
+    '相手はあなたの「{myTitle}」に「{theirReaction}」を送り、あなたは「{theirTitle}」に「{myReaction}」を送りました。',
+  'connections.emptyMessages':
+    '互いに微光を届け合いました。最初のおだやかな挨拶を書いてみましょう。',
+  'connections.messagePlaceholder': 'あたたかなメッセージを書く…',
+  'connections.sendAria': 'メッセージを送信',
+  'connections.incomingTitle': '届いたリアクション',
+  'connections.incomingEmpty':
+    '未返信のリアクションはありません。日記を書いたり、共感した記事に反応を送ると1対1の会話がひらきます。',
+  'connections.sentReactionPrefix': 'が {reaction} を送りました',
+  'connections.incomingDiaryMeta': 'あなたの「{title}」へ · {time}',
+  'connections.readTheirDiary': '日記を読む',
+  'connections.partnersTitle': '1対1チャット中のペンパル',
+  'connections.partnersEmpty':
+    'まだ相互チャットはありません。お互いに日記へリアクションを送り合うと、ここに専用の会話スペースがひらきます。',
+  'connections.resonatedFrom': '「{title}」での共鳴からつながりました',
+
+  // Unlock Banner
+  'unlockBanner.title': '「{name}」さんと互いにリアクションを届け合いました',
+  'unlockBanner.subtitle': '静かな1対1のチャット空間がひらきました',
+  'unlockBanner.goChat': 'チャットへ',
+
+  // Safety Modals & Feedback
+  'safety.reason1': 'スパム・宣伝目的の内容',
+  'safety.reason2': '嫌がらせ・攻撃的・不親切な言動',
+  'safety.reason3': '自傷行為や危険な内容を含む',
+  'safety.reason4': 'その他の不適切な内容',
+  'safety.reportTitle': '「{name}」さんの内容を通報',
+  'safety.closeReportAria': '通報ウィンドウを閉じる',
+  'safety.reportReasonLabel': '通報の理由',
+  'safety.reportDetailsLabel': '補足説明（任意）',
+  'safety.reportDetailsPlaceholder': '不快に感じた点をご記入ください…',
+  'safety.submitReport': '通報を送信',
+  'safety.blockTitle': '「{name}」さんをブロックしますか？',
+  'safety.closeBlockAria': 'ブロック確認を閉じる',
+  'safety.blockDesc':
+    'ブロックすると相手の日記とチャットが即座に非表示になります。あとから「マイノート」でいつでも解除できます。',
+  'safety.confirmBlock': 'ブロックする',
+  'safety.reportSubmittedNotice':
+    'ご報告を受け付けました。内容を確認のうえ対応いたします。',
+  'safety.blockedNotice':
+    '「{name}」さんをブロックし、すべての投稿と会話を非表示にしました。',
+  'safety.unblockedNotice':
+    '「{name}」さんのブロックを解除し、投稿と会話を再表示しました。',
+
+  // Privacy Policy Page
+  'privacy.backHome': 'ホームへ戻る',
+  'privacy.title': 'プライバシーポリシー',
+  'privacy.s1Title': '1. あなたの想いとデータの保護について',
+  'privacy.s1Body':
+    '「紙間微光 Paper Glimmer」はログインなしでの閲覧や微光メモカード作成に対応しており、ゲスト利用中はメールアドレスや個人情報を収集しません。',
+  'privacy.s2Title': '2. アカウントと日記データの利用目的',
+  'privacy.s2Body':
+    'アカウント登録を行った場合は、Supabase を通じてメールアドレス（認証専用・非公開）、ペンネーム、日記内容、リアクション履歴のみを安全に保管します。',
+  'privacy.s3Title': '3. ローカル保存と言語設定について',
+  'privacy.s3Body':
+    '表示言語設定（pg_lang）およびログイン後のキャッシュはブラウザの localStorage にのみ保存され、ログアウトやアカウント切り替え時に他アカウントのデータは自動的に消去されます。',
+  'privacy.s4Title': '4. ブロックと通報機能について',
+  'privacy.s4Body':
+    '特定の投稿者をブロックまたは通報すると、相手の日記や会話が即座に非表示となり、静かで安心できる執筆空間が守られます。',
+
+  // Error Boundary
+  'errorBoundary.title': '紙間微光を一時的に表示できません',
+  'errorBoundary.fallbackMessage':
+    'ページの読み込み中に予期しないエラーが発生しました。',
+  'errorBoundary.reloadBtn': 'ページを再読み込み',
 
   // First-Visit Welcome Hint Card
   'welcome.ariaLabel': 'はじめての方へのガイド',
@@ -834,3 +1350,36 @@ export const translations: Record<
   en,
   ja,
 };
+
+export function getStoredLanguage(): Language {
+  if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
+  try {
+    const saved = window.localStorage.getItem('pg_lang');
+    if (
+      saved &&
+      (SUPPORTED_LANGUAGES as readonly string[]).includes(saved)
+    ) {
+      return saved as Language;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function translateStatic(
+  key: TranslationKey,
+  vars?: Record<string, string | number>,
+): string {
+  const lang = getStoredLanguage();
+  const targetTable = translations[lang];
+  const fallbackTable = translations[DEFAULT_LANGUAGE];
+  let text = targetTable?.[key] ?? fallbackTable[key] ?? key;
+
+  if (vars) {
+    for (const [varName, varValue] of Object.entries(vars)) {
+      text = text.replaceAll(`{${varName}}`, String(varValue));
+    }
+  }
+  return text;
+}

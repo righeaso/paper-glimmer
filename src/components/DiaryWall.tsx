@@ -36,15 +36,19 @@ interface DiaryWallProps {
   pendingGlimmers: IncomingGlimmer[];
   unlockedConnections: UnlockedConnection[];
   highlightedDiaryId: string | null;
+  pendingReactionDiaryIds?: string[];
   onClearHighlight: () => void;
-  onToggleReaction: (diaryId: string, reaction: ReactionKey) => void;
+  onToggleReaction: (
+    diaryId: string,
+    reaction: ReactionKey,
+  ) => Promise<void> | void;
   onOpenPartnerChat: (authorId: string) => void;
   onUpdateTodaysDiary: (payload: {
     id: string;
     title: string;
     content: string;
     mood: MoodTag;
-  }) => void;
+  }) => Promise<boolean> | boolean | void;
   onGoToWriteOrSignIn: () => void;
   onOpenSignIn: () => void;
   onReportAuthor: (target: SafetyTarget) => void;
@@ -85,6 +89,7 @@ export function DiaryWall({
   pendingGlimmers,
   unlockedConnections,
   highlightedDiaryId,
+  pendingReactionDiaryIds = [],
   onClearHighlight,
   onToggleReaction,
   onOpenPartnerChat,
@@ -96,6 +101,10 @@ export function DiaryWall({
 }: DiaryWallProps) {
   const {lang, t} = useLanguage();
   const isGuest = !currentUserId;
+  const pendingReactionSet = useMemo(
+    () => new Set(pendingReactionDiaryIds),
+    [pendingReactionDiaryIds],
+  );
 
   const demoGuestDiaries = useMemo<DiaryEntry[]>(
     () => [
@@ -280,6 +289,7 @@ export function DiaryWall({
                   isUnlockedPartner={unlockedPartnerIds.has(diary.authorId)}
                   isHighlighted={highlightedDiaryId === diary.id}
                   canInlineEdit={canInlineEdit}
+                  isReactionPending={pendingReactionSet.has(diary.id)}
                   onToggleReaction={onToggleReaction}
                   onOpenPartnerChat={onOpenPartnerChat}
                   onSaveInlineEdit={onUpdateTodaysDiary}

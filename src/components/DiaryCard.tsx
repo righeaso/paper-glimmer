@@ -1,9 +1,12 @@
-import {FormEvent, useState} from 'react';
+import {FormEvent, useRef, useState} from 'react';
 import {MessageCircle} from 'lucide-react';
 import {MOOD_OPTIONS, REACTION_OPTIONS} from '../data/diaryConstants';
 import {useLanguage} from '../i18n/LanguageContext';
 import type {Language, TranslationKey} from '../i18n/translations';
 import {DiaryEntry, MoodTag, ReactionKey, SafetyTarget} from '../types/diary';
+
+const MIN_CONTENT_LEN = 5;
+const SUBMIT_COOLDOWN_MS = 1500;
 
 interface DiaryCardProps {
   diary: DiaryEntry;
@@ -12,14 +15,18 @@ interface DiaryCardProps {
   isUnlockedPartner?: boolean;
   isHighlighted?: boolean;
   canInlineEdit?: boolean;
-  onToggleReaction?: (diaryId: string, reaction: ReactionKey) => void;
+  isReactionPending?: boolean;
+  onToggleReaction?: (
+    diaryId: string,
+    reaction: ReactionKey,
+  ) => Promise<void> | void;
   onOpenPartnerChat?: (authorId: string) => void;
   onSaveInlineEdit?: (payload: {
     id: string;
     title: string;
     content: string;
     mood: MoodTag;
-  }) => void;
+  }) => Promise<boolean> | boolean | void;
   onReportAuthor?: (target: SafetyTarget) => void;
   onBlockAuthor?: (target: SafetyTarget) => void;
 }
@@ -45,6 +52,7 @@ export function DiaryCard({
   isUnlockedPartner = false,
   isHighlighted = false,
   canInlineEdit = false,
+  isReactionPending = false,
   onToggleReaction,
   onOpenPartnerChat,
   onSaveInlineEdit,
@@ -60,6 +68,18 @@ export function DiaryCard({
   const [editTitle, setEditTitle] = useState(diary.title);
   const [editContent, setEditContent] = useState(diary.content);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const lastEditSubmitRef = useRef<{signature: string; at: number} | null>(
+    null,
+  );
+
+  const displayAuthorName =
+    diary.authorName === '匿名筆友'
+      ? t('app.anonymousPenpal')
+      : diary.authorName;
+  const displayTitle =
+    diary.title === '無題日記' ? t('card.untitledDiary') : diary.title;
 
   const handleOpenEdit = () => {
     setEditMood(diary.mood);
@@ -70,14 +90,18 @@ export function DiaryCard({
   };
 
   const handleCancelEdit = () => {
+    if (isSubmittingRef.current) return;
     setIsEditing(false);
     setErrorMsg('');
   };
 
-  const handleSaveEdit = (e: FormEvent) => {
+  const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current || !onSaveInlineEdit) return;
+
     const trimmedTitle = editTitle.trim();
     const trimmedContent = editContent.trim();
+    const meaningfulContent = trimmedContent.replace(/[\r\n]+/g, '').trim();
 
     if (!trimmedTitle) {
       setErrorMsg(t('card.inlineEditTitleRequired'));
@@ -87,15 +111,44 @@ export function DiaryCard({
       setErrorMsg(t('card.inlineEditContentRequired'));
       return;
     }
+    if (
+      trimmedContent.length < MIN_CONTENT_LEN ||
+      meaningfulContent.length < MIN_CONTENT_LEN
+    ) {
+      setErrorMsg(t('validation.minContentLength', {min: MIN_CONTENT_LEN}));
+      return;
+    }
 
+    const signature = `${diary.id}|${editMood}|${trimmedTitle}|${trimmedContent}`;
+    const now = Date.now();
+    if (
+      lastEditSubmitRef.current &&
+      lastEditSubmitRef.current.signature === signature &&
+      now - lastEditSubmitRef.current.at < SUBMIT_COOLDOWN_MS
+    ) {
+      setErrorMsg(t('validation.cooldownActive'));
+      return;
+    }
+
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
     setErrorMsg('');
-    onSaveInlineEdit?.({
-      id: diary.id,
-      title: trimmedTitle,
-      content: trimmedContent,
-      mood: editMood,
-    });
-    setIsEditing(false);
+
+    try {
+      const result = await onSaveInlineEdit({
+        id: diary.id,
+        title: trimmedTitle,
+        content: trimmedContent,
+        mood: editMood,
+      });
+      if (result !== false) {
+        lastEditSubmitRef.current = {signature, at: Date.now()};
+        setIsEditing(false);
+      }
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   if (isEditing && canInlineEdit && onSaveInlineEdit) {
@@ -186,15 +239,17 @@ export function DiaryCard({
             <button
               type="button"
               onClick={handleCancelEdit}
-              className="min-h-[40px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="min-h-[40px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] disabled:opacity-60 disabled:cursor-not-allowed text-xs font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors cursor-pointer"
             >
               {t('card.cancel')}
             </button>
             <button
               type="submit"
-              className="min-h-[40px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-xs font-medium text-[#FFFDF9] transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="min-h-[40px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] disabled:opacity-60 disabled:cursor-not-allowed text-xs font-medium text-[#FFFDF9] transition-colors cursor-pointer"
             >
-              {t('card.saveEdit')}
+              {isSubmitting ? t('write.submittingBtn') : t('card.saveEdit')}
             </button>
           </div>
         </form>
@@ -216,7 +271,7 @@ export function DiaryCard({
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#7A756E]">
             <span className="font-medium text-[#2C2A29]">
-              {diary.authorName}
+              {displayAuthorName}
             </span>
             <span aria-hidden="true">·</span>
             <span>
@@ -277,7 +332,7 @@ export function DiaryCard({
                 onClick={() =>
                   onReportAuthor({
                     targetUserId: diary.authorId,
-                    targetName: diary.authorName,
+                    targetName: displayAuthorName,
                     source: 'diary',
                     diaryId: diary.id,
                   })
@@ -293,7 +348,7 @@ export function DiaryCard({
                 onClick={() =>
                   onBlockAuthor({
                     targetUserId: diary.authorId,
-                    targetName: diary.authorName,
+                    targetName: displayAuthorName,
                     source: 'diary',
                     diaryId: diary.id,
                   })
@@ -309,7 +364,7 @@ export function DiaryCard({
 
       {/* Diary Title & Prose */}
       <h2 className="font-serif text-[18px] font-semibold text-[#2C2A29] leading-snug mb-2.5">
-        {diary.title}
+        {displayTitle}
       </h2>
       <p className="font-serif text-[15px] text-[#2C2A29]/90 leading-[1.85] tracking-[0.01em] whitespace-pre-line">
         {diary.content}
@@ -337,9 +392,13 @@ export function DiaryCard({
                 <button
                   key={option.key}
                   type="button"
-                  onClick={() => onToggleReaction(diary.id, option.key)}
+                  disabled={isReactionPending}
+                  onClick={() => {
+                    if (isReactionPending) return;
+                    void onToggleReaction(diary.id, option.key);
+                  }}
                   aria-pressed={isSelected}
-                  className={`min-h-[44px] px-3 py-2 rounded-[10px] border text-[13px] flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-[0.98] ${
+                  className={`min-h-[44px] px-3 py-2 rounded-[10px] border text-[13px] flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed ${
                     isSelected
                       ? 'bg-[#9E4737]/10 border-[#9E4737] text-[#9E4737] font-medium'
                       : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#2C2A29] hover:border-[#7A756E]/50 hover:bg-[#F3EFE6]'
@@ -368,14 +427,18 @@ export function DiaryCard({
               const option = REACTION_OPTIONS.find(
                 (r) => r.key === item.reaction,
               );
+              const fromName =
+                item.fromAuthorName === '匿名筆友'
+                  ? t('app.anonymousPenpal')
+                  : item.fromAuthorName;
               return (
                 <span
                   key={`${item.fromAuthorId}-${idx}`}
                   className="text-[#5C6B54]"
                 >
-                  {item.fromAuthorName}（
+                  {fromName} (
                   {t(`reaction.${item.reaction}` as TranslationKey)}{' '}
-                  {option?.emoji}）
+                  {option?.emoji})
                 </span>
               );
             })}

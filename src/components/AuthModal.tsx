@@ -1,5 +1,6 @@
 import {FormEvent, useState} from 'react';
 import {X} from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 import {getSupabaseEnvDiagnostic} from '../lib/supabase';
 
 export interface AuthActionResult {
@@ -28,6 +29,7 @@ export function AuthModal({
   onSignIn,
   onSignUp,
 }: AuthModalProps) {
+  const {t} = useLanguage();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,18 +47,18 @@ export function AuthModal({
 
     if (!isSupabaseReady) {
       setErrorMsg(
-        `尚未設定 Supabase 環境變數（${getSupabaseEnvDiagnostic()}）。`,
+        t('app.supabaseMissingEnv', {diagnostic: getSupabaseEnvDiagnostic()}),
       );
       return;
     }
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg('請輸入有效的電子信箱。');
+      setErrorMsg(t('auth.errorInvalidEmail'));
       return;
     }
     if (password.length < 6) {
-      setErrorMsg('密碼至少需 6 個字元。');
+      setErrorMsg(t('auth.errorShortPassword'));
       return;
     }
 
@@ -90,18 +92,20 @@ export function AuthModal({
               id="auth-modal-title"
               className="font-serif text-[19px] font-semibold text-[#2C2A29]"
             >
-              {mode === 'signin' ? '回到紙間微光' : '建立你的紙間帳號'}
+              {mode === 'signin'
+                ? t('auth.titleSignIn')
+                : t('auth.titleSignUp')}
             </h2>
             <p className="text-xs text-[#7A756E] leading-relaxed">
               {mode === 'signin'
-                ? '登入後即可完整瀏覽日記牆、寫下心情並送出微光回應。'
-                : '只需電子信箱即可加入，所有心事都在安靜的紙頁之間。'}
+                ? t('auth.descSignIn')
+                : t('auth.descSignUp')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="關閉登入視窗"
+            aria-label={t('auth.closeAria')}
             className="min-w-[34px] min-h-[34px] -mr-1 -mt-1 rounded-[8px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -123,7 +127,7 @@ export function AuthModal({
                 : 'text-[#7A756E] hover:text-[#2C2A29]'
             }`}
           >
-            登入帳號
+            {t('auth.tabSignIn')}
           </button>
           <button
             type="button"
@@ -138,7 +142,7 @@ export function AuthModal({
                 : 'text-[#7A756E] hover:text-[#2C2A29]'
             }`}
           >
-            註冊新帳號
+            {t('auth.tabSignUp')}
           </button>
         </div>
 
@@ -149,7 +153,7 @@ export function AuthModal({
                 htmlFor="auth-modal-nickname"
                 className="block text-xs text-[#7A756E] mb-1"
               >
-                筆友暱稱（選填）
+                {t('auth.nicknameLabel')}
               </label>
               <input
                 id="auth-modal-nickname"
@@ -157,7 +161,7 @@ export function AuthModal({
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 maxLength={20}
-                placeholder="例如：月下茶席"
+                placeholder={t('auth.nicknamePlaceholder')}
                 className="w-full min-h-[42px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-sm text-[#2C2A29] placeholder:text-[#B5AEA4] focus:outline-none focus:border-[#5C6B54]"
               />
             </div>
@@ -168,7 +172,7 @@ export function AuthModal({
               htmlFor="auth-modal-email"
               className="block text-xs text-[#7A756E] mb-1"
             >
-              電子信箱
+              {t('auth.emailLabel')}
             </label>
             <input
               id="auth-modal-email"
@@ -187,7 +191,7 @@ export function AuthModal({
               htmlFor="auth-modal-password"
               className="block text-xs text-[#7A756E] mb-1"
             >
-              密碼（至少 6 碼）
+              {t('auth.passwordLabel')}
             </label>
             <input
               id="auth-modal-password"
@@ -228,23 +232,23 @@ export function AuthModal({
             className="w-full min-h-[44px] rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-60 text-[#FFFDF9] text-sm font-medium transition-colors cursor-pointer"
           >
             {busy
-              ? '處理中…'
+              ? t('auth.busyBtn')
               : mode === 'signin'
-                ? '登入並同步日記'
-                : '註冊並加入'}
+                ? t('auth.submitSignIn')
+                : t('auth.submitSignUp')}
           </button>
         </form>
 
         <p className="text-[11px] text-[#7A756E] text-center leading-relaxed">
-          繼續即表示同意我們的
+          {t('auth.privacyPre')}
           <button
             type="button"
             onClick={onNavigateToPrivacy}
             className="text-[#5C6B54] hover:text-[#2C2A29] underline underline-offset-2 mx-1 cursor-pointer"
           >
-            隱私權政策
+            {t('app.privacyPolicy')}
           </button>
-          ，我們不會公開顯示你的信箱。
+          {t('auth.privacyPost')}
         </p>
       </div>
     </div>

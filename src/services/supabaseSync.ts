@@ -1,3 +1,4 @@
+import {translateStatic} from '../i18n/translations';
 import {supabase} from '../lib/supabase';
 import {
   ChatMessage,
@@ -254,7 +255,10 @@ export async function loadPublicDiariesFromSupabase(): Promise<{
   } catch (err) {
     return {
       diaries: [],
-      error: err instanceof Error ? err.message : '無法讀取公開日記牆',
+      error:
+        err instanceof Error
+          ? err.message
+          : translateStatic('sync.errLoadPublicWall'),
     };
   }
 }
@@ -264,7 +268,7 @@ export async function loadUserSnapshotFromSupabase(
   fallbackProfile: UserProfile,
 ): Promise<{data: SyncedSnapshot | null; error: string | null}> {
   if (!supabase) {
-    return {data: null, error: '尚未設定 Supabase 連線資訊'};
+    return {data: null, error: translateStatic('app.supabaseNotConfigured')};
   }
 
   try {
@@ -521,7 +525,10 @@ export async function loadUserSnapshotFromSupabase(
   } catch (err) {
     return {
       data: null,
-      error: err instanceof Error ? err.message : '同步 Supabase 資料時發生錯誤',
+      error:
+        err instanceof Error
+          ? err.message
+          : translateStatic('sync.errSyncSupabase'),
     };
   }
 }
@@ -551,7 +558,9 @@ export async function syncProfileToSupabase(
 
     return formatPgError(error);
   } catch (err) {
-    return err instanceof Error ? err.message : '無法更新個人檔案';
+    return err instanceof Error
+      ? err.message
+      : translateStatic('sync.errUpdateProfile');
   }
 }
 
@@ -657,9 +666,13 @@ export async function syncUpsertDiaryToSupabase(
       }
     }
 
-    return lastError ? formatPgError(lastError) : '無法寫入日記至 Supabase';
+    return lastError
+      ? formatPgError(lastError)
+      : translateStatic('sync.errUpsertDiary');
   } catch (err) {
-    return err instanceof Error ? err.message : '無法儲存日記到雲端';
+    return err instanceof Error
+      ? err.message
+      : translateStatic('sync.errSaveDiaryCloud');
   }
 }
 
@@ -729,7 +742,9 @@ export async function syncUpdateDiaryToSupabase(
 
     return formatPgError(lastError);
   } catch (err) {
-    return err instanceof Error ? err.message : '無法更新雲端日記';
+    return err instanceof Error
+      ? err.message
+      : translateStatic('sync.errUpdateDiaryCloud');
   }
 }
 
@@ -751,10 +766,10 @@ function isOnConflictSpecError(err: PostgrestErrorLike): boolean {
 
 function formatReactionPgError(err: PostgrestErrorLike): string {
   if (err.code === '42501') {
-    return '權限不足，無法寫入雲端心意回應（請確認資料表 RLS 政策）。';
+    return translateStatic('sync.errReactionRls');
   }
   if (isDuplicateKeyError(err)) {
-    return '雲端已存在同一組心意回應紀錄，請重新整理後再試一次。';
+    return translateStatic('sync.errReactionDuplicate');
   }
   return formatPgError(err);
 }
@@ -900,7 +915,9 @@ export async function syncReactionToSupabase(
       }
     }
 
-    return lastErr ? formatReactionPgError(lastErr) : '無法更新心意回應';
+    return lastErr
+      ? formatReactionPgError(lastErr)
+      : translateStatic('sync.errUpdateReaction');
   };
 
   try {
@@ -1023,9 +1040,11 @@ export async function syncReactionToSupabase(
 
     return lastWriteErr
       ? formatReactionPgError(lastWriteErr)
-      : '無法寫入心意回應至雲端';
+      : translateStatic('sync.errWriteReactionCloud');
   } catch (err) {
-    return err instanceof Error ? err.message : '無法同步心意回應';
+    return err instanceof Error
+      ? err.message
+      : translateStatic('sync.errSyncReaction');
   }
 }
 
@@ -1049,6 +1068,8 @@ export async function syncMessageToSupabase(
     });
     return error ? formatPgError(error) : null;
   } catch (err) {
-    return err instanceof Error ? err.message : '無法寄出雲端訊息';
+    return err instanceof Error
+      ? err.message
+      : translateStatic('sync.errSendMessageCloud');
   }
 }
