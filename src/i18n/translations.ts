@@ -119,6 +119,7 @@ const zhTW = {
   // Glimmer Companion Widget
   'companion.sectionTitle': '微光夥伴養成',
   'companion.sectionSubtitle': '已解鎖的夥伴會陪伴你出現在書桌與窗邊場景中',
+  'companion.mobileStripAria': '已解鎖的微光夥伴裝飾列',
   'companion.diariesLabel': '已寫 {count} 篇日記',
   'companion.stageLabel': '階段 {stage}',
   'companion.currentStageBadge': '目前階段',
@@ -388,6 +389,7 @@ const en: Partial<Record<TranslationKey, string>> = {
   'companion.sectionTitle': 'Glimmer Companion',
   'companion.sectionSubtitle':
     'Unlocked companions appear beside your desk and window scene',
+  'companion.mobileStripAria': 'Unlocked glimmer companions',
   'companion.diariesLabel': '{count} diaries',
   'companion.stageLabel': 'Stage {stage}',
   'companion.currentStageBadge': 'Active',
@@ -661,6 +663,7 @@ const ja: Partial<Record<TranslationKey, string>> = {
   // Glimmer Companion Widget
   'companion.sectionTitle': 'ともしびの仲間',
   'companion.sectionSubtitle': '解放された仲間は机や窓辺の背景イラストに登場します',
+  'companion.mobileStripAria': '解放済みのともしびの仲間',
   'companion.diariesLabel': '日記 {count} 件',
   'companion.stageLabel': '段階 {stage}',
   'companion.currentStageBadge': '現在',

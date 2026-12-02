@@ -1281,25 +1281,47 @@ export default function App() {
       {/* Mobile-First Centered App Shell */}
       <div className="relative z-10 max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 h-[56px] bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <img
-              src="/prince-icon.png"
-              alt={t('app.title')}
-              className="w-8 h-8 rounded-lg object-cover shrink-0"
-            />
-            <div className="flex items-baseline gap-2 min-w-0">
-              <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap">
-                {t('app.title')}
-              </h1>
-              <span className="hidden min-[460px]:inline text-[11px] text-[#7A756E] tracking-wider whitespace-nowrap truncate">
-                {t('app.subtitle')}
-              </span>
+        <header className="sticky top-0 z-30 bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 py-2 sm:py-0 sm:h-[56px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 min-w-0 min-h-[34px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <img
+                src="/prince-icon.png"
+                alt={t('app.title')}
+                className="w-8 h-8 rounded-lg object-cover shrink-0"
+              />
+              <div className="flex items-baseline gap-2 min-w-0">
+                <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap shrink-0">
+                  {t('app.title')}
+                </h1>
+                <span className="hidden sm:inline text-[11px] text-[#7A756E] tracking-wider whitespace-nowrap truncate">
+                  {t('app.subtitle')}
+                </span>
+              </div>
+            </div>
+
+            {/* Account / Sign-in on top row for < 640px */}
+            <div className="flex sm:hidden items-center shrink-0">
+              {authUserId ? (
+                <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[120px] truncate">
+                  {userProfile.nickname}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(true)}
+                  className="min-h-[34px] px-2.5 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                >
+                  {t('app.signIn')}
+                </button>
+              )}
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <PWAInstallButton variant="compact" />
-            <BgmToggle />
+
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-1.5 shrink-0 min-h-[34px]">
+            <div className="flex items-center gap-2 sm:gap-1.5 shrink-0">
+              <BgmToggle />
+              <PWAInstallButton variant="compact" />
+            </div>
             <div
               role="group"
               aria-label={t('app.langSwitcherLabel')}
@@ -1313,7 +1335,7 @@ export default function App() {
                     type="button"
                     onClick={() => setLanguage(langCode)}
                     aria-pressed={isSelected}
-                    className={`min-h-[28px] px-1.5 rounded-[6px] text-[11px] whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`min-h-[28px] px-2 sm:px-1.5 rounded-[6px] text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-[#4A5D4E] text-[#FFFDF9] font-semibold'
                         : 'text-[#4A5D4E] hover:bg-[#E5E0D3]'
@@ -1324,19 +1346,22 @@ export default function App() {
                 );
               })}
             </div>
-            {authUserId ? (
-              <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[72px] truncate">
-                {userProfile.nickname}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className="min-h-[34px] px-2 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap cursor-pointer transition-colors"
-              >
-                {t('app.signIn')}
-              </button>
-            )}
+            {/* Account / Sign-in at end of single row for >= 640px */}
+            <div className="hidden sm:flex items-center shrink-0">
+              {authUserId ? (
+                <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[72px] truncate">
+                  {userProfile.nickname}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(true)}
+                  className="min-h-[34px] px-2 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                >
+                  {t('app.signIn')}
+                </button>
+              )}
+            </div>
           </div>
         </header>
 
@@ -1406,6 +1431,13 @@ export default function App() {
             </button>
           </div>
         )}
+
+        {/* Mobile (< 768px) Unlocked Companions Top Edge Strip */}
+        <CompanionScene
+          stats={companionStats}
+          variant="mobile-top-strip"
+          onSelectCompanion={handleSelectCompanionFromScene}
+        />
 
         {/* Scrollable Main Content */}
         <main className="flex-1 px-4 pb-6">

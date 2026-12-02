@@ -172,7 +172,7 @@ export function DiaryWall({
   return (
     <section aria-label={t('wall.ariaLabel')}>
       {/* Mood Filter Capsule Bar */}
-      <div className="sticky top-[56px] z-20 bg-[#F9F7F2]/95 backdrop-blur-sm py-3 -mx-4 px-4 border-b border-[#E6E1D6]/60">
+      <div className="sticky top-[93px] sm:top-[56px] z-20 bg-[#F9F7F2]/95 backdrop-blur-sm py-3 -mx-4 px-4 border-b border-[#E6E1D6]/60">
         <div
           className="flex items-center gap-2 overflow-x-auto no-scrollbar"
           role="tablist"
