@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paper-glimmer-static-v9';
+const CACHE_NAME = 'paper-glimmer-v20261202';
 
 const STATIC_ASSETS = [
   '/',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   '/prince-icon.png',
   '/pwa-192x192.png?v=4',
   '/pwa-512x512.png?v=4',
+  '/pwa-maskable-512x512.png?v=4',
   '/apple-touch-icon.png?v=4',
 ];
 
@@ -76,13 +77,15 @@ function shouldBypassCache(request) {
 }
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) =>
-        Promise.allSettled(STATIC_ASSETS.map((asset) => cache.add(asset))),
-      )
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        STATIC_ASSETS.map((asset) =>
+          cache.add(new Request(asset, {cache: 'reload'})),
+        ),
+      ),
+    ),
   );
 });
 
