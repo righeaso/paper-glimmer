@@ -1,3 +1,5 @@
+import type {FoxTamingStage} from '../types/diary';
+
 export type CompanionKey = 'prince' | 'rose' | 'fox';
 export type CompanionStage = 1 | 2 | 3;
 
@@ -15,6 +17,12 @@ export const COMPANION_THRESHOLDS = {
   stage3Diaries: 12,
 } as const;
 
+export const FOX_TAMING_THRESHOLDS = {
+  stage1: 1,
+  stage2: 3,
+  stage3: 6,
+} as const;
+
 export interface CompanionProgressStats {
   isLoggedIn: boolean;
   diaryCount: number;
@@ -27,6 +35,14 @@ export function getCompanionStage(diaryCount: number): CompanionStage {
   if (safeCount >= COMPANION_THRESHOLDS.stage3Diaries) return 3;
   if (safeCount >= COMPANION_THRESHOLDS.stage2Diaries) return 2;
   return 1;
+}
+
+export function getFoxTamingStage(interactionCount: number): FoxTamingStage {
+  const safeCount = Math.max(0, interactionCount);
+  if (safeCount >= FOX_TAMING_THRESHOLDS.stage3) return 3;
+  if (safeCount >= FOX_TAMING_THRESHOLDS.stage2) return 2;
+  if (safeCount >= FOX_TAMING_THRESHOLDS.stage1) return 1;
+  return 0;
 }
 
 export function isCompanionUnlocked(
@@ -63,3 +79,4 @@ export function getRemainingDiariesForNextStage(diaryCount: number): number {
   }
   return COMPANION_THRESHOLDS.stage2Diaries - safeCount;
 }
+

@@ -11,7 +11,13 @@ import {
 import {useLanguage} from '../i18n/LanguageContext';
 import {getSupabaseEnvDiagnostic} from '../lib/supabase';
 import {computeWritingDaysFromDiaries} from '../services/supabaseSync';
-import {BlockedUserItem, DiaryEntry, UserProfile} from '../types/diary';
+import {
+  BlockedUserItem,
+  CompanionEvent,
+  DiaryEntry,
+  FoxTamingStage,
+  UserProfile,
+} from '../types/diary';
 import {
   type CompanionKey,
   type CompanionProgressStats,
@@ -30,6 +36,9 @@ interface MyNotebookTabProps {
   guestDiaries?: DiaryEntry[];
   companionStats: CompanionProgressStats;
   selectedCompanion?: CompanionKey;
+  foxTamingStage?: FoxTamingStage;
+  foxPartnerName?: string | null;
+  activeEvent?: CompanionEvent | null;
   onSelectCompanion?: (companion: CompanionKey) => void;
   blockedUsers: BlockedUserItem[];
   isSupabaseReady: boolean;
@@ -57,6 +66,9 @@ export function MyNotebookTab({
   guestDiaries = [],
   companionStats,
   selectedCompanion,
+  foxTamingStage = 0,
+  foxPartnerName = null,
+  activeEvent = null,
   onSelectCompanion,
   blockedUsers,
   isSupabaseReady,
@@ -416,6 +428,9 @@ export function MyNotebookTab({
           <GlimmerCompanionCard
             stats={companionStats}
             selectedCompanion={selectedCompanion}
+            foxTamingStage={foxTamingStage}
+            foxPartnerName={foxPartnerName}
+            activeEvent={activeEvent}
             onSelectCompanion={onSelectCompanion}
           />
 

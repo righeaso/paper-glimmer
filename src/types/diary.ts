@@ -99,3 +99,21 @@ export interface BlockedUserItem {
   name: string;
   blockedAt?: string;
 }
+
+export type FoxTamingStage = 0 | 1 | 2 | 3;
+
+export interface FoxTamingState {
+  partnerId: string | null;
+  partnerName: string | null;
+  countsByPartner: Record<string, number>;
+  lastRitualDateByPartner: Record<string, string>;
+}
+
+export interface CompanionEvent {
+  id: number;
+  target: 'prince' | 'rose' | 'fox';
+  mood?: MoodTag;
+  reaction?: ReactionKey;
+  foxStage?: FoxTamingStage;
+}
+

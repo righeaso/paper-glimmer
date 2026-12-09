@@ -33,15 +33,18 @@ import {
   syncUpsertDiaryToSupabase,
 } from './services/supabaseSync';
 import {
+  EMPTY_FOX_TAMING_STATE,
   GUEST_AUTHOR_ID,
   getDiaryMergeFingerprint,
   hasSeenWelcomeHint,
+  loadFoxTamingState,
   loadGuestDiaries,
   loadMergedGuestMeta,
   loadUserCache,
   markWelcomeHintSeen,
   purgeForeignUserCaches,
   removeGuestDiariesByIds,
+  saveFoxTamingState,
   saveGuestDiaries,
   saveMergedGuestMeta,
   saveUserBlockedUsersCache,
@@ -51,7 +54,9 @@ import {
 } from './services/userStorage';
 import {
   BlockedUserItem,
+  CompanionEvent,
   DiaryEntry,
+  FoxTamingState,
   IncomingGlimmer,
   MoodFilter,
   MoodTag,
@@ -61,9 +66,11 @@ import {
   UnlockedConnection,
   UserProfile,
 } from './types/diary';
-import type {
-  CompanionKey,
-  CompanionProgressStats,
+import {
+  type CompanionKey,
+  type CompanionProgressStats,
+  getCompanionStage,
+  getFoxTamingStage,
 } from './utils/companionProgress';
 
 function formatCurrentTime(): string {
@@ -167,10 +174,19 @@ export default function App() {
   const [pendingReactionDiaryIds, setPendingReactionDiaryIds] = useState<
     string[]
   >([]);
+  const [foxTamingState, setFoxTamingState] = useState<FoxTamingState>(
+    EMPTY_FOX_TAMING_STATE,
+  );
+  const [companionEvent, setCompanionEvent] = useState<CompanionEvent | null>(
+    null,
+  );
 
   const bannerTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
+  const companionEventTimerRef = useRef<number | null>(null);
   const activeAuthIdRef = useRef<string | null>(null);
+  const foxTamingStateRef = useRef<FoxTamingState>(foxTamingState);
+  foxTamingStateRef.current = foxTamingState;
   const pendingReactionRef = useRef<Set<string>>(new Set());
   const lastReactionAtRef = useRef<Map<string, number>>(new Map());
   const isPublishingDiaryRef = useRef(false);
@@ -204,7 +220,28 @@ export default function App() {
       window.clearTimeout(safetyTimerRef.current);
       safetyTimerRef.current = null;
     }
+    if (companionEventTimerRef.current) {
+      window.clearTimeout(companionEventTimerRef.current);
+      companionEventTimerRef.current = null;
+    }
   }, []);
+
+  const triggerCompanionEvent = useCallback(
+    (payload: Omit<CompanionEvent, 'id'>) => {
+      if (companionEventTimerRef.current) {
+        window.clearTimeout(companionEventTimerRef.current);
+      }
+      setCompanionEvent({
+        id: Date.now() + Math.random(),
+        ...payload,
+      });
+      companionEventTimerRef.current = window.setTimeout(() => {
+        setCompanionEvent(null);
+        companionEventTimerRef.current = null;
+      }, 5500);
+    },
+    [],
+  );
 
   const navigateTo = useCallback((path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
@@ -235,6 +272,7 @@ export default function App() {
       purgeForeignUserCaches(nextUserId);
 
       setBannerInfo(null);
+      setCompanionEvent(null);
       setHighlightedDiaryId(null);
       setActivePartnerId(null);
       setReportTarget(null);
@@ -251,6 +289,7 @@ export default function App() {
         setPendingGlimmers([]);
         setUnlockedConnections([]);
         setBlockedUsers([]);
+        setFoxTamingState(EMPTY_FOX_TAMING_STATE);
         setGuestDiaries(loadGuestDiaries());
         return;
       }
@@ -282,6 +321,7 @@ export default function App() {
       setWallDiaries(cachedMyDiaries);
       setUnlockedConnections(cached.connections ?? []);
       setBlockedUsers(cached.blockedUsers ?? []);
+      setFoxTamingState(loadFoxTamingState(nextUserId));
       setPendingGlimmers([]);
     },
     [clearPendingTimers],
@@ -707,6 +747,86 @@ export default function App() {
       ) ?? null
     : null;
 
+  const incrementFoxInteractionIfTarget = useCallback(
+    (targetPartnerId: string, triggerBubble: boolean) => {
+      const currentAuthId = activeAuthIdRef.current;
+      if (!currentAuthId) return;
+      const currentState = foxTamingStateRef.current;
+      if (currentState.partnerId !== targetPartnerId) return;
+
+      const nextCount =
+        (currentState.countsByPartner[targetPartnerId] ?? 0) + 1;
+      const nextState: FoxTamingState = {
+        ...currentState,
+        countsByPartner: {
+          ...currentState.countsByPartner,
+          [targetPartnerId]: nextCount,
+        },
+      };
+      foxTamingStateRef.current = nextState;
+      setFoxTamingState(nextState);
+      saveFoxTamingState(currentAuthId, nextState);
+
+      if (triggerBubble) {
+        triggerCompanionEvent({
+          target: 'fox',
+          foxStage: getFoxTamingStage(nextCount),
+        });
+      }
+    },
+    [triggerCompanionEvent],
+  );
+
+  const handleSelectFoxPartner = useCallback(
+    (partnerId: string, partnerName: string) => {
+      if (!authUserId) return;
+      const prev = foxTamingStateRef.current;
+      const existingCount = prev.countsByPartner[partnerId] ?? 0;
+      const nextState: FoxTamingState = {
+        ...prev,
+        partnerId,
+        partnerName,
+      };
+      foxTamingStateRef.current = nextState;
+      setFoxTamingState(nextState);
+      saveFoxTamingState(authUserId, nextState);
+      triggerCompanionEvent({
+        target: 'fox',
+        foxStage: getFoxTamingStage(existingCount),
+      });
+    },
+    [authUserId, triggerCompanionEvent],
+  );
+
+  const handleFoxRitualSitCloser = useCallback(
+    (partnerId: string) => {
+      if (!authUserId) return;
+      const prev = foxTamingStateRef.current;
+      if (prev.lastRitualDateByPartner[partnerId] === todayDateStr) return;
+
+      const nextCount = (prev.countsByPartner[partnerId] ?? 0) + 1;
+      const nextState: FoxTamingState = {
+        ...prev,
+        countsByPartner: {
+          ...prev.countsByPartner,
+          [partnerId]: nextCount,
+        },
+        lastRitualDateByPartner: {
+          ...prev.lastRitualDateByPartner,
+          [partnerId]: todayDateStr,
+        },
+      };
+      foxTamingStateRef.current = nextState;
+      setFoxTamingState(nextState);
+      saveFoxTamingState(authUserId, nextState);
+      triggerCompanionEvent({
+        target: 'fox',
+        foxStage: getFoxTamingStage(nextCount),
+      });
+    },
+    [authUserId, todayDateStr, triggerCompanionEvent],
+  );
+
   const handleToggleReaction = async (
     diaryId: string,
     reaction: ReactionKey,
@@ -762,6 +882,11 @@ export default function App() {
         // 保留使用者此次選擇於本機畫面，並清楚提示雲端寫入狀況
         setSyncError(t('sync.reactionCloudError', {error: err}));
         return;
+      }
+
+      if (nextReaction) {
+        triggerCompanionEvent({target: 'rose', reaction: nextReaction});
+        incrementFoxInteractionIfTarget(targetDiary.authorId, false);
       }
 
       // Re-read latest reactions & connections from Supabase to evaluate mutual unlock
@@ -891,6 +1016,7 @@ export default function App() {
         setGuestDiaries(nextGuestDiaries);
         saveGuestDiaries(nextGuestDiaries);
         lastPublishedDiaryRef.current = {signature, at: Date.now()};
+        triggerCompanionEvent({target: 'prince', mood});
         return true;
       }
 
@@ -946,6 +1072,7 @@ export default function App() {
       setActiveFilter('全部');
       setActiveTab('wall');
       setHighlightedDiaryId(newId);
+      triggerCompanionEvent({target: 'prince', mood});
       window.scrollTo({top: 0, behavior: 'smooth'});
       return true;
     } finally {
@@ -1105,6 +1232,8 @@ export default function App() {
       const err = await syncMessageToSupabase(authUserId, partnerId, cleanText);
       if (err) {
         setSyncError(t('sync.messageSendError', {error: err}));
+      } else {
+        incrementFoxInteractionIfTarget(partnerId, true);
       }
       lastSentMessageRef.current = {
         partnerId,
@@ -1369,6 +1498,14 @@ export default function App() {
       : 0,
   };
 
+  const companionStage = getCompanionStage(
+    companionStats.isLoggedIn ? companionStats.diaryCount : 0,
+  );
+  const foxInteractionCount = foxTamingState.partnerId
+    ? foxTamingState.countsByPartner[foxTamingState.partnerId] ?? 0
+    : 0;
+  const foxTamingStage = getFoxTamingStage(foxInteractionCount);
+
   const handleSelectCompanion = useCallback((companion: CompanionKey) => {
     setSelectedCompanion(companion);
     try {
@@ -1424,6 +1561,9 @@ export default function App() {
       <CompanionScene
         stats={companionStats}
         variant="desktop-backdrop"
+        foxTamingStage={foxTamingStage}
+        activeEvent={companionEvent}
+        onDismissEvent={() => setCompanionEvent(null)}
         onSelectCompanion={handleSelectCompanionFromScene}
       />
       {/* Auth Modal (Sign In / Sign Up) */}
@@ -1619,6 +1759,9 @@ export default function App() {
         <CompanionScene
           stats={companionStats}
           variant="mobile-top-strip"
+          foxTamingStage={foxTamingStage}
+          activeEvent={companionEvent}
+          onDismissEvent={() => setCompanionEvent(null)}
           onSelectCompanion={handleSelectCompanionFromScene}
         />
 
@@ -1630,6 +1773,9 @@ export default function App() {
               currentUserId={authUserId}
               companionStats={companionStats}
               selectedCompanion={selectedCompanion}
+              foxTamingStage={foxTamingStage}
+              foxPartnerName={foxTamingState.partnerName}
+              activeEvent={companionEvent}
               onSelectCompanion={handleSelectCompanion}
               isLoading={isPublicWallLoading}
               todayDateStr={todayDateStr}
@@ -1670,6 +1816,12 @@ export default function App() {
               pendingGlimmers={visiblePendingGlimmers}
               unlockedConnections={visibleConnections}
               activePartnerId={activePartnerId}
+              foxTamingState={foxTamingState}
+              foxTamingStage={foxTamingStage}
+              companionStage={companionStage}
+              todayDateStr={todayDateStr}
+              onSelectFoxPartner={handleSelectFoxPartner}
+              onFoxRitualSitCloser={handleFoxRitualSitCloser}
               onSelectPartner={setActivePartnerId}
               onJumpToDiary={handleJumpToDiary}
               onSendMessage={handleSendMessage}
@@ -1686,6 +1838,9 @@ export default function App() {
               guestDiaries={guestDiaries}
               companionStats={companionStats}
               selectedCompanion={selectedCompanion}
+              foxTamingStage={foxTamingStage}
+              foxPartnerName={foxTamingState.partnerName}
+              activeEvent={companionEvent}
               onSelectCompanion={handleSelectCompanion}
               blockedUsers={blockedUsers}
               isSupabaseReady={isSupabaseConfigured}

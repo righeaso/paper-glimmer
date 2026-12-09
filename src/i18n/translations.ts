@@ -177,6 +177,54 @@ const zhTW = {
     '「你越來越常回來這裡了，這片金色的麥浪也開始記得你的呼吸與腳步聲。」',
   'companion.fox.stage3':
     '「真正重要的心意，用眼睛是看不見的；但在誠實的文字之間，微光早就彼此馴養。」',
+  'companion.dewBubble.dismissAria': '收合夥伴短句',
+  'companion.dewBubble.prince.平靜':
+    '「平靜的夜晚像一本剛翻開的書，我幫你把這點安穩收在星光下。」',
+  'companion.dewBubble.prince.微光':
+    '「接住這滴微光啦！你的文字讓 B612 的小星星又多亮了一分。」',
+  'companion.dewBubble.prince.低潮':
+    '「心事重的時候不用急著發光，我會坐在這裡，陪你等烏雲慢慢散開。」',
+  'companion.dewBubble.prince.思考':
+    '「你思考的樣子很溫柔呢，那些還沒找到答案的問題，先交給夜風吧。」',
+  'companion.dewBubble.rose.暖心拍拍':
+    '「收到你的暖心拍拍囉，這份溫柔一定能輕輕落在對方肩上。」',
+  'companion.dewBubble.rose.深深共鳴':
+    '「哇，兩顆心靠得好近呢，謝謝你替這頁紙添上一抹共鳴的餘香。」',
+  'companion.dewBubble.rose.替你加油':
+    '「這滴為別人加油的露水亮晶晶的，也把一點勇氣留給今天的自己吧。」',
+  'companion.dewBubble.rose.會心一笑':
+    '「就像玻璃罩裡多了一道晨光，你的微笑讓字句都暖了起來。」',
+  'companion.dewBubble.fox.tame':
+    '「你願意花時間走近，這片麥田正一點一點記住你的溫度。」',
+
+  // Fox Taming Ritual
+  'foxTame.sectionTitle': '小狐狸的馴服儀式',
+  'foxTame.sectionDesc':
+    '在這裡選擇一位筆友作為「馴服對象」，每一次寫信問候或坐近一點，都會讓小狐狸慢慢向你走近。',
+  'foxTame.noConnections':
+    '先與筆友互相送出微光開啟對話，就能選擇你的馴服對象。',
+  'foxTame.currentPartnerLabel': '目前的馴服對象',
+  'foxTame.noneSelected': '尚未選擇馴服對象',
+  'foxTame.selectPrompt': '從下方挑選一位筆友，開始安靜的馴服儀式。',
+  'foxTame.chooseBtn': '設為馴服對象',
+  'foxTame.selectedBadge': '馴服對象',
+  'foxTame.sitCloserBtn': '今日坐近一點',
+  'foxTame.satCloserDoneBtn': '今日已安靜陪伴',
+  'foxTame.changePartnerHint':
+    '可隨時更換對象，與每位筆友累積的陪伴時刻都會保留。',
+  'foxTame.cardSubLabel': '馴服狀態',
+  'foxTame.stage0Name': '遙望麥田',
+  'foxTame.stage1Name': '初靠近',
+  'foxTame.stage2Name': '更靠近',
+  'foxTame.stage3Name': '並肩陪伴',
+  'foxTame.stage0Quote':
+    '「如果你要馴服我，我們先從在同一個遠處彼此張望開始吧。」',
+  'foxTame.stage1Quote':
+    '「今天比昨天更近了一點。原來願意花時間停留，就是馴服的開始。」',
+  'foxTame.stage2Quote':
+    '「常在差不多的時刻看見你的問候，我的心也悄悄向你傾了一點。」',
+  'foxTame.stage3Quote':
+    '「正是你花在我們身上的時間，讓我們成為彼此世界裡並肩同坐的微光。」',
 
   // No-Login Glimmer Note Card
   'glimmerNote.title': '免登入微光便利貼',
@@ -608,6 +656,55 @@ const en: Partial<Record<TranslationKey, string>> = {
     '"You return here more often now; even these golden wheat fields have started to recognize your footsteps."',
   'companion.fox.stage3':
     '"What is essential stays invisible to noisy eyes—yet between honest sentences, two glimmers have already tamed each other."',
+  'companion.dewBubble.dismissAria': 'Dismiss companion note',
+  'companion.dewBubble.prince.平靜':
+    '"A calm evening feels like a freshly opened page. I will keep this stillness safe under starlight."',
+  'companion.dewBubble.prince.微光':
+    '"Caught your drop of glimmer! Your words just made a tiny star on B612 shine a little brighter."',
+  'companion.dewBubble.prince.低潮':
+    '"You don’t have to shine on heavy days. I will sit right here with you until the clouds drift by."',
+  'companion.dewBubble.prince.思考':
+    '"Your quiet reflections are gentle—let the night breeze hold the questions still seeking answers."',
+  'companion.dewBubble.rose.暖心拍拍':
+    '"I caught your warm pat—that quiet kindness will surely rest gently on their shoulder."',
+  'companion.dewBubble.rose.深深共鳴':
+    '"Two hearts just drew closer. Thank you for leaving a lasting scent of resonance on this page."',
+  'companion.dewBubble.rose.替你加油':
+    '"That cheering dewdrop sparkles softly—remember to save a little of that courage for yourself too."',
+  'companion.dewBubble.rose.會心一笑':
+    '"Like morning light touching the glass dome, your warm smile softened every word."',
+  'companion.dewBubble.fox.tame':
+    '"Because you take time to draw near, this wheat field is gently remembering your warmth."',
+
+  // Fox Taming Ritual
+  'foxTame.sectionTitle': 'Fox Taming Ritual',
+  'foxTame.sectionDesc':
+    'Choose a penpal as your taming partner—every message and quiet visit brings the Fox a step closer.',
+  'foxTame.noConnections':
+    'Unlock a 1-on-1 chat with a penpal first to choose your taming partner.',
+  'foxTame.currentPartnerLabel': 'Taming Partner',
+  'foxTame.noneSelected': 'No partner selected yet',
+  'foxTame.selectPrompt':
+    'Pick an unlocked penpal below to begin your quiet taming ritual.',
+  'foxTame.chooseBtn': 'Choose to Tame',
+  'foxTame.selectedBadge': 'Taming Partner',
+  'foxTame.sitCloserBtn': 'Sit a Little Closer Today',
+  'foxTame.satCloserDoneBtn': 'Sat Closer Today',
+  'foxTame.changePartnerHint':
+    'You can switch partners anytime—your quiet steps with each penpal stay saved.',
+  'foxTame.cardSubLabel': 'Taming Closeness',
+  'foxTame.stage0Name': 'Watching Afar',
+  'foxTame.stage1Name': 'First Approach',
+  'foxTame.stage2Name': 'Drawing Closer',
+  'foxTame.stage3Name': 'Side by Side',
+  'foxTame.stage0Quote':
+    '"If you wish to tame me, let us begin by quietly noticing each other across the wheat."',
+  'foxTame.stage1Quote':
+    '"A step closer than yesterday. Taking time to linger is how taming truly begins."',
+  'foxTame.stage2Quote':
+    '"Hearing from you around this hour makes my heart lean a little closer toward yours."',
+  'foxTame.stage3Quote':
+    '"It is the time you gave to us that makes our companionship a quiet glimmer side by side."',
 
   // No-Login Glimmer Note Card
   'glimmerNote.title': 'Glimmer Note',
@@ -1060,6 +1157,55 @@ const ja: Partial<Record<TranslationKey, string>> = {
     '「きみがここへ帰ってくる日が増えたね。金色の麦の穂も、きみの息づかいと足音を覚えはじめたよ。」',
   'companion.fox.stage3':
     '「本当に大切な心は目に見えないけれど、正直なことばのあいだでは、もう静かな灯り同士が懐きあっているんだ。」',
+  'companion.dewBubble.dismissAria': '仲間のひとことを閉じる',
+  'companion.dewBubble.prince.平靜':
+    '「おだやかな夜は開いたばかりのページみたいだね。この静けさ、星の下にそっと預かっておくよ。」',
+  'companion.dewBubble.prince.微光':
+    '「あたたかなしずく、受け取ったよ。きみの言葉でB612の星がまたひとつ明るくなったんだ。」',
+  'companion.dewBubble.prince.低潮':
+    '「心が重い日に無理して光らなくていいよ。雲が流れていくまで、ここで一緒に座っていよう。」',
+  'companion.dewBubble.prince.思考':
+    '「思索するきみのまなざしはやさしいね。まだ答えのない問いも、今夜は風に預けておこう。」',
+  'companion.dewBubble.rose.暖心拍拍':
+    '「そっと寄り添うしずくが届いたわ。そのやさしさはきっと相手の肩にふんわり降り立つわね。」',
+  'companion.dewBubble.rose.深深共鳴':
+    '「ふたつの心が近づいたみたい。このページに共鳴の余韻を添えてくれてありがとう。」',
+  'companion.dewBubble.rose.替你加油':
+    '「誰かを応援するしずくがきらりと光ったわ。その勇気、少しだけ今日のあなたにも残しておいてね。」',
+  'companion.dewBubble.rose.會心一笑':
+    '「ガラス覆いに朝の光が差し込んだみたいに、あなたのほほえみで言葉があたたかくなったわ。」',
+  'companion.dewBubble.fox.tame':
+    '「時間をかけて歩み寄ってくれるから、麦畑も少しずつきみのぬくもりを覚えていくよ。」',
+
+  // Fox Taming Ritual
+  'foxTame.sectionTitle': 'キツネの懐きあう時間',
+  'foxTame.sectionDesc':
+    'ペンパルからひとり「懐きあう相手」を選ぶと、お便りや日々のひとときに合わせてキツネが少しずつ歩み寄ります。',
+  'foxTame.noConnections':
+    'ペンパルと1対1の会話をひらくと、懐きあう相手を選べるようになります。',
+  'foxTame.currentPartnerLabel': '現在の相手',
+  'foxTame.noneSelected': 'まだ相手が選ばれていません',
+  'foxTame.selectPrompt':
+    '下のペンパルからひとり選んで、静かな懐きあいの時間を始めましょう。',
+  'foxTame.chooseBtn': '相手に選ぶ',
+  'foxTame.selectedBadge': '懐きあい中',
+  'foxTame.sitCloserBtn': '今日は少し近づく',
+  'foxTame.satCloserDoneBtn': '今日はそばに座った',
+  'foxTame.changePartnerHint':
+    '相手はいつでも変更でき、それぞれのペンパルと重ねた歩みはそのまま残ります。',
+  'foxTame.cardSubLabel': '懐きあいの距離',
+  'foxTame.stage0Name': '麦畑の向こう',
+  'foxTame.stage1Name': 'そっと近づく',
+  'foxTame.stage2Name': 'もっと近くへ',
+  'foxTame.stage3Name': '並んで寄り添う',
+  'foxTame.stage0Quote':
+    '「もしぼくを懐かせたいなら、まずは少し離れた麦畑から、互いをそっと見守るところから始めよう。」',
+  'foxTame.stage1Quote':
+    '「昨日より一歩近づけたね。急がず立ち止まって時間をかけることが、懐きあいの始まりなんだ。」',
+  'foxTame.stage2Quote':
+    '「きみのお便りに触れるたび、ぼくの心も少しずつきみの方へ傾いていくのがわかるよ。」',
+  'foxTame.stage3Quote':
+    '「きみがかけてくれた時間そのものが、ぼくらを世界でただひとつの、並んで寄り添う灯りにしてくれたんだ。」',
 
   // No-Login Glimmer Note Card
   'glimmerNote.title': 'ログイン不要・微光メモカード',

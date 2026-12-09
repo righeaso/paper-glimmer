@@ -5,7 +5,9 @@ import {useLanguage} from '../i18n/LanguageContext';
 import {resolveSampleDiaryFields} from '../i18n/sampleDiaryTranslations';
 import type {Language, TranslationKey} from '../i18n/translations';
 import {
+  CompanionEvent,
   DiaryEntry,
+  FoxTamingStage,
   IncomingGlimmer,
   MoodFilter,
   MoodTag,
@@ -28,6 +30,9 @@ interface DiaryWallProps {
   currentUserId: string | null;
   companionStats: CompanionProgressStats;
   selectedCompanion?: CompanionKey;
+  foxTamingStage?: FoxTamingStage;
+  foxPartnerName?: string | null;
+  activeEvent?: CompanionEvent | null;
   onSelectCompanion?: (companion: CompanionKey) => void;
   isLoading?: boolean;
   todayDateStr: string;
@@ -81,6 +86,9 @@ export function DiaryWall({
   currentUserId,
   companionStats,
   selectedCompanion,
+  foxTamingStage = 0,
+  foxPartnerName = null,
+  activeEvent = null,
   onSelectCompanion,
   isLoading = false,
   todayDateStr,
@@ -335,6 +343,9 @@ export function DiaryWall({
       <GlimmerCompanionCard
         stats={companionStats}
         selectedCompanion={selectedCompanion}
+        foxTamingStage={foxTamingStage}
+        foxPartnerName={foxPartnerName}
+        activeEvent={activeEvent}
         onSelectCompanion={onSelectCompanion}
         onOpenSignIn={onOpenSignIn}
       />

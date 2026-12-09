@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Lock, Sparkles} from 'lucide-react';
 import {useLanguage} from '../i18n/LanguageContext';
+import type {CompanionEvent, FoxTamingStage} from '../types/diary';
 import {
   COMPANION_KEYS,
   type CompanionKey,
@@ -14,6 +15,9 @@ import {CompanionScene} from './CompanionScene';
 interface GlimmerCompanionCardProps {
   stats: CompanionProgressStats;
   selectedCompanion?: CompanionKey;
+  foxTamingStage?: FoxTamingStage;
+  foxPartnerName?: string | null;
+  activeEvent?: CompanionEvent | null;
   onSelectCompanion?: (companion: CompanionKey) => void;
   onOpenSignIn?: () => void;
 }
@@ -36,6 +40,9 @@ function loadSavedCompanion(): CompanionKey {
 export function GlimmerCompanionCard({
   stats,
   selectedCompanion: controlledCompanion,
+  foxTamingStage = 0,
+  foxPartnerName = null,
+  activeEvent = null,
   onSelectCompanion,
   onOpenSignIn,
 }: GlimmerCompanionCardProps) {
@@ -120,6 +127,8 @@ export function GlimmerCompanionCard({
       <CompanionScene
         stats={stats}
         variant="mobile-embedded"
+        foxTamingStage={foxTamingStage}
+        activeEvent={activeEvent}
         onSelectCompanion={handleSelectCompanion}
       />
 
@@ -171,6 +180,30 @@ export function GlimmerCompanionCard({
           <p className="font-serif text-[13px] text-[#2C2A29]/90 leading-[1.75]">
             {stageQuote}
           </p>
+          {selectedCompanion === 'fox' && (
+            <div className="pt-2.5 mt-2.5 border-t border-[#E6E1D6]/75 space-y-1">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#4A5D4E]">
+                <span className="font-medium">{t('foxTame.cardSubLabel')}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-serif font-semibold">
+                  {t(`foxTame.stage${foxTamingStage}Name` as const)}
+                </span>
+                {foxPartnerName && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#7A756E]">
+                      {foxPartnerName === '匿名筆友'
+                        ? t('app.anonymousPenpal')
+                        : foxPartnerName}
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="font-serif text-[12.5px] text-[#4A5D4E] leading-relaxed">
+                {t(`foxTame.stage${foxTamingStage}Quote` as const)}
+              </p>
+            </div>
+          )}
         </div>
       ) : (
         <div className="bg-[#FFFDF9]/90 border border-[#E6E1D6] rounded-[12px] p-4 space-y-2">

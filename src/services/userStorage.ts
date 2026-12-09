@@ -1,6 +1,7 @@
 import {
   BlockedUserItem,
   DiaryEntry,
+  FoxTamingState,
   UnlockedConnection,
   UserProfile,
 } from '../types/diary';
@@ -226,6 +227,72 @@ export function saveUserBlockedUsersCache(
     window.localStorage.setItem(
       getKey('blocked', userId),
       JSON.stringify(blockedUsers),
+    );
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export const EMPTY_FOX_TAMING_STATE: FoxTamingState = {
+  partnerId: null,
+  partnerName: null,
+  countsByPartner: {},
+  lastRitualDateByPartner: {},
+};
+
+export function loadFoxTamingState(userId: string | null): FoxTamingState {
+  if (typeof window === 'undefined' || !userId) {
+    return EMPTY_FOX_TAMING_STATE;
+  }
+  try {
+    const raw = window.localStorage.getItem(getKey('fox_taming', userId));
+    if (!raw) return EMPTY_FOX_TAMING_STATE;
+    const parsed = JSON.parse(raw) as Partial<FoxTamingState>;
+    const countsByPartner: Record<string, number> = {};
+    if (parsed.countsByPartner && typeof parsed.countsByPartner === 'object') {
+      for (const [k, v] of Object.entries(parsed.countsByPartner)) {
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+          countsByPartner[k] = v;
+        }
+      }
+    }
+    const lastRitualDateByPartner: Record<string, string> = {};
+    if (
+      parsed.lastRitualDateByPartner &&
+      typeof parsed.lastRitualDateByPartner === 'object'
+    ) {
+      for (const [k, v] of Object.entries(parsed.lastRitualDateByPartner)) {
+        if (typeof v === 'string' && v.trim()) {
+          lastRitualDateByPartner[k] = v;
+        }
+      }
+    }
+    return {
+      partnerId:
+        typeof parsed.partnerId === 'string' && parsed.partnerId.trim()
+          ? parsed.partnerId
+          : null,
+      partnerName:
+        typeof parsed.partnerName === 'string' && parsed.partnerName.trim()
+          ? parsed.partnerName
+          : null,
+      countsByPartner,
+      lastRitualDateByPartner,
+    };
+  } catch {
+    return EMPTY_FOX_TAMING_STATE;
+  }
+}
+
+export function saveFoxTamingState(
+  userId: string | null,
+  state: FoxTamingState,
+): void {
+  if (typeof window === 'undefined' || !userId) return;
+  try {
+    window.localStorage.setItem(
+      getKey('fox_taming', userId),
+      JSON.stringify(state),
     );
   } catch {
     // Ignore quota errors
