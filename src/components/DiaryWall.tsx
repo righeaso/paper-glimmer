@@ -28,6 +28,7 @@ const GUEST_DIARY_LIMIT = 3;
 interface DiaryWallProps {
   diaries: DiaryEntry[];
   currentUserId: string | null;
+  currentUserName?: string | null;
   companionStats: CompanionProgressStats;
   selectedCompanion?: CompanionKey;
   foxTamingStage?: FoxTamingStage;
@@ -84,6 +85,7 @@ function resolveDiaryForLanguage(diary: DiaryEntry, lang: Language): DiaryEntry 
 export function DiaryWall({
   diaries,
   currentUserId,
+  currentUserName = null,
   companionStats,
   selectedCompanion,
   foxTamingStage = 0,
@@ -185,6 +187,12 @@ export function DiaryWall({
   const unlockedPartnerIds = new Set(
     unlockedConnections.map((conn) => conn.partnerId),
   );
+
+  const chatDoorHref = currentUserName
+    ? `https://righeaso.github.io/b612-chat/?room=b612&nick=${encodeURIComponent(
+        currentUserName,
+      )}`
+    : 'https://righeaso.github.io/b612-chat/?room=b612';
 
   return (
     <section aria-label={t('wall.ariaLabel')}>
@@ -356,6 +364,19 @@ export function DiaryWall({
         onOpenSignIn={onOpenSignIn}
         onGoToWrite={onGoToWriteOrSignIn}
       />
+
+      {/* Quiet doorway to the B612 chat room on the hill */}
+      <p className="mt-10 mb-2 text-center text-[12px] leading-relaxed text-[#7A756E]">
+        {t('wall.toChatPrefix')}{' '}
+        <a
+          href={chatDoorHref}
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-[#E6E1D6] underline-offset-4 transition-colors hover:text-[#2C2A29]"
+        >
+          {t('wall.toChatLink')} →
+        </a>
+      </p>
     </section>
   );
 }
