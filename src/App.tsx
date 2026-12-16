@@ -1771,6 +1771,7 @@ export default function App() {
             <DiaryWall
               diaries={visibleWallDiaries}
               currentUserId={authUserId}
+              currentUserName={authUserId ? userProfile.nickname : null}
               companionStats={companionStats}
               selectedCompanion={selectedCompanion}
               foxTamingStage={foxTamingStage}
