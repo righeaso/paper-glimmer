@@ -463,13 +463,18 @@ const zhTW = {
     '《紙間微光 Paper Glimmer》支援免登入試閱與「微光便利貼」圖卡生成，訪客體驗期間不會蒐集你的電子郵件或身分資訊。',
   'privacy.s2Title': '2. 帳號與日記資料用途',
   'privacy.s2Body':
-    '若你選擇註冊帳號，我們僅透過 Supabase 安全儲存你的電子信箱（用於登入驗證，不會對其他使用者公開）、筆友暱稱、日記內容與心意回應紀錄。',
+    '若你選擇註冊帳號，我們僅透過 Supabase 安全儲存你的電子信箱（用於登入驗證，不會對其他使用者公開）、筆友暱稱、日記內容與心意回應紀錄。你的資料只用於提供本服務，不會用於行銷或廣告，不會出售，也不會提供給任何第三方。',
   'privacy.s3Title': '3. 本機儲存與語系偏好',
   'privacy.s3Body':
     '介面語系偏好（pg_lang）與登入後的使用者暫存資料僅存於你的瀏覽器 localStorage，並於登出或切換帳號時自動清除異帳號快取。',
   'privacy.s4Title': '4. 封鎖與檢舉機制',
   'privacy.s4Body':
     '當你封鎖特定作者或送出檢舉時，系統會立即隱藏對方的日記與對話，維護安靜且不被打擾的書寫空間。',
+  'privacy.s5Title': '5. 你公開的內容與你的權利',
+  'privacy.s5Body':
+    '出現在公開日記牆上的日記，都是你自己選擇公開的。你隨時可以刪除自己的日記；若想查詢、更正或刪除你的個人資料（包含帳號與信箱），可以與我們聯繫，我們會協助處理。',
+  'auth.emailPrivacyNote':
+    'Email 只用於帳號驗證與登入，不會挪作行銷，也不會提供給第三方。',
 
   // Error Boundary
   'errorBoundary.title': '紙間微光暫時無法顯示',
@@ -967,13 +972,18 @@ const en: Partial<Record<TranslationKey, string>> = {
     'Paper Glimmer supports guest reading and Glimmer Note card creation without signing in. We do not collect your email or identity during guest browsing.',
   'privacy.s2Title': '2. Account & Diary Data Usage',
   'privacy.s2Body':
-    'If you choose to register, we securely store only your email via Supabase (used for authentication and never shown publicly), penpal nickname, diary entries, and reaction records.',
+    'If you choose to register, we securely store only your email via Supabase (used for authentication and never shown publicly), penpal nickname, diary entries, and reaction records. Your data is used only to provide this service — never for marketing or advertising, never sold, and never shared with any third party.',
   'privacy.s3Title': '3. Local Storage & Language Preferences',
   'privacy.s3Body':
     'Your language preference (pg_lang) and signed-in session caches are stored only in your browser’s localStorage, and foreign-account caches are cleared automatically on sign-out or account switch.',
   'privacy.s4Title': '4. Blocking & Reporting Safety Tools',
   'privacy.s4Body':
     'When you block a writer or submit a report, their diaries and conversations are hidden immediately to preserve a quiet, respectful writing space.',
+  'privacy.s5Title': '5. Content You Publish & Your Rights',
+  'privacy.s5Body':
+    'Diaries on the public wall are there because you chose to publish them. You can delete your own diaries at any time. If you would like to review, correct, or delete your personal data (including your account and email), please contact us and we will help.',
+  'auth.emailPrivacyNote':
+    'Your email is used only for account verification and sign-in — never for marketing, and never shared with third parties.',
 
   // Error Boundary
   'errorBoundary.title': 'Paper Glimmer could not be displayed',
@@ -1474,13 +1484,18 @@ const ja: Partial<Record<TranslationKey, string>> = {
     '「紙間微光 Paper Glimmer」はログインなしでの閲覧や微光メモカード作成に対応しており、ゲスト利用中はメールアドレスや個人情報を収集しません。',
   'privacy.s2Title': '2. アカウントと日記データの利用目的',
   'privacy.s2Body':
-    'アカウント登録を行った場合は、Supabase を通じてメールアドレス（認証専用・非公開）、ペンネーム、日記内容、リアクション履歴のみを安全に保管します。',
+    'アカウント登録を行った場合は、Supabase を通じてメールアドレス（認証専用・非公開）、ペンネーム、日記内容、リアクション履歴のみを安全に保管します。あなたのデータは本サービスの提供にのみ利用し、マーケティングや広告には使用せず、販売したり第三者に提供したりすることはありません。',
   'privacy.s3Title': '3. ローカル保存と言語設定について',
   'privacy.s3Body':
     '表示言語設定（pg_lang）およびログイン後のキャッシュはブラウザの localStorage にのみ保存され、ログアウトやアカウント切り替え時に他アカウントのデータは自動的に消去されます。',
   'privacy.s4Title': '4. ブロックと通報機能について',
   'privacy.s4Body':
     '特定の投稿者をブロックまたは通報すると、相手の日記や会話が即座に非表示となり、静かで安心できる執筆空間が守られます。',
+  'privacy.s5Title': '5. 公開したコンテンツとあなたの権利',
+  'privacy.s5Body':
+    '公開日記ウォールに表示される日記は、あなた自身が公開を選んだものです。自分の日記はいつでも削除できます。個人データ（アカウントとメールアドレスを含みます）の確認・訂正・削除をご希望の場合は、ご連絡ください。対応いたします。',
+  'auth.emailPrivacyNote':
+    'メールアドレスはアカウント認証とログインにのみ使用し、マーケティングには使用せず、第三者に提供することもありません。',
 
   // Error Boundary
   'errorBoundary.title': '紙間微光を一時的に表示できません',
