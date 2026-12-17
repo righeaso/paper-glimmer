@@ -90,7 +90,8 @@ const zhTW = {
   'wall.unlockSampleHint': '訪客試閱模式 · 最多瀏覽 {limit} 篇精選日記',
   'wall.unlockAction': '立即登入 / 註冊',
   'wall.toChatPrefix': '想跟寫字的人聊聊？',
-  'wall.toChatLink': '山坡上的聊天室',
+  'wall.toChatSub': '山坡上有間聊天室，不用註冊，推門就能坐下來。',
+  'wall.toChatLink': '去山坡上的聊天室',
 
   // Guest Demo Diaries (3 entries shown when unauthenticated & no public DB entries loaded)
   'demo.diary1.author': '月下茶席',
@@ -568,7 +569,8 @@ const en: Partial<Record<TranslationKey, string>> = {
     'Guest preview · Up to {limit} sample stories before signing in',
   'wall.unlockAction': 'Sign In / Sign Up',
   'wall.toChatPrefix': 'Want to talk with the writers?',
-  'wall.toChatLink': 'The chat room on the hill',
+  'wall.toChatSub': 'There is a chat room on the hill — no sign-up, just walk in and sit down.',
+  'wall.toChatLink': 'Go to the chat room on the hill',
 
   // Guest Demo Diaries
   'demo.diary1.author': 'Moonlit Tea',
@@ -1072,7 +1074,8 @@ const ja: Partial<Record<TranslationKey, string>> = {
     'ゲスト試読モード · ログイン前は最大 {limit} 件まで閲覧できます',
   'wall.unlockAction': 'ログイン / 新規登録',
   'wall.toChatPrefix': '書いた人と話してみたい？',
-  'wall.toChatLink': '丘の上のチャットルーム',
+  'wall.toChatSub': '丘の上にチャットルームがあります。登録不要、気軽にどうぞ。',
+  'wall.toChatLink': '丘の上のチャットルームへ',
 
   // Guest Demo Diaries
   'demo.diary1.author': '月下の茶席',
