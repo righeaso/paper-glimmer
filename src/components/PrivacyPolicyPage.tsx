@@ -53,6 +53,13 @@ export function PrivacyPolicyPage({onBackHome}: PrivacyPolicyPageProps) {
             </h2>
             <p className="text-[#7A756E]">{t('privacy.s4Body')}</p>
           </section>
+
+          <section className="space-y-2">
+            <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+              {t('privacy.s5Title')}
+            </h2>
+            <p className="text-[#7A756E]">{t('privacy.s5Body')}</p>
+          </section>
         </main>
       </div>
     </div>
