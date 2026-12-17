@@ -184,6 +184,9 @@ export function AuthModal({
               placeholder="you@example.com"
               className="w-full min-h-[42px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-sm text-[#2C2A29] placeholder:text-[#B5AEA4] focus:outline-none focus:border-[#5C6B54]"
             />
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#7A756E]">
+              {t('auth.emailPrivacyNote')}
+            </p>
           </div>
 
           <div>
