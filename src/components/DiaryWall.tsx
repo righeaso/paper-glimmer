@@ -1,5 +1,5 @@
 import {useEffect, useMemo} from 'react';
-import {Sparkles} from 'lucide-react';
+import {Send, Sparkles, Star} from 'lucide-react';
 import {MOOD_FILTERS} from '../data/diaryConstants';
 import {useLanguage} from '../i18n/LanguageContext';
 import {resolveSampleDiaryFields} from '../i18n/sampleDiaryTranslations';
@@ -365,18 +365,40 @@ export function DiaryWall({
         onGoToWrite={onGoToWriteOrSignIn}
       />
 
-      {/* Quiet doorway to the B612 chat room on the hill */}
-      <p className="mt-10 mb-2 text-center text-[12px] leading-relaxed text-[#7A756E]">
-        {t('wall.toChatPrefix')}{' '}
+      {/* Doorway to the B612 chat room: paper-plane card with a star trail */}
+      <div className="mt-10 mb-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center">
+        <div
+          className="flex items-center justify-center gap-2.5 text-[#B69A69]"
+          aria-hidden="true"
+        >
+          <span className="w-[52px] border-t border-[#E6E1D6]" />
+          <Star className="w-[13px] h-[13px]" fill="currentColor" strokeWidth={0} />
+          <Star
+            className="w-[9px] h-[9px] opacity-60"
+            fill="currentColor"
+            strokeWidth={0}
+          />
+          <Star className="w-[13px] h-[13px]" fill="currentColor" strokeWidth={0} />
+          <span className="w-[52px] border-t border-[#E6E1D6]" />
+        </div>
+        <div className="mt-4 w-10 h-10 rounded-full bg-[#F3EFE6] text-[#5C6B54] flex items-center justify-center mx-auto">
+          <Send className="w-4 h-4" />
+        </div>
+        <p className="mt-3 font-serif text-[15px] text-[#2C2A29]">
+          {t('wall.toChatPrefix')}
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#7A756E]">
+          {t('wall.toChatSub')}
+        </p>
         <a
           href={chatDoorHref}
           target="_blank"
           rel="noreferrer"
-          className="underline decoration-[#E6E1D6] underline-offset-4 transition-colors hover:text-[#2C2A29]"
+          className="mt-4 inline-block min-h-[44px] px-6 leading-[44px] rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-[13px] font-medium transition-colors"
         >
           {t('wall.toChatLink')} →
         </a>
-      </p>
+      </div>
     </section>
   );
 }
