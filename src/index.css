@@ -101,6 +101,32 @@
   .shooting-star { display: none; }
 }
 
+/* 小星球緩慢漂浮（背景裝飾） */
+.pg-float {
+  animation: pg-float 10s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 18px rgba(2, 6, 20, 0.45));
+}
+
+@keyframes pg-float {
+  from { transform: translateY(-6px) rotate(-1.2deg); }
+  to { transform: translateY(8px) rotate(1.2deg); }
+}
+
+/* 四角星芒小星星輕閃 */
+.pg-sparkle {
+  animation: pg-sparkle 3.2s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes pg-sparkle {
+  from { opacity: 0.45; transform: scale(0.82) rotate(0deg); }
+  to { opacity: 1; transform: scale(1.12) rotate(14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-float, .pg-sparkle { animation: none; }
+}
+
 /* 仿信紙細線紋理 */
 .stationery-lines {
   background-image: repeating-linear-gradient(

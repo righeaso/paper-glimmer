@@ -11,6 +11,7 @@ import {MyNotebookTab} from './components/MyNotebookTab';
 import {PrivacyPolicyPage} from './components/PrivacyPolicyPage';
 import {PWAInstallButton} from './components/PWAInstallButton';
 import {SafetyModals} from './components/SafetyModals';
+import {BackgroundPlanets, SparkleStar} from './components/StarDecor';
 import {UnlockBanner} from './components/UnlockBanner';
 import {WelcomeHintCard} from './components/WelcomeHintCard';
 import {WriteDiary} from './components/WriteDiary';
@@ -1559,6 +1560,7 @@ export default function App() {
     <div className="min-h-screen desktop-backdrop relative">
       <div className="starfield" aria-hidden="true" />
       <div className="shooting-star" aria-hidden="true" />
+      <BackgroundPlanets />
 
       {/* Auth Modal (Sign In / Sign Up) */}
       <AuthModal
@@ -1609,6 +1611,7 @@ export default function App() {
                 <span className="hidden sm:inline text-[12px] text-[#C6CCE0] tracking-wider whitespace-nowrap">
                   {t('app.subtitle')}
                 </span>
+                <SparkleStar className="pg-sparkle hidden h-3.5 w-3.5 sm:block" />
               </div>
             </div>
 
@@ -1867,11 +1870,17 @@ export default function App() {
         <footer className="relative px-4 pt-4 pb-24 text-center border-t border-[#33406E]/60 space-y-3">
           <img src={`/companions/fox-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute left-2 lg:left-10 bottom-16 w-20 lg:w-28 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
           <img src={`/companions/prince-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute right-2 lg:right-10 bottom-16 w-24 lg:w-32 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
+          {/* 角色身邊的小星星 */}
+          <SparkleStar className="pg-sparkle absolute bottom-40 left-16 hidden h-4 w-4 sm:block lg:left-32" />
+          <SparkleStar className="pg-sparkle absolute bottom-32 left-6 hidden h-3 w-3 opacity-80 sm:block lg:left-16" style={{animationDelay: '1.1s'}} />
+          <SparkleStar className="pg-sparkle absolute right-20 bottom-44 hidden h-4 w-4 sm:block lg:right-40" style={{animationDelay: '0.6s'}} />
+          <SparkleStar className="pg-sparkle absolute right-8 bottom-36 hidden h-3 w-3 opacity-80 sm:block lg:right-20" style={{animationDelay: '1.7s'}} />
           <div className="space-y-3">
             <AndroidApkDownloadButton variant="footer" />
             <IOSPwaGuide variant="footer" />
           </div>
           <div className="flex items-center justify-center gap-3 text-[11px] text-[#A9B2D0]">
+            <SparkleStar className="h-3 w-3 opacity-80" />
             <span>{t('app.footerBrand')}</span>
             <span aria-hidden="true">·</span>
             <a

@@ -22,6 +22,7 @@ import {
 import {DiaryCard} from './DiaryCard';
 import {GlimmerCompanionCard} from './GlimmerCompanionCard';
 import {GlimmerNoteCard} from './GlimmerNoteCard';
+import {RingedPlanet, SparkleStar, StarDivider} from './StarDecor';
 
 const GUEST_DIARY_LIMIT = 3;
 
@@ -197,9 +198,17 @@ export function DiaryWall({
   return (
     <section aria-label={t('wall.ariaLabel')}>
       {/* Hero: one-line positioning + primary action (guest sign-in lives in header only) */}
-      <div className="pt-8 pb-2 lg:pt-12 lg:pb-4 text-center max-w-[760px] mx-auto">
-        <p className="text-[12px] tracking-[0.3em] text-[#E08A6D] font-medium">
-          {t('app.title')} · {t('app.subtitle')}
+      <div className="relative pt-8 pb-2 lg:pt-12 lg:pb-4 text-center max-w-[760px] mx-auto">
+        {/* hero 角落的小星球與星芒（桌面才出現，不擋標題） */}
+        <RingedPlanet className="pg-float absolute -left-40 top-6 hidden w-28 opacity-80 xl:block" style={{animationDuration: '9s'}} />
+        <SparkleStar className="pg-sparkle absolute -right-24 top-16 hidden h-5 w-5 xl:block" style={{animationDelay: '0.7s'}} />
+        <SparkleStar className="pg-sparkle absolute -right-36 top-32 hidden h-3.5 w-3.5 opacity-80 xl:block" style={{animationDelay: '1.9s'}} />
+        <p className="flex items-center justify-center gap-2.5 text-[12px] tracking-[0.3em] text-[#E08A6D] font-medium">
+          <SparkleStar className="pg-sparkle h-3 w-3" />
+          <span>
+            {t('app.title')} · {t('app.subtitle')}
+          </span>
+          <SparkleStar className="pg-sparkle h-3 w-3" style={{animationDelay: '1.4s'}} />
         </p>
         <h2 className="mt-3 font-serif text-[26px] lg:text-[36px] font-semibold text-[#F4EFE0] leading-[1.5]">
           {t('hero.headline')}
@@ -235,6 +244,8 @@ export function DiaryWall({
           </div>
         </div>
       </div>
+
+      <StarDivider className="mx-auto mt-8 max-w-[560px]" />
 
       {/* Companion nurturing, front and centre (character art untouched) */}
       <GlimmerCompanionCard
