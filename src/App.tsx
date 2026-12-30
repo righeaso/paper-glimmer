@@ -1870,7 +1870,9 @@ export default function App() {
         </main>
 
         {/* Home Footer with Android APK Download, iPhone PWA Guide & Public Privacy Policy Link */}
-        <footer className="px-4 pt-4 pb-24 text-center border-t border-[#E6E1D6]/60 space-y-3">
+        <footer className="relative px-4 pt-4 pb-24 text-center border-t border-[#E6E1D6]/60 space-y-3">
+          <img src={`/companions/fox-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute left-2 lg:left-10 bottom-16 w-20 lg:w-28 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
+          <img src={`/companions/prince-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute right-2 lg:right-10 bottom-16 w-24 lg:w-32 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
           <div className="space-y-3">
             <AndroidApkDownloadButton variant="footer" />
             <IOSPwaGuide variant="footer" />
