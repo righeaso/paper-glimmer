@@ -1557,15 +1557,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen desktop-backdrop relative">
-      {/* Desktop Watercolor Desk & Window Scene with Unlocked Companions */}
-      <CompanionScene
-        stats={companionStats}
-        variant="desktop-backdrop"
-        foxTamingStage={foxTamingStage}
-        activeEvent={companionEvent}
-        onDismissEvent={() => setCompanionEvent(null)}
-        onSelectCompanion={handleSelectCompanionFromScene}
-      />
+
       {/* Auth Modal (Sign In / Sign Up) */}
       <AuthModal
         isOpen={isAuthModalOpen}
