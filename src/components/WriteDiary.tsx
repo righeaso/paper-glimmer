@@ -169,26 +169,26 @@ export function WriteDiary({
       {!isAuthenticated && (
         <div
           role="status"
-          className="bg-[#EFECE2]/90 border border-[#4A5D4E]/30 rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(44,42,41,0.02)]"
+          className="bg-[#182142]/90 border border-[#D9B36A]/30 rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(2,6,20,0.02)]"
         >
           <div className="flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#FFFDF9] border border-[#4A5D4E]/20 text-[#4A5D4E] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-full bg-[#1C2547] border border-[#D9B36A]/20 text-[#D9B36A] flex items-center justify-center shrink-0 mt-0.5">
               <Feather className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-xs text-[#2C2A29] leading-relaxed">
+              <p className="text-xs text-[#F4EFE0] leading-relaxed">
                 {t('write.guestNotice')}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {guestDiaryCount > 0 && (
-                  <span className="inline-block text-[11px] font-medium text-[#4A5D4E] bg-[#FFFDF9] border border-[#4A5D4E]/25 px-2 py-0.5 rounded-[6px] tabular-nums">
+                  <span className="inline-block text-[11px] font-medium text-[#D9B36A] bg-[#1C2547] border border-[#D9B36A]/25 px-2 py-0.5 rounded-[6px] tabular-nums">
                     {t('write.guestCountBadge', {count: guestDiaryCount})}
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={onGoToSignIn}
-                  className="min-h-[30px] px-2.5 rounded-[7px] bg-[#4A5D4E] hover:bg-[#3D4E41] text-[#FFFDF9] text-[11px] font-medium cursor-pointer transition-colors"
+                  className="min-h-[30px] px-2.5 rounded-[7px] bg-[#D9B36A] hover:bg-[#C7A055] text-[#1A1408] text-[11px] font-medium cursor-pointer transition-colors"
                 >
                   {t('write.guestSignInBtn')}
                 </button>
@@ -198,15 +198,15 @@ export function WriteDiary({
         </div>
       )}
 
-      <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6E1D6]/80">
+      <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(2,6,20,0.03)] space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#33406E]/80">
           <div>
-            <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
+            <h2 className="font-serif text-[17px] font-semibold text-[#F4EFE0]">
               {isAuthenticated && todaysDiary
                 ? t('write.titleEdit')
                 : t('write.titleCreate')}
             </h2>
-            <p className="text-[11px] text-[#7A756E] mt-0.5 tabular-nums">
+            <p className="text-[11px] text-[#A9B2D0] mt-0.5 tabular-nums">
               {isAuthenticated
                 ? t('write.subtitleMember', {date: todayDateStr})
                 : t('write.subtitleGuest', {date: todayDateStr})}
@@ -217,21 +217,21 @@ export function WriteDiary({
             onClick={() =>
               setPromptIdx((prev) => (prev + 1) % PROMPT_KEYS.length)
             }
-            className="min-h-[32px] px-2.5 rounded-[7px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#EFECE2] text-[11px] text-[#5C6B54] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+            className="min-h-[32px] px-2.5 rounded-[7px] border border-[#33406E] bg-[#101935] hover:bg-[#182142] text-[11px] text-[#93A7DE] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
           >
             <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>{t('write.changePrompt')}</span>
           </button>
         </div>
 
-        <p className="text-xs font-serif text-[#7A756E] bg-[#F9F7F2] border border-[#E6E1D6]/70 rounded-[8px] px-3 py-2 leading-relaxed">
+        <p className="text-xs font-serif text-[#A9B2D0] bg-[#101935] border border-[#33406E]/70 rounded-[8px] px-3 py-2 leading-relaxed">
           {t('write.promptPrefix')}
           {t(PROMPT_KEYS[promptIdx])}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <span className="block text-xs text-[#7A756E] mb-1.5">
+            <span className="block text-xs text-[#A9B2D0] mb-1.5">
               {t('write.moodLabel')}
             </span>
             <div className="grid grid-cols-4 gap-2">
@@ -245,8 +245,8 @@ export function WriteDiary({
                     aria-pressed={isSelected}
                     className={`min-h-[40px] rounded-[8px] border text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#5C6B54] border-[#5C6B54] text-[#FFFDF9] font-medium'
-                        : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#7A756E] hover:text-[#2C2A29]'
+                        ? 'bg-[#93A7DE] border-[#93A7DE] text-[#1A1408] font-medium'
+                        : 'bg-[#101935] border-[#33406E] text-[#A9B2D0] hover:text-[#F4EFE0]'
                     }`}
                   >
                     {t(`mood.${option}` as TranslationKey)}
@@ -259,7 +259,7 @@ export function WriteDiary({
           <div>
             <label
               htmlFor="write-diary-title"
-              className="block text-xs text-[#7A756E] mb-1.5"
+              className="block text-xs text-[#A9B2D0] mb-1.5"
             >
               {t('write.titleLabel')}
             </label>
@@ -274,14 +274,14 @@ export function WriteDiary({
               }}
               maxLength={40}
               placeholder={t('write.titlePlaceholder')}
-              className="w-full font-serif text-[17px] font-semibold text-[#2C2A29] placeholder:text-[#B5AEA4] bg-[#F9F7F2]/60 border border-[#E6E1D6] rounded-[8px] px-3.5 py-2.5 focus:outline-none focus:border-[#5C6B54]"
+              className="w-full font-serif text-[17px] font-semibold text-[#F4EFE0] placeholder:text-[#8B95B8] bg-[#101935]/60 border border-[#33406E] rounded-[8px] px-3.5 py-2.5 focus:outline-none focus:border-[#93A7DE]"
             />
           </div>
 
           <div>
             <label
               htmlFor="write-diary-content"
-              className="block text-xs text-[#7A756E] mb-1.5"
+              className="block text-xs text-[#A9B2D0] mb-1.5"
             >
               {t('write.contentLabel')}
             </label>
@@ -295,12 +295,12 @@ export function WriteDiary({
               }}
               rows={7}
               placeholder={t('write.contentPlaceholder')}
-              className="w-full stationery-lines font-serif text-[15px] text-[#2C2A29] placeholder:text-[#B5AEA4] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[8px] px-3.5 py-2 resize-none focus:outline-none focus:border-[#5C6B54]"
+              className="w-full stationery-lines font-serif text-[15px] text-[#F4EFE0] placeholder:text-[#8B95B8] bg-[#1C2547] border border-[#33406E] rounded-[8px] px-3.5 py-2 resize-none focus:outline-none focus:border-[#93A7DE]"
             />
           </div>
 
           {errorMsg && (
-            <p role="alert" className="text-xs text-[#9E4737]">
+            <p role="alert" className="text-xs text-[#E08A6D]">
               {errorMsg}
             </p>
           )}
@@ -308,14 +308,14 @@ export function WriteDiary({
           {savedNotice && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#EFECE2]/80 border border-[#4A5D4E]/25 px-3 py-2 text-xs text-[#4A5D4E]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#182142]/80 border border-[#D9B36A]/25 px-3 py-2 text-xs text-[#D9B36A]"
             >
               <span>{savedNotice}</span>
               {!isAuthenticated && onViewLocalNotebook && (
                 <button
                   type="button"
                   onClick={onViewLocalNotebook}
-                  className="font-medium underline underline-offset-2 text-[#4A5D4E] hover:text-[#2C2A29] cursor-pointer whitespace-nowrap"
+                  className="font-medium underline underline-offset-2 text-[#D9B36A] hover:text-[#F4EFE0] cursor-pointer whitespace-nowrap"
                 >
                   {t('write.viewLocalNotebook')}
                 </button>
@@ -326,7 +326,7 @@ export function WriteDiary({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full min-h-[44px] rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-60 disabled:cursor-not-allowed text-[#FFFDF9] text-sm font-medium transition-colors cursor-pointer"
+            className="w-full min-h-[44px] rounded-[10px] bg-[#93A7DE] hover:bg-[#C7A055] disabled:opacity-60 disabled:cursor-not-allowed text-[#1A1408] text-sm font-medium transition-colors cursor-pointer"
           >
             {isSubmitting
               ? t('write.submittingBtn')

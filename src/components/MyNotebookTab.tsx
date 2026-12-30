@@ -169,17 +169,17 @@ export function MyNotebookTab({
     <section aria-label={t('notebook.ariaLabel')} className="pt-4 space-y-5 pb-8">
       {!currentUserId ? (
         <>
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
+          <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(2,6,20,0.03)] space-y-4">
             <div className="space-y-1">
-              <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29]">
+              <h2 className="font-serif text-[17px] font-semibold text-[#F4EFE0]">
                 {t('notebook.cloudTitle')}
               </h2>
-              <p className="text-xs text-[#7A756E] leading-relaxed">
+              <p className="text-xs text-[#A9B2D0] leading-relaxed">
                 {t('notebook.cloudDesc')}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[#F3EFE6] border border-[#E6E1D6]">
+            <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[#202A4E] border border-[#33406E]">
               <button
                 type="button"
                 onClick={() => {
@@ -189,8 +189,8 @@ export function MyNotebookTab({
                 }}
                 className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
                   authMode === 'signin'
-                    ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
-                    : 'text-[#7A756E]'
+                    ? 'bg-[#1C2547] text-[#F4EFE0] shadow-sm'
+                    : 'text-[#A9B2D0]'
                 }`}
               >
                 {t('auth.tabSignIn')}
@@ -204,8 +204,8 @@ export function MyNotebookTab({
                 }}
                 className={`min-h-[34px] rounded-[7px] text-xs font-medium cursor-pointer transition-colors ${
                   authMode === 'signup'
-                    ? 'bg-[#FFFDF9] text-[#2C2A29] shadow-sm'
-                    : 'text-[#7A756E]'
+                    ? 'bg-[#1C2547] text-[#F4EFE0] shadow-sm'
+                    : 'text-[#A9B2D0]'
                 }`}
               >
                 {t('auth.tabSignUp')}
@@ -220,7 +220,7 @@ export function MyNotebookTab({
                   onChange={(e) => setSignupNicknameInput(e.target.value)}
                   maxLength={20}
                   placeholder={t('auth.nicknameLabel')}
-                  className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+                  className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#33406E] bg-[#101935]/60 text-xs text-[#F4EFE0] focus:outline-none focus:border-[#93A7DE]"
                 />
               )}
               <input
@@ -229,7 +229,7 @@ export function MyNotebookTab({
                 onChange={(e) => setEmailInput(e.target.value)}
                 required
                 placeholder={t('auth.emailLabel')}
-                className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+                className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#33406E] bg-[#101935]/60 text-xs text-[#F4EFE0] focus:outline-none focus:border-[#93A7DE]"
               />
               <input
                 type="password"
@@ -238,16 +238,16 @@ export function MyNotebookTab({
                 required
                 minLength={6}
                 placeholder={t('auth.passwordLabel')}
-                className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+                className="w-full min-h-[40px] px-3 rounded-[8px] border border-[#33406E] bg-[#101935]/60 text-xs text-[#F4EFE0] focus:outline-none focus:border-[#93A7DE]"
               />
 
               {authError && (
-                <p role="alert" className="text-xs text-[#9E4737]">
+                <p role="alert" className="text-xs text-[#E08A6D]">
                   {authError}
                 </p>
               )}
               {authNotice && (
-                <p role="status" className="text-xs text-[#5C6B54]">
+                <p role="status" className="text-xs text-[#93A7DE]">
                   {authNotice}
                 </p>
               )}
@@ -255,7 +255,7 @@ export function MyNotebookTab({
               <button
                 type="submit"
                 disabled={authBusy}
-                className="w-full min-h-[42px] rounded-[8px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-60 text-[#FFFDF9] text-xs font-medium cursor-pointer transition-colors"
+                className="w-full min-h-[42px] rounded-[8px] bg-[#93A7DE] hover:bg-[#C7A055] disabled:opacity-60 text-[#1A1408] text-xs font-medium cursor-pointer transition-colors"
               >
                 {authBusy
                   ? t('auth.busyBtn')
@@ -269,10 +269,10 @@ export function MyNotebookTab({
           {guestDiaries.length > 0 && (
             <div className="space-y-3">
               <div className="space-y-1">
-                <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+                <h3 className="font-serif text-[16px] font-semibold text-[#F4EFE0]">
                   {t('notebook.guestLocalTitle', {count: guestDiaries.length})}
                 </h3>
-                <p className="text-xs text-[#7A756E] leading-relaxed">
+                <p className="text-xs text-[#A9B2D0] leading-relaxed">
                   {t('notebook.guestLocalHint')}
                 </p>
               </div>
@@ -293,19 +293,19 @@ export function MyNotebookTab({
       ) : (
         <>
           {/* Profile Card */}
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4">
+          <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-5 shadow-[0_2px_12px_rgba(2,6,20,0.03)] space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-serif text-[18px] font-semibold text-[#2C2A29] truncate">
+                  <h2 className="font-serif text-[18px] font-semibold text-[#F4EFE0] truncate">
                     {displayNickname}
                   </h2>
-                  <span className="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#EFECE2] text-[#4A5D4E] font-medium whitespace-nowrap tabular-nums">
+                  <span className="text-[11px] px-2 py-0.5 rounded-[6px] bg-[#182142] text-[#D9B36A] font-medium whitespace-nowrap tabular-nums">
                     {t('notebook.writingDaysBadge', {days: writingDays})}
                   </span>
                 </div>
                 {authEmail && (
-                  <p className="text-[11px] text-[#7A756E] truncate">
+                  <p className="text-[11px] text-[#A9B2D0] truncate">
                     {authEmail}
                   </p>
                 )}
@@ -315,7 +315,7 @@ export function MyNotebookTab({
                 <button
                   type="button"
                   onClick={handleStartEdit}
-                  className="min-h-[34px] px-2.5 rounded-[7px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#EFECE2] text-xs text-[#7A756E] hover:text-[#2C2A29] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                  className="min-h-[34px] px-2.5 rounded-[7px] border border-[#33406E] bg-[#101935] hover:bg-[#182142] text-xs text-[#A9B2D0] hover:text-[#F4EFE0] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                 >
                   <Pencil className="w-3 h-3" />
                   <span>{t('notebook.editProfileBtn')}</span>
@@ -328,7 +328,7 @@ export function MyNotebookTab({
                 <div>
                   <label
                     htmlFor="profile-nickname"
-                    className="block text-xs text-[#7A756E] mb-1"
+                    className="block text-xs text-[#A9B2D0] mb-1"
                   >
                     {t('notebook.nicknameField')}
                   </label>
@@ -338,13 +338,13 @@ export function MyNotebookTab({
                     value={nicknameDraft}
                     onChange={(e) => setNicknameDraft(e.target.value)}
                     maxLength={20}
-                    className="w-full min-h-[38px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] focus:outline-none focus:border-[#5C6B54]"
+                    className="w-full min-h-[38px] px-3 rounded-[8px] border border-[#33406E] bg-[#101935]/60 text-xs text-[#F4EFE0] focus:outline-none focus:border-[#93A7DE]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="profile-bio"
-                    className="block text-xs text-[#7A756E] mb-1"
+                    className="block text-xs text-[#A9B2D0] mb-1"
                   >
                     {t('notebook.bioField')}
                   </label>
@@ -355,21 +355,21 @@ export function MyNotebookTab({
                     rows={2}
                     maxLength={120}
                     placeholder={t('notebook.bioPlaceholder')}
-                    className="w-full px-3 py-2 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 text-xs text-[#2C2A29] resize-none focus:outline-none focus:border-[#5C6B54]"
+                    className="w-full px-3 py-2 rounded-[8px] border border-[#33406E] bg-[#101935]/60 text-xs text-[#F4EFE0] resize-none focus:outline-none focus:border-[#93A7DE]"
                   />
                 </div>
                 <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="min-h-[36px] px-3 rounded-[8px] border border-[#E6E1D6] text-xs text-[#7A756E] inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-[8px] border border-[#33406E] text-xs text-[#A9B2D0] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>{t('card.cancel')}</span>
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[36px] px-3.5 rounded-[8px] bg-[#5C6B54] text-[#FFFDF9] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[36px] px-3.5 rounded-[8px] bg-[#93A7DE] text-[#1A1408] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{t('notebook.saveBtn')}</span>
@@ -377,18 +377,18 @@ export function MyNotebookTab({
                 </div>
               </form>
             ) : (
-              <p className="text-xs text-[#7A756E] leading-relaxed">
+              <p className="text-xs text-[#A9B2D0] leading-relaxed">
                 {profile.bio || t('notebook.defaultBio')}
               </p>
             )}
 
             {/* Cloud Sync & Sign Out Actions */}
-            <div className="pt-3 border-t border-[#E6E1D6]/80 flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#33406E]/80 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => void onManualSync()}
                 disabled={isSyncing}
-                className="min-h-[36px] px-3 rounded-[8px] border border-[#4A5D4E]/35 bg-[#EFECE2] hover:bg-[#E5E0D3] disabled:opacity-60 text-[#4A5D4E] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[36px] px-3 rounded-[8px] border border-[#D9B36A]/35 bg-[#182142] hover:bg-[#2A3560] disabled:opacity-60 text-[#D9B36A] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 {isSyncing ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -405,7 +405,7 @@ export function MyNotebookTab({
               <button
                 type="button"
                 onClick={() => void onSignOut()}
-                className="min-h-[36px] px-3 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs text-[#7A756E] hover:text-[#2C2A29] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[36px] px-3 rounded-[8px] border border-[#33406E] bg-[#1C2547] hover:bg-[#202A4E] text-xs text-[#A9B2D0] hover:text-[#F4EFE0] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t('notebook.signOutBtn')}</span>
@@ -413,12 +413,12 @@ export function MyNotebookTab({
             </div>
 
             {syncError && (
-              <p role="alert" className="text-xs text-[#9E4737]">
+              <p role="alert" className="text-xs text-[#E08A6D]">
                 {syncError}
               </p>
             )}
             {syncNotice && (
-              <p role="status" className="text-xs text-[#5C6B54]">
+              <p role="status" className="text-xs text-[#93A7DE]">
                 {syncNotice}
               </p>
             )}
@@ -436,11 +436,11 @@ export function MyNotebookTab({
 
           {/* My Diaries History */}
           <div className="space-y-3">
-            <h3 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+            <h3 className="font-serif text-[16px] font-semibold text-[#F4EFE0]">
               {t('notebook.myDiariesTitle', {count: myDiaries.length})}
             </h3>
             {myDiaries.length === 0 ? (
-              <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 text-center text-xs text-[#7A756E]">
+              <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-6 text-center text-xs text-[#A9B2D0]">
                 {t('notebook.emptyDiaries')}
               </div>
             ) : (
@@ -458,9 +458,9 @@ export function MyNotebookTab({
 
           {/* Blocked Users Management */}
           {blockedUsers.length > 0 && (
-            <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#2C2A29]">
-                <ShieldBan className="w-3.5 h-3.5 text-[#9E4737]" />
+            <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-4 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#F4EFE0]">
+                <ShieldBan className="w-3.5 h-3.5 text-[#E08A6D]" />
                 <span>
                   {t('notebook.blockedTitle', {count: blockedUsers.length})}
                 </span>
@@ -469,9 +469,9 @@ export function MyNotebookTab({
                 {blockedUsers.map((item) => (
                   <div
                     key={item.userId}
-                    className="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-[#E6E1D6]/60 first:border-t-0"
+                    className="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-[#33406E]/60 first:border-t-0"
                   >
-                    <span className="text-[#2C2A29] truncate">
+                    <span className="text-[#F4EFE0] truncate">
                       {item.name === '匿名筆友'
                         ? t('app.anonymousPenpal')
                         : item.name}
@@ -479,7 +479,7 @@ export function MyNotebookTab({
                     <button
                       type="button"
                       onClick={() => onUnblockUser(item.userId)}
-                      className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#EFECE2] text-[11px] text-[#5C6B54] cursor-pointer shrink-0"
+                      className="min-h-[30px] px-2.5 rounded-[6px] border border-[#33406E] bg-[#101935] hover:bg-[#182142] text-[11px] text-[#93A7DE] cursor-pointer shrink-0"
                     >
                       {t('notebook.unblockBtn')}
                     </button>
@@ -503,7 +503,7 @@ export function MyNotebookTab({
           <button
             type="button"
             onClick={onReplayWelcomeHint}
-            className="min-h-[36px] px-2 text-[11px] text-[#7A756E] hover:text-[#4A5D4E] underline underline-offset-2 transition-colors cursor-pointer"
+            className="min-h-[36px] px-2 text-[11px] text-[#A9B2D0] hover:text-[#D9B36A] underline underline-offset-2 transition-colors cursor-pointer"
           >
             {t('welcome.replayLink')}
           </button>

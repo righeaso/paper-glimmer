@@ -77,8 +77,8 @@ export function BgmToggle() {
       }
       className={`min-h-[34px] px-2 rounded-[8px] border text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
         isPlaying
-          ? 'bg-[#4A5D4E] border-[#4A5D4E] text-[#FFFDF9] hover:bg-[#3E5042]'
-          : 'bg-[#EFECE2] border-[#4A5D4E]/35 text-[#4A5D4E] hover:bg-[#E5E0D3]'
+          ? 'bg-[#D9B36A] border-[#D9B36A] text-[#1A1408] hover:bg-[#C7A055]'
+          : 'bg-[#182142] border-[#D9B36A]/35 text-[#D9B36A] hover:bg-[#2A3560]'
       }`}
     >
       {isPlaying ? (

@@ -48,15 +48,15 @@ export function SafetyModals({
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
-          className="fixed inset-0 z-50 bg-[#2C2A29]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#D9B36A]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[400px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(44,42,41,0.18)] space-y-4">
+          <div className="w-full max-w-[400px] bg-[#1C2547] border border-[#33406E] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(2,6,20,0.18)] space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#9E4737] shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[#E08A6D] shrink-0" />
                 <h2
                   id="report-modal-title"
-                  className="font-serif text-[16px] font-semibold text-[#2C2A29]"
+                  className="font-serif text-[16px] font-semibold text-[#F4EFE0]"
                 >
                   {t('safety.reportTitle', {name: reportTarget.targetName})}
                 </h2>
@@ -65,7 +65,7 @@ export function SafetyModals({
                 type="button"
                 onClick={onCloseReport}
                 aria-label={t('safety.closeReportAria')}
-                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
+                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#A9B2D0] hover:text-[#F4EFE0] hover:bg-[#202A4E] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -73,13 +73,13 @@ export function SafetyModals({
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-1.5">
-                <span className="block text-xs text-[#7A756E]">
+                <span className="block text-xs text-[#A9B2D0]">
                   {t('safety.reportReasonLabel')}
                 </span>
                 {REPORT_REASON_KEYS.map((optionKey) => (
                   <label
                     key={optionKey}
-                    className="flex items-center gap-2 text-xs text-[#2C2A29] py-1 cursor-pointer"
+                    className="flex items-center gap-2 text-xs text-[#F4EFE0] py-1 cursor-pointer"
                   >
                     <input
                       type="radio"
@@ -87,7 +87,7 @@ export function SafetyModals({
                       value={optionKey}
                       checked={reasonKey === optionKey}
                       onChange={() => setReasonKey(optionKey)}
-                      className="accent-[#9E4737]"
+                      className="accent-[#E08A6D]"
                     />
                     <span>{t(optionKey)}</span>
                   </label>
@@ -97,7 +97,7 @@ export function SafetyModals({
               <div>
                 <label
                   htmlFor="report-details"
-                  className="block text-xs text-[#7A756E] mb-1"
+                  className="block text-xs text-[#A9B2D0] mb-1"
                 >
                   {t('safety.reportDetailsLabel')}
                 </label>
@@ -107,7 +107,7 @@ export function SafetyModals({
                   onChange={(e) => setDetails(e.target.value)}
                   rows={3}
                   placeholder={t('safety.reportDetailsPlaceholder')}
-                  className="w-full rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2]/60 px-3 py-2 text-xs text-[#2C2A29] placeholder:text-[#B5AEA4] resize-none focus:outline-none focus:border-[#9E4737]"
+                  className="w-full rounded-[8px] border border-[#33406E] bg-[#101935]/60 px-3 py-2 text-xs text-[#F4EFE0] placeholder:text-[#8B95B8] resize-none focus:outline-none focus:border-[#E08A6D]"
                 />
               </div>
 
@@ -115,13 +115,13 @@ export function SafetyModals({
                 <button
                   type="button"
                   onClick={onCloseReport}
-                  className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-[8px] border border-[#33406E] bg-[#1C2547] hover:bg-[#202A4E] text-xs font-medium text-[#A9B2D0] cursor-pointer"
                 >
                   {t('card.cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-[8px] bg-[#E08A6D] hover:bg-[#C96F52] text-[#1A1408] text-xs font-medium cursor-pointer"
                 >
                   {t('safety.submitReport')}
                 </button>
@@ -136,15 +136,15 @@ export function SafetyModals({
           role="dialog"
           aria-modal="true"
           aria-labelledby="block-modal-title"
-          className="fixed inset-0 z-50 bg-[#2C2A29]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#D9B36A]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[380px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(44,42,41,0.18)] space-y-4">
+          <div className="w-full max-w-[380px] bg-[#1C2547] border border-[#33406E] rounded-[14px] p-5 shadow-[0_14px_40px_rgba(2,6,20,0.18)] space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShieldBan className="w-4 h-4 text-[#9E4737] shrink-0" />
+                <ShieldBan className="w-4 h-4 text-[#E08A6D] shrink-0" />
                 <h2
                   id="block-modal-title"
-                  className="font-serif text-[16px] font-semibold text-[#2C2A29]"
+                  className="font-serif text-[16px] font-semibold text-[#F4EFE0]"
                 >
                   {t('safety.blockTitle', {name: blockTarget.targetName})}
                 </h2>
@@ -153,13 +153,13 @@ export function SafetyModals({
                 type="button"
                 onClick={onCloseBlock}
                 aria-label={t('safety.closeBlockAria')}
-                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#F2ECE0] cursor-pointer"
+                className="min-w-[30px] min-h-[30px] rounded-[6px] flex items-center justify-center text-[#A9B2D0] hover:text-[#F4EFE0] hover:bg-[#202A4E] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#7A756E] leading-relaxed">
+            <p className="text-xs text-[#A9B2D0] leading-relaxed">
               {t('safety.blockDesc')}
             </p>
 
@@ -167,14 +167,14 @@ export function SafetyModals({
               <button
                 type="button"
                 onClick={onCloseBlock}
-                className="min-h-[38px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-xs font-medium text-[#7A756E] cursor-pointer"
+                className="min-h-[38px] px-4 rounded-[8px] border border-[#33406E] bg-[#1C2547] hover:bg-[#202A4E] text-xs font-medium text-[#A9B2D0] cursor-pointer"
               >
                 {t('card.cancel')}
               </button>
               <button
                 type="button"
                 onClick={onConfirmBlock}
-                className="min-h-[38px] px-4 rounded-[8px] bg-[#9E4737] hover:bg-[#8A3B2D] text-[#FFFDF9] text-xs font-medium cursor-pointer"
+                className="min-h-[38px] px-4 rounded-[8px] bg-[#E08A6D] hover:bg-[#C96F52] text-[#1A1408] text-xs font-medium cursor-pointer"
               >
                 {t('safety.confirmBlock')}
               </button>

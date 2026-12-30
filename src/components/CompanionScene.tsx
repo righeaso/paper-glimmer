@@ -153,12 +153,12 @@ function CompanionSprite({
           key={`bubble-${companion}-${swayKey ?? 0}`}
           role="status"
           aria-live="polite"
-          className="hidden min-[1160px]:block animate-pg-bubble-in pointer-events-none absolute bottom-full mb-2.5 right-0 origin-bottom-right w-[204px] rounded-[12px] bg-[#EFECE2]/95 border border-[#4A5D4E]/35 px-3 py-2 shadow-[0_6px_18px_rgba(44,42,41,0.12)] text-left z-20"
+          className="hidden min-[1160px]:block animate-pg-bubble-in pointer-events-none absolute bottom-full mb-2.5 right-0 origin-bottom-right w-[204px] rounded-[12px] bg-[#182142]/95 border border-[#D9B36A]/35 px-3 py-2 shadow-[0_6px_18px_rgba(2,6,20,0.12)] text-left z-20"
         >
-          <p className="font-serif text-[11px] font-semibold text-[#4A5D4E] mb-0.5">
+          <p className="font-serif text-[11px] font-semibold text-[#D9B36A] mb-0.5">
             {name}
           </p>
-          <p className="font-serif text-[11.5px] text-[#2C2A29] leading-relaxed">
+          <p className="font-serif text-[11.5px] text-[#F4EFE0] leading-relaxed">
             {bubbleText}
           </p>
         </div>
@@ -166,7 +166,7 @@ function CompanionSprite({
       {placement.hasTableShadow && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-[3%] left-1/2 -translate-x-1/2 w-[74%] h-[10%] rounded-full bg-[#4A3826]/25 blur-[4px] pointer-events-none"
+          className="absolute -bottom-[3%] left-1/2 -translate-x-1/2 w-[74%] h-[10%] rounded-full bg-[#020614]/25 blur-[4px] pointer-events-none"
         />
       )}
       <div
@@ -210,7 +210,7 @@ function CompanionSprite({
       title={`${name} · ${stageName}`}
       aria-label={`${name} · ${stageName}`}
       style={transitionStyle}
-      className="group absolute -translate-x-1/2 pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5D4E] rounded-lg transition-[left,bottom,width] duration-700 ease-out"
+      className="group absolute -translate-x-1/2 pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B36A] rounded-lg transition-[left,bottom,width] duration-700 ease-out"
     >
       {imgEl}
     </button>
@@ -259,7 +259,7 @@ function MobileCompanionBadgeItem({
     <>
       <div
         key={`${companion}-${swayKey ?? 0}-${foxTamingStage}`}
-        className={`w-9 h-9 rounded-[10px] bg-[#FFFDF9] border border-[#4A5D4E]/25 p-0.5 flex items-center justify-center shrink-0 overflow-hidden ${motionClass}`}
+        className={`w-9 h-9 rounded-[10px] bg-[#1C2547] border border-[#D9B36A]/25 p-0.5 flex items-center justify-center shrink-0 overflow-hidden ${motionClass}`}
       >
         <img
           src={src}
@@ -272,15 +272,15 @@ function MobileCompanionBadgeItem({
         />
       </div>
       <span className="text-[12px] leading-tight whitespace-nowrap">
-        <span className="font-serif font-semibold text-[#4A5D4E]">{name}</span>
-        <span className="text-[#7A756E]"> · {subLabel}</span>
+        <span className="font-serif font-semibold text-[#D9B36A]">{name}</span>
+        <span className="text-[#A9B2D0]"> · {subLabel}</span>
       </span>
     </>
   );
 
   if (!onSelect) {
     return (
-      <div className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#EFECE2] border border-[#4A5D4E]/35 inline-flex items-center gap-2 shrink-0">
+      <div className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#182142] border border-[#D9B36A]/35 inline-flex items-center gap-2 shrink-0">
         {inner}
       </div>
     );
@@ -292,7 +292,7 @@ function MobileCompanionBadgeItem({
       onClick={() => onSelect(companion)}
       title={`${name} · ${stageLabel} · ${subLabel}`}
       aria-label={`${name} · ${stageLabel} · ${subLabel}`}
-      className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#EFECE2] border border-[#4A5D4E]/35 hover:bg-[#E7E2D4] active:scale-[0.98] transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
+      className="min-h-[44px] px-2.5 py-1 rounded-[12px] bg-[#182142] border border-[#D9B36A]/35 hover:bg-[#2A3560] active:scale-[0.98] transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D9B36A]"
     >
       {inner}
     </button>
@@ -368,14 +368,14 @@ export function CompanionScene({
               key={`mobile-whisper-${activeEvent.id}`}
               role="status"
               aria-live="polite"
-              className="relative animate-pg-bubble-in rounded-[12px] bg-[#EFECE2] border border-[#4A5D4E]/35 px-3 py-2.5 shadow-[0_2px_10px_rgba(44,42,41,0.05)] flex items-start gap-2.5"
+              className="relative animate-pg-bubble-in rounded-[12px] bg-[#182142] border border-[#D9B36A]/35 px-3 py-2.5 shadow-[0_2px_10px_rgba(2,6,20,0.05)] flex items-start gap-2.5"
             >
               {/* Golden Glimmer Dewdrop arcing into the companion portrait */}
               <span
                 aria-hidden="true"
                 className="animate-pg-dewdrop-mobile pointer-events-none absolute left-6 top-3 w-3 h-3 rounded-full bg-gradient-to-br from-[#FFF6C8] via-[#F2C65A] to-[#C88A2B] shadow-[0_0_12px_rgba(242,198,90,0.9)] z-10"
               />
-              <div className="w-9 h-9 rounded-[10px] bg-[#FFFDF9] border border-[#4A5D4E]/25 p-0.5 flex items-center justify-center shrink-0 overflow-hidden animate-pg-companion-sway">
+              <div className="w-9 h-9 rounded-[10px] bg-[#1C2547] border border-[#D9B36A]/25 p-0.5 flex items-center justify-center shrink-0 overflow-hidden animate-pg-companion-sway">
                 <img
                   src={eventImgSrc}
                   alt=""
@@ -386,10 +386,10 @@ export function CompanionScene({
                 />
               </div>
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="font-serif text-[11px] font-semibold text-[#4A5D4E]">
+                <p className="font-serif text-[11px] font-semibold text-[#D9B36A]">
                   {eventTargetName}
                 </p>
-                <p className="font-serif text-[12px] text-[#2C2A29] leading-relaxed">
+                <p className="font-serif text-[12px] text-[#F4EFE0] leading-relaxed">
                   {eventBubbleText}
                 </p>
               </div>
@@ -398,7 +398,7 @@ export function CompanionScene({
                   type="button"
                   onClick={onDismissEvent}
                   aria-label={t('companion.dewBubble.dismissAria')}
-                  className="min-w-[28px] min-h-[28px] -mr-1 -mt-0.5 flex items-center justify-center rounded-md text-[#7A756E] hover:text-[#2C2A29] hover:bg-[#4A5D4E]/10 shrink-0 cursor-pointer transition-colors"
+                  className="min-w-[28px] min-h-[28px] -mr-1 -mt-0.5 flex items-center justify-center rounded-md text-[#A9B2D0] hover:text-[#F4EFE0] hover:bg-[#D9B36A]/10 shrink-0 cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -416,13 +416,14 @@ export function CompanionScene({
       unlockedSet.has(p.key),
     );
     return (
-      <div className="md:hidden relative w-full aspect-[1376/768] rounded-[12px] overflow-hidden border border-[#4A5D4E]/25 bg-[#EFECE2] shadow-inner">
+      <div className="md:hidden relative w-full aspect-[1376/768] rounded-[12px] overflow-hidden border border-[#D9B36A]/25 bg-[#182142] shadow-inner">
         <img
           src="/desktop-bg.png"
           alt=""
           draggable={false}
           className="w-full h-full object-cover object-center mix-blend-multiply select-none pointer-events-none"
         />
+        <div aria-hidden="true" className="absolute top-[8%] right-[10%] w-7 h-7 rounded-full shadow-[7px_3px_0_0_#F2D492] rotate-[-24deg] pointer-events-none" />
         {visiblePlacements.map((p) => (
           <CompanionSprite
             key={`${p.key}-${stage}`}
@@ -456,7 +457,7 @@ export function CompanionScene({
   return (
     <div
       aria-hidden={visiblePlacements.length === 0 && !activeEvent}
-      className="hidden md:block fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#EFECE2]"
+      className="hidden md:block fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#182142]"
     >
       <div className="relative w-full h-full">
         <img
@@ -514,11 +515,11 @@ export function CompanionScene({
               className="hidden min-[1160px]:block absolute -translate-x-1/2 pointer-events-none z-20"
             >
               <div
-                className={`animate-pg-bubble-in w-[212px] rounded-[12px] bg-[#EFECE2]/95 border border-[#4A5D4E]/35 px-3 py-2.5 shadow-[0_6px_18px_rgba(44,42,41,0.12)] flex items-start gap-2 ${
+                className={`animate-pg-bubble-in w-[212px] rounded-[12px] bg-[#182142]/95 border border-[#D9B36A]/35 px-3 py-2.5 shadow-[0_6px_18px_rgba(2,6,20,0.12)] flex items-start gap-2 ${
                   activeEvent.target === 'fox' ? '-translate-x-6' : ''
                 }`}
               >
-                <div className="w-8 h-8 rounded-[8px] bg-[#FFFDF9] border border-[#4A5D4E]/25 p-0.5 shrink-0 overflow-hidden animate-pg-companion-sway">
+                <div className="w-8 h-8 rounded-[8px] bg-[#1C2547] border border-[#D9B36A]/25 p-0.5 shrink-0 overflow-hidden animate-pg-companion-sway">
                   <img
                     src={`/companions/${activeEvent.target}-1.png`}
                     alt=""
@@ -529,10 +530,10 @@ export function CompanionScene({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-serif text-[11px] font-semibold text-[#4A5D4E] mb-0.5">
+                  <p className="font-serif text-[11px] font-semibold text-[#D9B36A] mb-0.5">
                     {t(`companion.${activeEvent.target}.name` as const)}
                   </p>
-                  <p className="font-serif text-[11.5px] text-[#2C2A29] leading-relaxed">
+                  <p className="font-serif text-[11.5px] text-[#F4EFE0] leading-relaxed">
                     {desktopBubbleText}
                   </p>
                 </div>

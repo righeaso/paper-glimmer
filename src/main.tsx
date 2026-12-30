@@ -68,18 +68,18 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.errorMessage) {
       return (
-        <div className="min-h-screen bg-[#F2EFE8] flex items-center justify-center p-4">
-          <div className="w-full max-w-[400px] bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 text-center space-y-3 shadow-[0_4px_20px_rgba(44,42,41,0.08)]">
-            <h1 className="font-serif text-[18px] font-semibold text-[#2C2A29]">
+        <div className="min-h-screen bg-[#202A4E] flex items-center justify-center p-4">
+          <div className="w-full max-w-[400px] bg-[#1C2547] border border-[#33406E] rounded-[12px] p-6 text-center space-y-3 shadow-[0_4px_20px_rgba(2,6,20,0.08)]">
+            <h1 className="font-serif text-[18px] font-semibold text-[#F4EFE0]">
               {translateStatic('errorBoundary.title')}
             </h1>
-            <p className="text-xs text-[#7A756E] leading-relaxed break-words">
+            <p className="text-xs text-[#A9B2D0] leading-relaxed break-words">
               {this.state.errorMessage}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-[40px] px-4 rounded-[8px] bg-[#5C6B54] text-[#FFFDF9] text-xs font-medium cursor-pointer"
+              className="min-h-[40px] px-4 rounded-[8px] bg-[#93A7DE] text-[#1A1408] text-xs font-medium cursor-pointer"
             >
               {translateStatic('errorBoundary.reloadBtn')}
             </button>

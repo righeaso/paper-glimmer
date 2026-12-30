@@ -5,27 +5,100 @@
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
+/* 星空主題配色（全站色碼對照此表） */
+:root {
+  --pg-night: #0B1128;        /* 夜空底 */
+  --pg-shell: #101935;        /* 版面殼 */
+  --pg-card: #1C2547;         /* 日記卡（深靛） */
+  --pg-card-alt: #182142;
+  --pg-card-soft: #202A4E;
+  --pg-border: #33406E;
+  --pg-border-soft: #2A3560;
+  --pg-text: #F4EFE0;         /* 米白字 */
+  --pg-text-muted: #A9B2D0;
+  --pg-text-soft: #C6CCE0;
+  --pg-gold: #D9B36A;         /* 重點金 */
+  --pg-gold-hover: #C7A055;
+  --pg-on-gold: #1A1408;
+  --pg-periwinkle: #93A7DE;
+  --pg-ember: #E08A6D;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #EFECE2;
-    color: #2C2A29;
+    background-color: var(--pg-night);
+    color: var(--pg-text);
   }
 }
 
+/* 夜空：深藍漸層＋星雲光暈 */
 .desktop-backdrop {
-  background-color: #EFECE2;
+  background-color: var(--pg-night);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 15% 10%, rgba(93, 110, 190, 0.28), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 20%, rgba(217, 179, 106, 0.10), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(64, 78, 150, 0.25), transparent 65%),
+    linear-gradient(180deg, #0B1128 0%, #0E1735 55%, #0A0F24 100%);
+  background-attachment: fixed;
 }
 
-@media (min-width: 640px) {
-  body,
-  .desktop-backdrop {
-    background-color: #EFECE2;
-    background-image:
-      radial-gradient(circle at 18% 22%, rgba(255, 251, 240, 0.55), transparent 55%),
-      linear-gradient(135deg, #EFECE2 0%, #EAE5D8 100%);
-    background-attachment: fixed;
-  }
+/* 閃爍星星層（只在背景，不進卡片） */
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 248, 220, 0.95), transparent 60%),
+    radial-gradient(1px 1px at 28% 42%, rgba(220, 230, 255, 0.8), transparent 60%),
+    radial-gradient(2px 2px at 44% 12%, rgba(255, 240, 200, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 61% 30%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(1.5px 1.5px at 76% 16%, rgba(255, 248, 220, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 88% 38%, rgba(220, 230, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 8% 58%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 22% 76%, rgba(255, 240, 200, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 38% 64%, rgba(220, 230, 255, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 55% 82%, rgba(255, 248, 220, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 70% 58%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 74%, rgba(255, 240, 200, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 94% 88%, rgba(220, 230, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 33% 90%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(1px 1px at 67% 94%, rgba(255, 248, 220, 0.7), transparent 60%);
+  background-size: 720px 720px;
+  animation: pg-twinkle 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes pg-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* 偶爾劃過的流星 */
+.shooting-star {
+  position: fixed;
+  top: 12%;
+  right: -10%;
+  z-index: 0;
+  width: 130px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 248, 220, 0), rgba(255, 248, 220, 0.95));
+  transform: rotate(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  animation: pg-shooting 11s ease-in-out infinite;
+}
+
+@keyframes pg-shooting {
+  0%, 82% { opacity: 0; transform: translate(0, 0) rotate(-18deg); }
+  85% { opacity: 1; }
+  92%, 100% { opacity: 0; transform: translate(-62vw, 24vh) rotate(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield, .shooting-star { animation: none; }
+  .shooting-star { display: none; }
 }
 
 /* 仿信紙細線紋理 */
@@ -34,8 +107,8 @@
     to bottom,
     transparent,
     transparent 31px,
-    #EAE5DA 31px,
-    #EAE5DA 32px
+    #2A3560 31px,
+    #2A3560 32px
   );
   line-height: 32px;
 }

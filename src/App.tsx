@@ -1557,6 +1557,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen desktop-backdrop relative">
+      <div className="starfield" aria-hidden="true" />
+      <div className="shooting-star" aria-hidden="true" />
 
       {/* Auth Modal (Sign In / Sign Up) */}
       <AuthModal
@@ -1590,9 +1592,9 @@ export default function App() {
       />
 
       {/* Mobile-First Centered App Shell */}
-      <div className="relative z-10 max-w-[480px] lg:max-w-[1120px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
+      <div className="relative z-10 max-w-[480px] lg:max-w-[1120px] mx-auto min-h-screen bg-[#101935]/85 backdrop-blur-[2px] sm:border-x sm:border-[#33406E] sm:shadow-[0_12px_48px_rgba(2,6,20,0.16)] flex flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 lg:px-8 py-2 sm:py-0 sm:h-[56px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <header className="sticky top-0 z-30 bg-[#101935]/95 backdrop-blur-sm border-b border-[#33406E] px-3 sm:px-4 lg:px-8 py-2 sm:py-0 sm:h-[56px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center justify-between gap-2 min-w-0 min-h-[34px]">
             <div className="flex items-center gap-2 min-w-0">
               <img
@@ -1601,10 +1603,10 @@ export default function App() {
                 className="w-8 h-8 rounded-lg object-cover shrink-0"
               />
               <div className="flex items-baseline gap-2 min-w-0">
-                <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap shrink-0">
+                <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#F4EFE0] tracking-wide whitespace-nowrap shrink-0">
                   {t('app.title')}
                 </h1>
-                <span className="hidden sm:inline text-[12px] text-[#5F5A54] tracking-wider whitespace-nowrap">
+                <span className="hidden sm:inline text-[12px] text-[#C6CCE0] tracking-wider whitespace-nowrap">
                   {t('app.subtitle')}
                 </span>
               </div>
@@ -1613,7 +1615,7 @@ export default function App() {
             {/* Account / Sign-in on top row for < 640px */}
             <div className="flex sm:hidden items-center shrink-0">
               {authUserId ? (
-                <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[120px] truncate">
+                <span className="text-xs text-[#A9B2D0] whitespace-nowrap max-w-[120px] truncate">
                   {userProfile.nickname === '匿名筆友'
                     ? t('app.anonymousPenpal')
                     : userProfile.nickname}
@@ -1622,7 +1624,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="min-h-[34px] px-2.5 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="min-h-[34px] px-2.5 rounded-[8px] text-xs text-[#D9B36A] hover:text-[#F4EFE0] hover:bg-[#182142] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                 >
                   {t('app.signIn')}
                 </button>
@@ -1638,7 +1640,7 @@ export default function App() {
             <div
               role="group"
               aria-label={t('app.langSwitcherLabel')}
-              className="inline-flex items-center p-0.5 rounded-[8px] border border-[#4A5D4E]/35 bg-[#EFECE2] shrink-0"
+              className="inline-flex items-center p-0.5 rounded-[8px] border border-[#D9B36A]/35 bg-[#182142] shrink-0"
             >
               {SUPPORTED_LANGUAGES.map((langCode) => {
                 const isSelected = language === langCode;
@@ -1650,8 +1652,8 @@ export default function App() {
                     aria-pressed={isSelected}
                     className={`min-h-[28px] px-2 sm:px-1.5 rounded-[6px] text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#4A5D4E] text-[#FFFDF9] font-semibold'
-                        : 'text-[#4A5D4E] hover:bg-[#E5E0D3]'
+                        ? 'bg-[#D9B36A] text-[#1A1408] font-semibold'
+                        : 'text-[#D9B36A] hover:bg-[#2A3560]'
                     }`}
                   >
                     {LANGUAGE_LABELS[langCode]}
@@ -1662,7 +1664,7 @@ export default function App() {
             {/* Account / Sign-in at end of single row for >= 640px */}
             <div className="hidden sm:flex items-center shrink-0">
               {authUserId ? (
-                <span className="text-xs text-[#7A756E] whitespace-nowrap max-w-[72px] truncate">
+                <span className="text-xs text-[#A9B2D0] whitespace-nowrap max-w-[72px] truncate">
                   {userProfile.nickname === '匿名筆友'
                     ? t('app.anonymousPenpal')
                     : userProfile.nickname}
@@ -1671,7 +1673,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="min-h-[34px] px-2 rounded-[8px] text-xs text-[#4A5D4E] hover:text-[#2C2A29] hover:bg-[#EFECE2] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="min-h-[34px] px-2 rounded-[8px] text-xs text-[#D9B36A] hover:text-[#F4EFE0] hover:bg-[#182142] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                 >
                   {t('app.signIn')}
                 </button>
@@ -1684,7 +1686,7 @@ export default function App() {
         {syncError && (
           <div
             role="alert"
-            className="bg-[#9E4737]/10 border-b border-[#9E4737]/25 px-4 py-2.5 flex items-start justify-between gap-2 text-xs text-[#9E4737]"
+            className="bg-[#E08A6D]/10 border-b border-[#E08A6D]/25 px-4 py-2.5 flex items-start justify-between gap-2 text-xs text-[#E08A6D]"
           >
             <span className="leading-relaxed break-all">
               {t('sync.cloudErrorPreserveLocal', {error: syncError})}
@@ -1693,7 +1695,7 @@ export default function App() {
               type="button"
               onClick={() => setSyncError(null)}
               aria-label={t('app.closeAlert')}
-              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#9E4737]/10 shrink-0 cursor-pointer"
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#E08A6D]/10 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1706,8 +1708,8 @@ export default function App() {
             role={mergeFeedback.type === 'error' ? 'alert' : 'status'}
             className={`border-b px-4 py-2.5 flex items-start justify-between gap-2 text-xs ${
               mergeFeedback.type === 'error'
-                ? 'bg-[#9E4737]/10 border-[#9E4737]/25 text-[#9E4737]'
-                : 'bg-[#EFECE2] border-[#4A5D4E]/30 text-[#4A5D4E]'
+                ? 'bg-[#E08A6D]/10 border-[#E08A6D]/25 text-[#E08A6D]'
+                : 'bg-[#182142] border-[#D9B36A]/30 text-[#D9B36A]'
             }`}
           >
             <span className="leading-relaxed">
@@ -1722,7 +1724,7 @@ export default function App() {
               type="button"
               onClick={() => setMergeFeedback(null)}
               aria-label={t('app.closeAlert')}
-              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-black/5 shrink-0 cursor-pointer"
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-white/5 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1733,14 +1735,14 @@ export default function App() {
         {safetyNotice && (
           <div
             role="status"
-            className="bg-[#5C6B54]/10 border-b border-[#5C6B54]/25 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-[#2C2A29]"
+            className="bg-[#93A7DE]/10 border-b border-[#93A7DE]/25 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-[#F4EFE0]"
           >
             <span className="leading-relaxed">{safetyNotice}</span>
             <button
               type="button"
               onClick={() => setSafetyNotice(null)}
               aria-label={t('app.closeAlert')}
-              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#5C6B54]/10 shrink-0 cursor-pointer"
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-[#93A7DE]/10 shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1862,14 +1864,14 @@ export default function App() {
         </main>
 
         {/* Home Footer with Android APK Download, iPhone PWA Guide & Public Privacy Policy Link */}
-        <footer className="relative px-4 pt-4 pb-24 text-center border-t border-[#E6E1D6]/60 space-y-3">
+        <footer className="relative px-4 pt-4 pb-24 text-center border-t border-[#33406E]/60 space-y-3">
           <img src={`/companions/fox-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute left-2 lg:left-10 bottom-16 w-20 lg:w-28 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
           <img src={`/companions/prince-${companionStage}.png`} alt="" aria-hidden="true" draggable={false} className="hidden sm:block absolute right-2 lg:right-10 bottom-16 w-24 lg:w-32 h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(68,54,38,0.24)]" />
           <div className="space-y-3">
             <AndroidApkDownloadButton variant="footer" />
             <IOSPwaGuide variant="footer" />
           </div>
-          <div className="flex items-center justify-center gap-3 text-[11px] text-[#7A756E]">
+          <div className="flex items-center justify-center gap-3 text-[11px] text-[#A9B2D0]">
             <span>{t('app.footerBrand')}</span>
             <span aria-hidden="true">·</span>
             <a
@@ -1878,12 +1880,12 @@ export default function App() {
                 e.preventDefault();
                 navigateTo('/privacy');
               }}
-              className="text-[#5C6B54] hover:text-[#2C2A29] underline underline-offset-2 font-medium transition-colors"
+              className="text-[#93A7DE] hover:text-[#F4EFE0] underline underline-offset-2 font-medium transition-colors"
             >
               {t('app.privacyPolicy')}
             </a>
           </div>
-          <p className="text-[12px] text-[#5F5A54] leading-relaxed max-w-[560px] mx-auto">
+          <p className="text-[12px] text-[#C6CCE0] leading-relaxed max-w-[560px] mx-auto">
             {t('app.footerTrustNote')}
           </p>
         </footer>
@@ -1891,7 +1893,7 @@ export default function App() {
         {/* Fixed Bottom 4-Tab Navigation Bar */}
         <nav
           aria-label={t('nav.ariaLabel')}
-          className="fixed bottom-0 lg:bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[480px] lg:max-w-[560px] z-40 h-[64px] bg-[#FFFDF9]/95 backdrop-blur-md border-t lg:border border-[#E6E1D6] lg:rounded-full lg:shadow-[0_8px_32px_rgba(44,42,41,0.14)] grid grid-cols-4 items-center"
+          className="fixed bottom-0 lg:bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[480px] lg:max-w-[560px] z-40 h-[64px] bg-[#1C2547]/95 backdrop-blur-md border-t lg:border border-[#33406E] lg:rounded-full lg:shadow-[0_8px_32px_rgba(2,6,20,0.14)] grid grid-cols-4 items-center"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -1914,8 +1916,8 @@ export default function App() {
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-[#9E4737]'
-                    : 'text-[#7A756E] hover:text-[#2C2A29]'
+                    ? 'text-[#E08A6D]'
+                    : 'text-[#A9B2D0] hover:text-[#F4EFE0]'
                 }`}
               >
                 <div className="relative">
@@ -1929,7 +1931,7 @@ export default function App() {
                         aria-label={t('nav.badgePending', {
                           count: item.badgeCount,
                         })}
-                        className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#9E4737] text-[#FFFDF9] text-[10px] font-medium leading-[16px] text-center tabular-nums"
+                        className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E08A6D] text-[#1A1408] text-[10px] font-medium leading-[16px] text-center tabular-nums"
                       >
                         {item.badgeCount}
                       </span>

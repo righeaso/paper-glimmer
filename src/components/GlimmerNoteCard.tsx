@@ -183,26 +183,26 @@ export function GlimmerNoteCard({
 
       const fontFamily = getCanvasFontFamily(lang);
 
-      // Background warm oat paper (#EFECE2)
-      ctx.fillStyle = '#EFECE2';
+      // Background warm oat paper (#182142)
+      ctx.fillStyle = '#182142';
       ctx.fillRect(0, 0, 1080, 1080);
 
-      // Subtle inner stationery card (#FFFDF9) with olive border (#4A5D4E)
+      // Subtle inner stationery card (#1C2547) with olive border (#D9B36A)
       drawRoundedRectPath(ctx, 72, 72, 936, 936, 36);
-      ctx.fillStyle = '#FFFDF9';
+      ctx.fillStyle = '#1C2547';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(74, 93, 78, 0.38)';
+      ctx.strokeStyle = 'rgba(217, 179, 106, 0.38)';
       ctx.stroke();
 
       // Inner hairline frame
       drawRoundedRectPath(ctx, 96, 96, 888, 888, 26);
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(74, 93, 78, 0.16)';
+      ctx.strokeStyle = 'rgba(217, 179, 106, 0.16)';
       ctx.stroke();
 
       // Top brand title
-      ctx.fillStyle = '#4A5D4E';
+      ctx.fillStyle = '#D9B36A';
       ctx.font = `600 32px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -213,7 +213,7 @@ export function GlimmerNoteCard({
       ctx.moveTo(430, 224);
       ctx.lineTo(650, 224);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(74, 93, 78, 0.3)';
+      ctx.strokeStyle = 'rgba(217, 179, 106, 0.3)';
       ctx.stroke();
 
       // Rounded Little Prince icon (/prince-icon.png)
@@ -230,7 +230,7 @@ export function GlimmerNoteCard({
 
         drawRoundedRectPath(ctx, iconX, iconY, iconSize, iconSize, 32);
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(74, 93, 78, 0.32)';
+        ctx.strokeStyle = 'rgba(217, 179, 106, 0.32)';
         ctx.stroke();
       }
 
@@ -238,7 +238,7 @@ export function GlimmerNoteCard({
       const activeText = cleanQuote;
       const fontSize = lang === 'en' ? 44 : 48;
       const lineHeight = lang === 'en' ? 72 : 78;
-      ctx.fillStyle = '#2C2A29';
+      ctx.fillStyle = '#F4EFE0';
       ctx.font = `600 ${fontSize}px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -259,7 +259,7 @@ export function GlimmerNoteCard({
       });
 
       // Subtle brand & URL mark in the bottom-right corner inside the inner frame
-      ctx.fillStyle = 'rgba(74, 93, 78, 0.72)';
+      ctx.fillStyle = 'rgba(217, 179, 106, 0.72)';
       ctx.font = `500 22px ${fontFamily}`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -292,19 +292,19 @@ export function GlimmerNoteCard({
   return (
     <section
       aria-label={t('glimmerNote.title')}
-      className="mt-6 bg-[#EFECE2] border border-[#4A5D4E]/35 rounded-[14px] p-5 shadow-[0_2px_12px_rgba(44,42,41,0.03)] space-y-4"
+      className="mt-6 bg-[#182142] border border-[#D9B36A]/35 rounded-[14px] p-5 shadow-[0_2px_12px_rgba(2,6,20,0.03)] space-y-4"
     >
       <div className="space-y-1">
         <div className="flex items-center gap-1.5">
           <Sparkles
-            className="w-4 h-4 text-[#4A5D4E] shrink-0"
+            className="w-4 h-4 text-[#D9B36A] shrink-0"
             aria-hidden="true"
           />
-          <h2 className="font-serif text-[16px] font-semibold text-[#4A5D4E]">
+          <h2 className="font-serif text-[16px] font-semibold text-[#D9B36A]">
             {t('glimmerNote.title')}
           </h2>
         </div>
-        <p className="text-xs text-[#4A5D4E]/80 leading-relaxed">
+        <p className="text-xs text-[#D9B36A]/80 leading-relaxed">
           {t('glimmerNote.subtitle')}
         </p>
       </div>
@@ -320,10 +320,10 @@ export function GlimmerNoteCard({
           maxLength={MAX_QUOTE_LEN}
           rows={2}
           aria-label={t('glimmerNote.inputAriaLabel')}
-          className="w-full rounded-[10px] border border-[#4A5D4E]/35 bg-[#FFFDF9] px-3.5 py-2.5 font-serif text-[14px] text-[#2C2A29] leading-relaxed resize-none focus:outline-none focus:border-[#4A5D4E]"
+          className="w-full rounded-[10px] border border-[#D9B36A]/35 bg-[#1C2547] px-3.5 py-2.5 font-serif text-[14px] text-[#F4EFE0] leading-relaxed resize-none focus:outline-none focus:border-[#D9B36A]"
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-[#4A5D4E]/75 tabular-nums">
+          <span className="text-[11px] text-[#D9B36A]/75 tabular-nums">
             {quote.length} / {MAX_QUOTE_LEN}
           </span>
           <div className="flex items-center gap-2">
@@ -331,7 +331,7 @@ export function GlimmerNoteCard({
               type="button"
               onClick={() => void handleGenerate()}
               disabled={isGenerating}
-              className="min-h-[38px] px-4 rounded-[8px] bg-[#4A5D4E] hover:bg-[#3D4E41] disabled:opacity-60 disabled:cursor-not-allowed text-[#FFFDF9] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-4 rounded-[8px] bg-[#D9B36A] hover:bg-[#C7A055] disabled:opacity-60 disabled:cursor-not-allowed text-[#1A1408] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
               {isGenerating
                 ? t('glimmerNote.generatingBtn')
@@ -341,7 +341,7 @@ export function GlimmerNoteCard({
               <button
                 type="button"
                 onClick={handleDownload}
-                className="min-h-[38px] px-3.5 rounded-[8px] border border-[#4A5D4E] bg-[#FFFDF9] hover:bg-[#F3EFE6] text-[#4A5D4E] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] px-3.5 rounded-[8px] border border-[#D9B36A] bg-[#1C2547] hover:bg-[#202A4E] text-[#D9B36A] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t('glimmerNote.downloadBtn')}</span>
@@ -352,7 +352,7 @@ export function GlimmerNoteCard({
       </div>
 
       {errorMsg && (
-        <p role="alert" className="text-xs text-[#9E4737]">
+        <p role="alert" className="text-xs text-[#E08A6D]">
           {errorMsg}
         </p>
       )}
@@ -362,20 +362,20 @@ export function GlimmerNoteCard({
           <img
             src={previewDataUrl}
             alt={t('glimmerNote.previewAlt')}
-            className="w-full max-w-[320px] mx-auto rounded-[12px] border border-[#4A5D4E]/25 shadow-sm block"
+            className="w-full max-w-[320px] mx-auto rounded-[12px] border border-[#D9B36A]/25 shadow-sm block"
           />
-          <p className="text-[11px] text-[#4A5D4E]/80 text-center leading-relaxed">
+          <p className="text-[11px] text-[#D9B36A]/80 text-center leading-relaxed">
             {t('glimmerNote.previewReady')}
           </p>
         </div>
       )}
 
       {!isGuest && (
-        <div className="pt-1 border-t border-[#4A5D4E]/15 text-center">
+        <div className="pt-1 border-t border-[#D9B36A]/15 text-center">
           <button
             type="button"
             onClick={onGoToWrite}
-            className="text-[12px] font-medium text-[#4A5D4E] hover:text-[#2C2A29] underline underline-offset-2 cursor-pointer transition-colors"
+            className="text-[12px] font-medium text-[#D9B36A] hover:text-[#F4EFE0] underline underline-offset-2 cursor-pointer transition-colors"
           >
             {t('glimmerNote.memberSaveLink')}
           </button>

@@ -153,21 +153,21 @@ export function ConnectionsTab({
         className="pt-2 flex flex-col min-h-[calc(100vh-160px)]"
       >
         {/* Chat Sub-Header */}
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6E1D6]">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#33406E]">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => onSelectPartner(null)}
-              className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-[#7A756E] hover:text-[#2C2A29] rounded-[10px] transition-colors cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center text-[#A9B2D0] hover:text-[#F4EFE0] rounded-[10px] transition-colors cursor-pointer shrink-0"
               aria-label={t('connections.backAria')}
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0 flex-1">
-              <h2 className="font-serif text-[17px] font-semibold text-[#2C2A29] truncate">
+              <h2 className="font-serif text-[17px] font-semibold text-[#F4EFE0] truncate">
                 {localizeName(activeChat.partnerName)}
               </h2>
-              <p className="text-[11px] text-[#7A756E] truncate">
+              <p className="text-[11px] text-[#A9B2D0] truncate">
                 {t('connections.unlockedAt', {
                   time: formatLocalizedTime(activeChat.unlockedAt, lang),
                 })}
@@ -186,7 +186,7 @@ export function ConnectionsTab({
                     source: 'chat',
                   })
                 }
-                className="min-h-[32px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#F2ECE0] text-[11px] font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-[6px] border border-[#33406E] bg-[#1C2547] hover:bg-[#202A4E] text-[11px] font-medium text-[#A9B2D0] hover:text-[#F4EFE0] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {t('card.reportBtn')}
               </button>
@@ -201,7 +201,7 @@ export function ConnectionsTab({
                     source: 'chat',
                   })
                 }
-                className="min-h-[32px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#FFFDF9] hover:bg-[#9E4737]/10 hover:border-[#9E4737]/40 text-[11px] font-medium text-[#7A756E] hover:text-[#9E4737] transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-[6px] border border-[#33406E] bg-[#1C2547] hover:bg-[#E08A6D]/10 hover:border-[#E08A6D]/40 text-[11px] font-medium text-[#A9B2D0] hover:text-[#E08A6D] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {t('card.blockBtn')}
               </button>
@@ -210,18 +210,18 @@ export function ConnectionsTab({
         </div>
 
         {/* Mutual Glimmer Context Card */}
-        <div className="mt-3 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[10px] p-3.5 space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2 text-[#5C6B54] font-medium">
+        <div className="mt-3 bg-[#1C2547] border border-[#33406E] rounded-[10px] p-3.5 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2 text-[#93A7DE] font-medium">
             <span>{t('connections.contextTitle')}</span>
             <button
               type="button"
               onClick={() => onJumpToDiary(activeChat.theirDiaryId)}
-              className="text-[11px] underline underline-offset-2 text-[#5C6B54] hover:text-[#2C2A29] cursor-pointer whitespace-nowrap"
+              className="text-[11px] underline underline-offset-2 text-[#93A7DE] hover:text-[#F4EFE0] cursor-pointer whitespace-nowrap"
             >
               {t('connections.rereadDiary')}
             </button>
           </div>
-          <p className="text-[#7A756E] leading-relaxed">
+          <p className="text-[#A9B2D0] leading-relaxed">
             {t('connections.contextSummary', {
               myTitle: localizeDiaryTitle(activeChat.myDiaryTitle),
               theirReaction: getReactionLabelWithEmoji(
@@ -233,10 +233,10 @@ export function ConnectionsTab({
               ),
             })}
           </p>
-          <div className="pt-2 border-t border-[#E6E1D6]/70 flex flex-wrap items-center justify-between gap-2">
+          <div className="pt-2 border-t border-[#33406E]/70 flex flex-wrap items-center justify-between gap-2">
             {foxTamingState.partnerId === activeChat.partnerId ? (
               <>
-                <span className="text-[11px] text-[#4A5D4E] font-medium">
+                <span className="text-[11px] text-[#D9B36A] font-medium">
                   {t('foxTame.selectedBadge')} ·{' '}
                   {t(`foxTame.stage${foxTamingStage}Name` as const)}
                 </span>
@@ -244,7 +244,7 @@ export function ConnectionsTab({
                   type="button"
                   disabled={hasDoneRitualToday}
                   onClick={() => onFoxRitualSitCloser(activeChat.partnerId)}
-                  className="min-h-[32px] px-3 rounded-[7px] bg-[#4A5D4E] hover:bg-[#3E5042] disabled:bg-[#EFECE2] disabled:text-[#7A756E] disabled:border disabled:border-[#E6E1D6] disabled:cursor-default text-[#FFFDF9] text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[32px] px-3 rounded-[7px] bg-[#D9B36A] hover:bg-[#C7A055] disabled:bg-[#182142] disabled:text-[#A9B2D0] disabled:border disabled:border-[#33406E] disabled:cursor-default text-[#1A1408] text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {hasDoneRitualToday
                     ? t('foxTame.satCloserDoneBtn')
@@ -253,7 +253,7 @@ export function ConnectionsTab({
               </>
             ) : (
               <div className="w-full flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#7A756E]">
+                <span className="text-[11px] text-[#A9B2D0]">
                   {t('foxTame.sectionTitle')}
                 </span>
                 <button
@@ -264,7 +264,7 @@ export function ConnectionsTab({
                       activeChat.partnerName,
                     )
                   }
-                  className="min-h-[32px] px-3 rounded-[7px] border border-[#4A5D4E]/35 bg-[#EFECE2] hover:bg-[#E5E0D3] text-[#4A5D4E] text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[32px] px-3 rounded-[7px] border border-[#D9B36A]/35 bg-[#182142] hover:bg-[#2A3560] text-[#D9B36A] text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {t('foxTame.chooseBtn')}
                 </button>
@@ -276,7 +276,7 @@ export function ConnectionsTab({
         {/* Messages Thread */}
         <div className="flex-1 py-4 space-y-3 overflow-y-auto">
           {activeChat.messages.length === 0 ? (
-            <div className="text-center py-8 text-xs text-[#7A756E] font-serif">
+            <div className="text-center py-8 text-xs text-[#A9B2D0] font-serif">
               {t('connections.emptyMessages')}
             </div>
           ) : (
@@ -290,14 +290,14 @@ export function ConnectionsTab({
                   <div
                     className={`max-w-[82%] rounded-[12px] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ${
                       isMe
-                        ? 'bg-[#5C6B54] text-[#FFFDF9]'
-                        : 'bg-[#FFFDF9] border border-[#E6E1D6] text-[#2C2A29]'
+                        ? 'bg-[#93A7DE] text-[#1A1408]'
+                        : 'bg-[#1C2547] border border-[#33406E] text-[#F4EFE0]'
                     }`}
                   >
                     {msg.text}
                   </div>
                   {msg.timestamp && (
-                    <span className="mt-1 text-[10px] text-[#7A756E] px-1 tabular-nums">
+                    <span className="mt-1 text-[10px] text-[#A9B2D0] px-1 tabular-nums">
                       {msg.timestamp}
                     </span>
                   )}
@@ -311,20 +311,20 @@ export function ConnectionsTab({
         {/* Message Composer */}
         <form
           onSubmit={handleSubmitMessage}
-          className="pt-2 pb-16 flex items-center gap-2 border-t border-[#E6E1D6]/80"
+          className="pt-2 pb-16 flex items-center gap-2 border-t border-[#33406E]/80"
         >
           <input
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t('connections.messagePlaceholder')}
-            className="flex-1 min-h-[42px] px-3.5 rounded-[10px] border border-[#E6E1D6] bg-[#FFFDF9] text-sm text-[#2C2A29] placeholder:text-[#B5AEA4] focus:outline-none focus:border-[#5C6B54]"
+            className="flex-1 min-h-[42px] px-3.5 rounded-[10px] border border-[#33406E] bg-[#1C2547] text-sm text-[#F4EFE0] placeholder:text-[#8B95B8] focus:outline-none focus:border-[#93A7DE]"
           />
           <button
             type="submit"
             disabled={!draft.trim() || isSending}
             aria-label={t('connections.sendAria')}
-            className="min-w-[44px] min-h-[42px] px-3.5 rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] disabled:opacity-45 disabled:cursor-not-allowed text-[#FFFDF9] inline-flex items-center justify-center cursor-pointer transition-colors"
+            className="min-w-[44px] min-h-[42px] px-3.5 rounded-[10px] bg-[#93A7DE] hover:bg-[#C7A055] disabled:opacity-45 disabled:cursor-not-allowed text-[#1A1408] inline-flex items-center justify-center cursor-pointer transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>
@@ -341,14 +341,14 @@ export function ConnectionsTab({
       {/* Pending Incoming Glimmers */}
       <div className="space-y-3">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-[#5C6B54]" />
-          <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+          <Sparkles className="w-4 h-4 text-[#93A7DE]" />
+          <h2 className="font-serif text-[16px] font-semibold text-[#F4EFE0]">
             {t('connections.incomingTitle')}
           </h2>
         </div>
 
         {pendingGlimmers.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 text-center text-xs text-[#7A756E] leading-relaxed">
+          <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-5 text-center text-xs text-[#A9B2D0] leading-relaxed">
             {t('connections.incomingEmpty')}
           </div>
         ) : (
@@ -356,20 +356,20 @@ export function ConnectionsTab({
             {pendingGlimmers.map((item) => (
               <div
                 key={`${item.fromAuthorId}-${item.myDiaryId}`}
-                className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(44,42,41,0.02)]"
+                className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_rgba(2,6,20,0.02)]"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="font-medium text-[#2C2A29]">
+                    <span className="font-medium text-[#F4EFE0]">
                       {localizeName(item.fromAuthorName)}
                     </span>
-                    <span className="text-[#5C6B54]">
+                    <span className="text-[#93A7DE]">
                       {t('connections.sentReactionPrefix', {
                         reaction: getReactionLabelWithEmoji(item.reaction),
                       })}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#7A756E] truncate">
+                  <p className="text-[11px] text-[#A9B2D0] truncate">
                     {t('connections.incomingDiaryMeta', {
                       title: localizeDiaryTitle(item.myDiaryTitle),
                       time: formatLocalizedTime(item.reactedAt, lang),
@@ -379,7 +379,7 @@ export function ConnectionsTab({
                 <button
                   type="button"
                   onClick={() => onJumpToDiary(item.theirDiaryId)}
-                  className="min-h-[36px] px-3 rounded-[8px] bg-[#EFECE2] hover:bg-[#E5E0D3] text-[#4A5D4E] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="min-h-[36px] px-3 rounded-[8px] bg-[#182142] hover:bg-[#2A3560] text-[#D9B36A] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                 >
                   {t('connections.readTheirDiary')}
                 </button>
@@ -392,16 +392,16 @@ export function ConnectionsTab({
       {/* Unlocked Mutual Connections */}
       <div className="space-y-3">
         <div className="flex items-center gap-1.5">
-          <Feather className="w-4 h-4 text-[#9E4737]" />
-          <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+          <Feather className="w-4 h-4 text-[#E08A6D]" />
+          <h2 className="font-serif text-[16px] font-semibold text-[#F4EFE0]">
             {t('connections.partnersTitle')}
           </h2>
         </div>
 
         {/* Fox Taming Ritual Card */}
-        <div className="bg-[#EFECE2]/90 border border-[#4A5D4E]/35 rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(44,42,41,0.02)]">
+        <div className="bg-[#182142]/90 border border-[#D9B36A]/35 rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(2,6,20,0.02)]">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[#FFFDF9] border border-[#4A5D4E]/25 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-10 h-10 rounded-[10px] bg-[#1C2547] border border-[#D9B36A]/25 p-1 flex items-center justify-center shrink-0 overflow-hidden">
               <img
                 src={`/companions/fox-${companionStage}.png`}
                 alt={t('companion.fox.name')}
@@ -412,37 +412,37 @@ export function ConnectionsTab({
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <h3 className="font-serif text-[14px] font-semibold text-[#4A5D4E]">
+                <h3 className="font-serif text-[14px] font-semibold text-[#D9B36A]">
                   {t('foxTame.sectionTitle')}
                 </h3>
                 {foxTamingState.partnerId && (
-                  <span className="text-[11px] font-medium text-[#4A5D4E]">
+                  <span className="text-[11px] font-medium text-[#D9B36A]">
                     {t(`foxTame.stage${foxTamingStage}Name` as const)}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#7A756E] leading-relaxed">
+              <p className="text-[11px] text-[#A9B2D0] leading-relaxed">
                 {t('foxTame.sectionDesc')}
               </p>
             </div>
           </div>
 
           {unlockedConnections.length === 0 ? (
-            <p className="text-xs text-[#4A5D4E] pt-1">
+            <p className="text-xs text-[#D9B36A] pt-1">
               {t('foxTame.noConnections')}
             </p>
           ) : !foxTamingState.partnerId ? (
-            <p className="text-xs text-[#4A5D4E] pt-1">
+            <p className="text-xs text-[#D9B36A] pt-1">
               {t('foxTame.selectPrompt')}
             </p>
           ) : (
-            <div className="pt-2 border-t border-[#4A5D4E]/15 space-y-2">
+            <div className="pt-2 border-t border-[#D9B36A]/15 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs text-[#2C2A29] min-w-0">
-                  <span className="text-[#7A756E]">
+                <div className="text-xs text-[#F4EFE0] min-w-0">
+                  <span className="text-[#A9B2D0]">
                     {t('foxTame.currentPartnerLabel')}
                   </span>
-                  <span aria-hidden="true" className="mx-1.5 text-[#7A756E]">
+                  <span aria-hidden="true" className="mx-1.5 text-[#A9B2D0]">
                     ·
                   </span>
                   <span className="font-serif font-semibold">
@@ -456,17 +456,17 @@ export function ConnectionsTab({
                     foxTamingState.partnerId &&
                     onFoxRitualSitCloser(foxTamingState.partnerId)
                   }
-                  className="min-h-[36px] px-3 rounded-[8px] bg-[#4A5D4E] hover:bg-[#3E5042] disabled:bg-[#FFFDF9] disabled:text-[#7A756E] disabled:border disabled:border-[#E6E1D6] disabled:cursor-default text-[#FFFDF9] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-[8px] bg-[#D9B36A] hover:bg-[#C7A055] disabled:bg-[#1C2547] disabled:text-[#A9B2D0] disabled:border disabled:border-[#33406E] disabled:cursor-default text-[#1A1408] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {hasDoneRitualToday
                     ? t('foxTame.satCloserDoneBtn')
                     : t('foxTame.sitCloserBtn')}
                 </button>
               </div>
-              <p className="font-serif text-xs text-[#4A5D4E] leading-relaxed">
+              <p className="font-serif text-xs text-[#D9B36A] leading-relaxed">
                 {t(`foxTame.stage${foxTamingStage}Quote` as const)}
               </p>
-              <p className="text-[11px] text-[#7A756E]">
+              <p className="text-[11px] text-[#A9B2D0]">
                 {t('foxTame.changePartnerHint')}
               </p>
             </div>
@@ -474,7 +474,7 @@ export function ConnectionsTab({
         </div>
 
         {unlockedConnections.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-5 text-center text-xs text-[#7A756E] leading-relaxed">
+          <div className="bg-[#1C2547] border border-[#33406E] rounded-[12px] p-5 text-center text-xs text-[#A9B2D0] leading-relaxed">
             {t('connections.partnersEmpty')}
           </div>
         ) : (
@@ -485,10 +485,10 @@ export function ConnectionsTab({
               return (
                 <div
                   key={conn.partnerId}
-                  className={`bg-[#FFFDF9] border rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(44,42,41,0.02)] transition-colors ${
+                  className={`bg-[#1C2547] border rounded-[12px] p-4 space-y-2.5 shadow-[0_2px_10px_rgba(2,6,20,0.02)] transition-colors ${
                     isFoxTarget
-                      ? 'border-[#4A5D4E]/50'
-                      : 'border-[#E6E1D6] hover:border-[#5C6B54]/50'
+                      ? 'border-[#D9B36A]/50'
+                      : 'border-[#33406E] hover:border-[#93A7DE]/50'
                   }`}
                 >
                   <button
@@ -498,14 +498,14 @@ export function ConnectionsTab({
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-serif text-[15px] font-semibold text-[#2C2A29] truncate">
+                        <span className="font-serif text-[15px] font-semibold text-[#F4EFE0] truncate">
                           {localizeName(conn.partnerName)}
                         </span>
-                        <span className="text-[11px] text-[#7A756E]">
+                        <span className="text-[11px] text-[#A9B2D0]">
                           {formatLocalizedTime(conn.unlockedAt, lang)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#7A756E] truncate">
+                      <p className="text-xs text-[#A9B2D0] truncate">
                         {lastMsg
                           ? lastMsg.text
                           : t('connections.resonatedFrom', {
@@ -513,17 +513,17 @@ export function ConnectionsTab({
                             })}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A756E] shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-[#A9B2D0] shrink-0" />
                   </button>
 
-                  <div className="pt-2 border-t border-[#E6E1D6]/60 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-[#33406E]/60 flex items-center justify-between gap-2">
                     {isFoxTarget ? (
-                      <span className="text-[11px] font-medium text-[#4A5D4E]">
+                      <span className="text-[11px] font-medium text-[#D9B36A]">
                         {t('foxTame.selectedBadge')} ·{' '}
                         {t(`foxTame.stage${foxTamingStage}Name` as const)}
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#7A756E]">
+                      <span className="text-[11px] text-[#A9B2D0]">
                         {t('foxTame.cardSubLabel')}
                       </span>
                     )}
@@ -533,7 +533,7 @@ export function ConnectionsTab({
                         onClick={() =>
                           onSelectFoxPartner(conn.partnerId, conn.partnerName)
                         }
-                        className="min-h-[32px] px-2.5 rounded-[7px] border border-[#4A5D4E]/30 bg-[#EFECE2] hover:bg-[#E5E0D3] text-[11px] font-medium text-[#4A5D4E] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                        className="min-h-[32px] px-2.5 rounded-[7px] border border-[#D9B36A]/30 bg-[#182142] hover:bg-[#2A3560] text-[11px] font-medium text-[#D9B36A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                       >
                         {t('foxTame.chooseBtn')}
                       </button>

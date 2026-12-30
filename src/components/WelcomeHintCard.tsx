@@ -50,7 +50,7 @@ export function WelcomeHintCard({
       ref={cardRef}
       role="region"
       aria-label={t('welcome.ariaLabel')}
-      className="mt-4 w-full bg-[#EFECE2] border border-[#4A5D4E]/45 rounded-[12px] p-4 transition-opacity duration-150"
+      className="mt-4 w-full bg-[#182142] border border-[#D9B36A]/45 rounded-[12px] p-4 transition-opacity duration-150"
     >
       <div className="flex items-start gap-3">
         {!imgFailed ? (
@@ -59,30 +59,30 @@ export function WelcomeHintCard({
             alt={t('companion.prince.name')}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="w-10 h-10 rounded-[8px] border border-[#4A5D4E]/25 bg-[#FFFDF9] object-cover shrink-0 mt-0.5"
+            className="w-10 h-10 rounded-[8px] border border-[#D9B36A]/25 bg-[#1C2547] object-cover shrink-0 mt-0.5"
           />
         ) : (
-          <div className="w-10 h-10 rounded-[8px] border border-[#4A5D4E]/25 bg-[#FFFDF9] text-[#4A5D4E] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-10 h-10 rounded-[8px] border border-[#D9B36A]/25 bg-[#1C2547] text-[#D9B36A] flex items-center justify-center shrink-0 mt-0.5">
             <Feather className="w-4 h-4" aria-hidden="true" />
           </div>
         )}
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <h2 className="font-serif text-[15px] font-semibold text-[#4A5D4E] leading-snug">
+            <h2 className="font-serif text-[15px] font-semibold text-[#D9B36A] leading-snug">
               {t('welcome.title')}
             </h2>
             <button
               type="button"
               onClick={onDismiss}
               aria-label={t('app.closeAlert')}
-              className="-mt-1.5 -mr-1.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[8px] text-[#4A5D4E]/75 hover:text-[#4A5D4E] hover:bg-[#4A5D4E]/10 transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
+              className="-mt-1.5 -mr-1.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[8px] text-[#D9B36A]/75 hover:text-[#D9B36A] hover:bg-[#D9B36A]/10 transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D9B36A]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
-          <p className="text-[13px] text-[#2C2A29] leading-relaxed">
+          <p className="text-[13px] text-[#F4EFE0] leading-relaxed">
             {t('welcome.body')}
           </p>
         </div>
@@ -92,14 +92,14 @@ export function WelcomeHintCard({
         <button
           type="button"
           onClick={onDismiss}
-          className="min-h-[44px] px-4 rounded-[8px] border border-[#4A5D4E]/35 bg-[#FFFDF9] hover:bg-[#F9F7F2] text-xs font-medium text-[#4A5D4E] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
+          className="min-h-[44px] px-4 rounded-[8px] border border-[#D9B36A]/35 bg-[#1C2547] hover:bg-[#101935] text-xs font-medium text-[#D9B36A] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D9B36A]"
         >
           {t('welcome.dismissBtn')}
         </button>
         <button
           type="button"
           onClick={onStartWriting}
-          className="min-h-[44px] px-4 rounded-[8px] bg-[#4A5D4E] hover:bg-[#3C4D3F] text-xs font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4A5D4E]"
+          className="min-h-[44px] px-4 rounded-[8px] bg-[#D9B36A] hover:bg-[#C7A055] text-xs font-medium text-[#1A1408] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D9B36A]"
         >
           {t('welcome.startWriteBtn')}
         </button>

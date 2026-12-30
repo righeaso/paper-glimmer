@@ -198,35 +198,35 @@ export function DiaryWall({
     <section aria-label={t('wall.ariaLabel')}>
       {/* Hero: one-line positioning + primary action (guest sign-in lives in header only) */}
       <div className="pt-8 pb-2 lg:pt-12 lg:pb-4 text-center max-w-[760px] mx-auto">
-        <p className="text-[12px] tracking-[0.3em] text-[#9E4737] font-medium">
+        <p className="text-[12px] tracking-[0.3em] text-[#E08A6D] font-medium">
           {t('app.title')} · {t('app.subtitle')}
         </p>
-        <h2 className="mt-3 font-serif text-[26px] lg:text-[36px] font-semibold text-[#2C2A29] leading-[1.5]">
+        <h2 className="mt-3 font-serif text-[26px] lg:text-[36px] font-semibold text-[#F4EFE0] leading-[1.5]">
           {t('hero.headline')}
         </h2>
-        <p className="mt-3 text-[14px] lg:text-[15px] text-[#5F5A54] leading-[1.9]">
+        <p className="mt-3 text-[14px] lg:text-[15px] text-[#C6CCE0] leading-[1.9]">
           {t('hero.sub')}
         </p>
         <button
           type="button"
           onClick={onGoToWriteOrSignIn}
-          className="mt-5 min-h-[48px] px-7 rounded-full bg-[#4A5D4E] hover:bg-[#3C4D3F] text-[#FFFDF9] text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+          className="mt-5 min-h-[48px] px-7 rounded-full bg-[#D9B36A] hover:bg-[#C7A055] text-[#1A1408] text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
           <Feather className="w-4 h-4" aria-hidden="true" />
           {t('hero.startWrite')}
         </button>
         <div className="mt-7">
-          <p className="font-serif text-[15px] font-semibold text-[#2C2A29]">
+          <p className="font-serif text-[15px] font-semibold text-[#F4EFE0]">
             {t('hero.reactionTitle')}
           </p>
-          <p className="mt-1 text-[13px] text-[#5F5A54] leading-relaxed">
+          <p className="mt-1 text-[13px] text-[#C6CCE0] leading-relaxed">
             {t('hero.reactionSub')}
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-hidden="true">
             {REACTION_OPTIONS.map((option) => (
               <span
                 key={option.key}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E6E1D6] bg-[#FFFDF9] text-[13px] text-[#2C2A29]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#33406E] bg-[#1C2547] text-[13px] text-[#F4EFE0]"
               >
                 {t(`reaction.${option.key}` as TranslationKey)}
                 <span>{option.emoji}</span>
@@ -247,7 +247,7 @@ export function DiaryWall({
       />
 
       {/* Mood Filter Capsule Bar */}
-      <div className="sticky top-[93px] sm:top-[56px] z-20 bg-[#F9F7F2]/95 backdrop-blur-sm py-3 -mx-4 lg:-mx-8 px-4 lg:px-8 mt-6 border-b border-[#E6E1D6]/60">
+      <div className="sticky top-[93px] sm:top-[56px] z-20 bg-[#101935]/95 backdrop-blur-sm py-3 -mx-4 lg:-mx-8 px-4 lg:px-8 mt-6 border-b border-[#33406E]/60">
         <div
           className="flex items-center gap-2 overflow-x-auto no-scrollbar"
           role="tablist"
@@ -265,8 +265,8 @@ export function DiaryWall({
                 onClick={() => onSelectFilter(mood)}
                 className={`min-h-[38px] px-4 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-[#5C6B54] text-[#FFFDF9] font-medium'
-                    : 'bg-[#FFFDF9] text-[#5F5A54] border border-[#E6E1D6] hover:text-[#2C2A29] hover:border-[#7A756E]/50'
+                    ? 'bg-[#93A7DE] text-[#1A1408] font-medium'
+                    : 'bg-[#1C2547] text-[#C6CCE0] border border-[#33406E] hover:text-[#F4EFE0] hover:border-[#A9B2D0]/50'
                 }`}
               >
                 {moodLabel}
@@ -278,10 +278,10 @@ export function DiaryWall({
 
       {/* Diary Wall Section Header */}
       <div className="mt-6">
-        <h2 className="font-serif text-[22px] lg:text-[26px] font-semibold text-[#2C2A29]">
+        <h2 className="font-serif text-[22px] lg:text-[26px] font-semibold text-[#F4EFE0]">
           {t('wall.sectionTitle')}
         </h2>
-        <p className="mt-1 text-[13px] text-[#5F5A54]">
+        <p className="mt-1 text-[13px] text-[#C6CCE0]">
           {t('wall.sectionSubtitle')}
         </p>
       </div>
@@ -290,14 +290,14 @@ export function DiaryWall({
       {/* Diary Cards Feed */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-start">
         {isLoading && displayedDiaries.length === 0 ? (
-          <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center">
-            <p className="font-serif text-[14px] text-[#7A756E]">
+          <div className="lg:col-span-2 bg-[#1C2547] border border-[#33406E] rounded-[12px] p-8 text-center">
+            <p className="font-serif text-[14px] text-[#A9B2D0]">
               {t('wall.loading')}
             </p>
           </div>
         ) : displayedDiaries.length === 0 ? (
-          <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center space-y-4">
-            <p className="font-serif text-[15px] text-[#7A756E] leading-relaxed">
+          <div className="lg:col-span-2 bg-[#1C2547] border border-[#33406E] rounded-[12px] p-8 text-center space-y-4">
+            <p className="font-serif text-[15px] text-[#A9B2D0] leading-relaxed">
               {activeFilter === '全部'
                 ? t('wall.emptyAll')
                 : t('wall.emptyMood', {
@@ -308,7 +308,7 @@ export function DiaryWall({
               <button
                 type="button"
                 onClick={onGoToWriteOrSignIn}
-                className="min-h-[40px] px-4 rounded-[8px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#F2ECE0] text-xs font-medium text-[#2C2A29] transition-colors cursor-pointer"
+                className="min-h-[40px] px-4 rounded-[8px] border border-[#33406E] bg-[#101935] hover:bg-[#202A4E] text-xs font-medium text-[#F4EFE0] transition-colors cursor-pointer"
               >
                 {t('wall.goWrite')}
               </button>
@@ -349,15 +349,15 @@ export function DiaryWall({
 
             {/* Guest Limit Unlock Prompt Card (shown below the diary cards when logged out) */}
             {isGuest && (
-              <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center space-y-4">
-                <div className="w-10 h-10 rounded-full bg-[#F3EFE6] text-[#5C6B54] flex items-center justify-center mx-auto">
+              <div className="lg:col-span-2 bg-[#1C2547] border border-[#33406E] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(2,6,20,0.03)] text-center space-y-4">
+                <div className="w-10 h-10 rounded-full bg-[#202A4E] text-[#93A7DE] flex items-center justify-center mx-auto">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="space-y-1.5">
-                  <p className="font-serif text-[14px] text-[#2C2A29]/90 leading-[1.8] max-w-[320px] mx-auto">
+                  <p className="font-serif text-[14px] text-[#F4EFE0]/90 leading-[1.8] max-w-[320px] mx-auto">
                     {t('wall.unlockPrompt')}
                   </p>
-                  <p className="text-[12px] text-[#5F5A54] tabular-nums">
+                  <p className="text-[12px] text-[#C6CCE0] tabular-nums">
                     {hiddenCount > 0
                       ? t('wall.unlockCountHint', {
                           limit: GUEST_DIARY_LIMIT,
@@ -381,12 +381,12 @@ export function DiaryWall({
       />
 
       {/* Doorway to the B612 chat room: paper-plane card with a star trail */}
-      <div className="mt-10 lg:mt-6 mb-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center">
+      <div className="mt-10 lg:mt-6 mb-2 bg-[#1C2547] border border-[#33406E] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(2,6,20,0.03)] text-center">
         <div
-          className="flex items-center justify-center gap-2.5 text-[#B69A69]"
+          className="flex items-center justify-center gap-2.5 text-[#D9B36A]"
           aria-hidden="true"
         >
-          <span className="w-[52px] border-t border-[#E6E1D6]" />
+          <span className="w-[52px] border-t border-[#33406E]" />
           <Star className="w-[13px] h-[13px]" fill="currentColor" strokeWidth={0} />
           <Star
             className="w-[9px] h-[9px] opacity-60"
@@ -394,22 +394,22 @@ export function DiaryWall({
             strokeWidth={0}
           />
           <Star className="w-[13px] h-[13px]" fill="currentColor" strokeWidth={0} />
-          <span className="w-[52px] border-t border-[#E6E1D6]" />
+          <span className="w-[52px] border-t border-[#33406E]" />
         </div>
-        <div className="mt-4 w-10 h-10 rounded-full bg-[#F3EFE6] text-[#5C6B54] flex items-center justify-center mx-auto">
+        <div className="mt-4 w-10 h-10 rounded-full bg-[#202A4E] text-[#93A7DE] flex items-center justify-center mx-auto">
           <Send className="w-4 h-4" />
         </div>
-        <p className="mt-3 font-serif text-[15px] text-[#2C2A29]">
+        <p className="mt-3 font-serif text-[15px] text-[#F4EFE0]">
           {t('wall.toChatPrefix')}
         </p>
-        <p className="mt-1 text-[13px] leading-relaxed text-[#5F5A54]">
+        <p className="mt-1 text-[13px] leading-relaxed text-[#C6CCE0]">
           {t('wall.toChatSub')}
         </p>
         <a
           href={chatDoorHref}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block min-h-[44px] px-6 leading-[44px] rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-[13px] font-medium transition-colors"
+          className="mt-4 inline-block min-h-[44px] px-6 leading-[44px] rounded-[10px] bg-[#93A7DE] hover:bg-[#C7A055] text-[#1A1408] text-[13px] font-medium transition-colors"
         >
           {t('wall.toChatLink')} →
         </a>
