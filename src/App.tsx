@@ -1598,9 +1598,9 @@ export default function App() {
       />
 
       {/* Mobile-First Centered App Shell */}
-      <div className="relative z-10 max-w-[480px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
+      <div className="relative z-10 max-w-[480px] lg:max-w-[1120px] mx-auto min-h-screen bg-[#F9F7F2] sm:border-x sm:border-[#E6E1D6] sm:shadow-[0_12px_48px_rgba(44,42,41,0.16)] flex flex-col">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 py-2 sm:py-0 sm:h-[56px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <header className="sticky top-0 z-30 bg-[#F9F7F2]/95 backdrop-blur-sm border-b border-[#E6E1D6] px-3 sm:px-4 lg:px-8 py-2 sm:py-0 sm:h-[56px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center justify-between gap-2 min-w-0 min-h-[34px]">
             <div className="flex items-center gap-2 min-w-0">
               <img
@@ -1612,7 +1612,7 @@ export default function App() {
                 <h1 className="font-serif text-[16px] sm:text-[18px] font-semibold text-[#2C2A29] tracking-wide whitespace-nowrap shrink-0">
                   {t('app.title')}
                 </h1>
-                <span className="hidden sm:inline text-[11px] text-[#7A756E] tracking-wider whitespace-nowrap truncate">
+                <span className="hidden sm:inline text-[12px] text-[#5F5A54] tracking-wider whitespace-nowrap">
                   {t('app.subtitle')}
                 </span>
               </div>
@@ -1639,7 +1639,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-1.5 shrink-0 min-h-[34px]">
-            <div className="flex items-center gap-2 sm:gap-1.5 shrink-0">
+            <div className="hidden md:flex items-center gap-2 sm:gap-1.5 shrink-0">
               <BgmToggle />
               <PWAInstallButton variant="compact" />
             </div>
@@ -1765,8 +1765,17 @@ export default function App() {
           onSelectCompanion={handleSelectCompanionFromScene}
         />
 
+        {/* First-visit hint, inline so it never covers content */}
+        <div className="px-4 lg:px-8">
+          <WelcomeHintCard
+            isOpen={isWelcomeVisible}
+            onDismiss={handleDismissWelcome}
+            onStartWriting={handleStartWritingFromWelcome}
+          />
+        </div>
+
         {/* Scrollable Main Content */}
-        <main className="flex-1 px-4 pb-6">
+        <main className={`flex-1 px-4 lg:px-8 pb-6 w-full ${activeTab === 'wall' ? '' : 'lg:max-w-[800px] lg:mx-auto'}`}>
           {activeTab === 'wall' && (
             <DiaryWall
               diaries={visibleWallDiaries}
@@ -1880,7 +1889,7 @@ export default function App() {
               {t('app.privacyPolicy')}
             </a>
           </div>
-          <p className="text-[11px] text-[#7A756E]/90 leading-relaxed max-w-[360px] mx-auto">
+          <p className="text-[12px] text-[#5F5A54] leading-relaxed max-w-[560px] mx-auto">
             {t('app.footerTrustNote')}
           </p>
         </footer>
@@ -1888,7 +1897,7 @@ export default function App() {
         {/* Fixed Bottom 4-Tab Navigation Bar */}
         <nav
           aria-label={t('nav.ariaLabel')}
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 h-[64px] bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E6E1D6] grid grid-cols-4 items-center"
+          className="fixed bottom-0 lg:bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[480px] lg:max-w-[560px] z-40 h-[64px] bg-[#FFFDF9]/95 backdrop-blur-md border-t lg:border border-[#E6E1D6] lg:rounded-full lg:shadow-[0_8px_32px_rgba(44,42,41,0.14)] grid grid-cols-4 items-center"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -1944,12 +1953,6 @@ export default function App() {
           })}
         </nav>
 
-        {/* Compact First-Visit Welcome Hint Card */}
-        <WelcomeHintCard
-          isOpen={isWelcomeVisible}
-          onDismiss={handleDismissWelcome}
-          onStartWriting={handleStartWritingFromWelcome}
-        />
       </div>
     </div>
   );

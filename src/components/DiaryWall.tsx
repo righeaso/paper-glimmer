@@ -1,6 +1,6 @@
 import {useEffect, useMemo} from 'react';
-import {Send, Sparkles, Star} from 'lucide-react';
-import {MOOD_FILTERS} from '../data/diaryConstants';
+import {Feather, Send, Sparkles, Star} from 'lucide-react';
+import {MOOD_FILTERS, REACTION_OPTIONS} from '../data/diaryConstants';
 import {useLanguage} from '../i18n/LanguageContext';
 import {resolveSampleDiaryFields} from '../i18n/sampleDiaryTranslations';
 import type {Language, TranslationKey} from '../i18n/translations';
@@ -196,8 +196,58 @@ export function DiaryWall({
 
   return (
     <section aria-label={t('wall.ariaLabel')}>
+      {/* Hero: one-line positioning + primary action (guest sign-in lives in header only) */}
+      <div className="pt-8 pb-2 lg:pt-12 lg:pb-4 text-center max-w-[760px] mx-auto">
+        <p className="text-[12px] tracking-[0.3em] text-[#9E4737] font-medium">
+          {t('app.title')} · {t('app.subtitle')}
+        </p>
+        <h2 className="mt-3 font-serif text-[26px] lg:text-[36px] font-semibold text-[#2C2A29] leading-[1.5]">
+          {t('hero.headline')}
+        </h2>
+        <p className="mt-3 text-[14px] lg:text-[15px] text-[#5F5A54] leading-[1.9]">
+          {t('hero.sub')}
+        </p>
+        <button
+          type="button"
+          onClick={onGoToWriteOrSignIn}
+          className="mt-5 min-h-[48px] px-7 rounded-full bg-[#4A5D4E] hover:bg-[#3C4D3F] text-[#FFFDF9] text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Feather className="w-4 h-4" aria-hidden="true" />
+          {t('hero.startWrite')}
+        </button>
+        <div className="mt-7">
+          <p className="font-serif text-[15px] font-semibold text-[#2C2A29]">
+            {t('hero.reactionTitle')}
+          </p>
+          <p className="mt-1 text-[13px] text-[#5F5A54] leading-relaxed">
+            {t('hero.reactionSub')}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-hidden="true">
+            {REACTION_OPTIONS.map((option) => (
+              <span
+                key={option.key}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E6E1D6] bg-[#FFFDF9] text-[13px] text-[#2C2A29]"
+              >
+                {t(`reaction.${option.key}` as TranslationKey)}
+                <span>{option.emoji}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Companion nurturing, front and centre (character art untouched) */}
+      <GlimmerCompanionCard
+        stats={companionStats}
+        selectedCompanion={selectedCompanion}
+        foxTamingStage={foxTamingStage}
+        foxPartnerName={foxPartnerName}
+        activeEvent={activeEvent}
+        onSelectCompanion={onSelectCompanion}
+      />
+
       {/* Mood Filter Capsule Bar */}
-      <div className="sticky top-[93px] sm:top-[56px] z-20 bg-[#F9F7F2]/95 backdrop-blur-sm py-3 -mx-4 px-4 border-b border-[#E6E1D6]/60">
+      <div className="sticky top-[93px] sm:top-[56px] z-20 bg-[#F9F7F2]/95 backdrop-blur-sm py-3 -mx-4 lg:-mx-8 px-4 lg:px-8 mt-6 border-b border-[#E6E1D6]/60">
         <div
           className="flex items-center gap-2 overflow-x-auto no-scrollbar"
           role="tablist"
@@ -216,7 +266,7 @@ export function DiaryWall({
                 className={`min-h-[38px] px-4 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-[#5C6B54] text-[#FFFDF9] font-medium'
-                    : 'bg-[#FFFDF9] text-[#7A756E] border border-[#E6E1D6] hover:text-[#2C2A29] hover:border-[#7A756E]/50'
+                    : 'bg-[#FFFDF9] text-[#5F5A54] border border-[#E6E1D6] hover:text-[#2C2A29] hover:border-[#7A756E]/50'
                 }`}
               >
                 {moodLabel}
@@ -227,44 +277,26 @@ export function DiaryWall({
       </div>
 
       {/* Diary Wall Section Header */}
-      <div className="mt-4 flex items-baseline justify-between gap-2">
-        <h2 className="font-serif text-[16px] font-semibold text-[#2C2A29]">
+      <div className="mt-6">
+        <h2 className="font-serif text-[22px] lg:text-[26px] font-semibold text-[#2C2A29]">
           {t('wall.sectionTitle')}
         </h2>
-        <span className="text-[11px] text-[#7A756E] truncate">
+        <p className="mt-1 text-[13px] text-[#5F5A54]">
           {t('wall.sectionSubtitle')}
-        </span>
+        </p>
       </div>
 
-      {/* Subtle Guest Browsing Banner (Unauthenticated only) */}
-      {isGuest && (
-        <div
-          role="status"
-          className="mt-3 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[10px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_4px_rgba(44,42,41,0.02)]"
-        >
-          <p className="text-xs text-[#7A756E] leading-relaxed">
-            {t('wall.guestBanner')}
-          </p>
-          <button
-            type="button"
-            onClick={onOpenSignIn}
-            className="min-h-[34px] px-2.5 rounded-[7px] bg-[#5C6B54]/10 hover:bg-[#5C6B54]/20 text-xs font-medium text-[#5C6B54] hover:text-[#2C2A29] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t('wall.guestSignInNow')}
-          </button>
-        </div>
-      )}
 
       {/* Diary Cards Feed */}
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-start">
         {isLoading && displayedDiaries.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center">
+          <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center">
             <p className="font-serif text-[14px] text-[#7A756E]">
               {t('wall.loading')}
             </p>
           </div>
         ) : displayedDiaries.length === 0 ? (
-          <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center space-y-4">
+          <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-8 text-center space-y-4">
             <p className="font-serif text-[15px] text-[#7A756E] leading-relaxed">
               {activeFilter === '全部'
                 ? t('wall.emptyAll')
@@ -317,7 +349,7 @@ export function DiaryWall({
 
             {/* Guest Limit Unlock Prompt Card (shown below the diary cards when logged out) */}
             {isGuest && (
-              <div className="bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center space-y-4">
+              <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center space-y-4">
                 <div className="w-10 h-10 rounded-full bg-[#F3EFE6] text-[#5C6B54] flex items-center justify-center mx-auto">
                   <Sparkles className="w-4 h-4" />
                 </div>
@@ -325,7 +357,7 @@ export function DiaryWall({
                   <p className="font-serif text-[14px] text-[#2C2A29]/90 leading-[1.8] max-w-[320px] mx-auto">
                     {t('wall.unlockPrompt')}
                   </p>
-                  <p className="text-[11px] text-[#7A756E] tabular-nums">
+                  <p className="text-[12px] text-[#5F5A54] tabular-nums">
                     {hiddenCount > 0
                       ? t('wall.unlockCountHint', {
                           limit: GUEST_DIARY_LIMIT,
@@ -334,30 +366,13 @@ export function DiaryWall({
                       : t('wall.unlockSampleHint', {limit: GUEST_DIARY_LIMIT})}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onOpenSignIn}
-                  className="min-h-[44px] px-6 rounded-[10px] bg-[#5C6B54] hover:bg-[#4D5B46] text-[#FFFDF9] text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {t('wall.unlockAction')}
-                </button>
               </div>
             )}
           </>
         )}
       </div>
 
-      {/* Glimmer Companion Widget (Little Prince / Rose / Fox 3-Stage Nurturing) */}
-      <GlimmerCompanionCard
-        stats={companionStats}
-        selectedCompanion={selectedCompanion}
-        foxTamingStage={foxTamingStage}
-        foxPartnerName={foxPartnerName}
-        activeEvent={activeEvent}
-        onSelectCompanion={onSelectCompanion}
-        onOpenSignIn={onOpenSignIn}
-      />
-
+      <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
       {/* No-Login Glimmer Note Generator Card */}
       <GlimmerNoteCard
         isGuest={isGuest}
@@ -366,7 +381,7 @@ export function DiaryWall({
       />
 
       {/* Doorway to the B612 chat room: paper-plane card with a star trail */}
-      <div className="mt-10 mb-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center">
+      <div className="mt-10 lg:mt-6 mb-2 bg-[#FFFDF9] border border-[#E6E1D6] rounded-[12px] p-6 shadow-[0_2px_12px_rgba(44,42,41,0.03)] text-center">
         <div
           className="flex items-center justify-center gap-2.5 text-[#B69A69]"
           aria-hidden="true"
@@ -387,7 +402,7 @@ export function DiaryWall({
         <p className="mt-3 font-serif text-[15px] text-[#2C2A29]">
           {t('wall.toChatPrefix')}
         </p>
-        <p className="mt-1 text-[12px] leading-relaxed text-[#7A756E]">
+        <p className="mt-1 text-[13px] leading-relaxed text-[#5F5A54]">
           {t('wall.toChatSub')}
         </p>
         <a
@@ -398,6 +413,7 @@ export function DiaryWall({
         >
           {t('wall.toChatLink')} →
         </a>
+      </div>
       </div>
     </section>
   );

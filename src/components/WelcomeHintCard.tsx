@@ -50,7 +50,7 @@ export function WelcomeHintCard({
       ref={cardRef}
       role="region"
       aria-label={t('welcome.ariaLabel')}
-      className="fixed bottom-[76px] left-1/2 -translate-x-1/2 z-30 w-[calc(100%-32px)] max-w-[448px] bg-[#EFECE2] border border-[#4A5D4E]/45 rounded-[12px] p-4 shadow-[0_8px_28px_rgba(44,42,41,0.12)] transition-opacity duration-150"
+      className="mt-4 w-full bg-[#EFECE2] border border-[#4A5D4E]/45 rounded-[12px] p-4 transition-opacity duration-150"
     >
       <div className="flex items-start gap-3">
         {!imgFailed ? (

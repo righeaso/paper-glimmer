@@ -44,7 +44,6 @@ export function GlimmerCompanionCard({
   foxPartnerName = null,
   activeEvent = null,
   onSelectCompanion,
-  onOpenSignIn,
 }: GlimmerCompanionCardProps) {
   const {t} = useLanguage();
   const [internalCompanion, setInternalCompanion] =
@@ -113,7 +112,7 @@ export function GlimmerCompanionCard({
               {t('companion.sectionTitle')}
             </h2>
           </div>
-          <p className="text-[11px] text-[#7A756E] leading-relaxed">
+          <p className="text-[11px] text-[#5F5A54] leading-relaxed">
             {t('companion.sectionSubtitle')}
           </p>
         </div>
@@ -166,7 +165,7 @@ export function GlimmerCompanionCard({
               <span className="font-serif text-[15px] font-semibold text-[#2C2A29]">
                 {companionName}
               </span>
-              <span className="text-[11px] text-[#7A756E]">{companionRole}</span>
+              <span className="text-[11px] text-[#5F5A54]">{companionRole}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-block text-[10px] font-medium text-[#4A5D4E] bg-[#EFECE2] border border-[#4A5D4E]/30 px-2 py-0.5 rounded-[6px]">
@@ -191,7 +190,7 @@ export function GlimmerCompanionCard({
                 {foxPartnerName && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#7A756E]">
+                    <span className="text-[#5F5A54]">
                       {foxPartnerName === '匿名筆友'
                         ? t('app.anonymousPenpal')
                         : foxPartnerName}
@@ -212,9 +211,9 @@ export function GlimmerCompanionCard({
               <span className="font-serif text-[15px] font-semibold text-[#2C2A29]">
                 {companionName}
               </span>
-              <span className="text-[11px] text-[#7A756E]">{companionRole}</span>
+              <span className="text-[11px] text-[#5F5A54]">{companionRole}</span>
             </div>
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7A756E] bg-[#EFECE2]/80 border border-[#4A5D4E]/20 px-2 py-0.5 rounded-[6px]">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5F5A54] bg-[#EFECE2]/80 border border-[#4A5D4E]/20 px-2 py-0.5 rounded-[6px]">
               <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
               {t('companion.lockedBadge')}
             </span>
@@ -223,15 +222,6 @@ export function GlimmerCompanionCard({
             {!stats.isLoggedIn ? t('companion.guestLockPrefix') : ''}
             {lockRuleText}
           </p>
-          {!stats.isLoggedIn && onOpenSignIn && (
-            <button
-              type="button"
-              onClick={onOpenSignIn}
-              className="min-h-[34px] px-3 rounded-[7px] bg-[#4A5D4E] hover:bg-[#3E5042] text-[#FFFDF9] text-[11px] font-medium transition-colors cursor-pointer"
-            >
-              {t('wall.unlockAction')}
-            </button>
-          )}
         </div>
       )}
 
@@ -248,13 +238,13 @@ export function GlimmerCompanionCard({
                   ? 'bg-[#FFFDF9] border-[#4A5D4E] text-[#2C2A29]'
                   : isReached
                     ? 'bg-[#FFFDF9]/75 border-[#4A5D4E]/25 text-[#4A5D4E]'
-                    : 'bg-[#F9F7F2]/60 border-[#E6E1D6]/80 text-[#7A756E]/75'
+                    : 'bg-[#F9F7F2]/60 border-[#E6E1D6]/80 text-[#5F5A54]/75'
               }`}
             >
               <div className="text-[11px] font-medium truncate">
                 {t(`companion.stage${s}Name` as const)}
               </div>
-              <div className="text-[10px] text-[#7A756E] truncate">
+              <div className="text-[10px] text-[#5F5A54] truncate">
                 {isCurrent
                   ? t('companion.currentStageBadge')
                   : t(`companion.unlockRule${s}` as const)}
@@ -278,15 +268,6 @@ export function GlimmerCompanionCard({
                   })
                 : t('companion.memberHintMax')}
         </span>
-        {!stats.isLoggedIn && onOpenSignIn && (
-          <button
-            type="button"
-            onClick={onOpenSignIn}
-            className="text-[11px] font-medium underline underline-offset-2 text-[#4A5D4E] hover:text-[#2C2A29] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t('app.signIn')}
-          </button>
-        )}
       </div>
     </section>
   );

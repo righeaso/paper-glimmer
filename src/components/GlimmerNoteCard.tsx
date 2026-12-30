@@ -112,7 +112,6 @@ function loadImageElement(src: string): Promise<HTMLImageElement | null> {
 
 export function GlimmerNoteCard({
   isGuest,
-  onOpenSignIn,
   onGoToWrite,
 }: GlimmerNoteCardProps) {
   const {lang, t} = useLanguage();
@@ -371,17 +370,17 @@ export function GlimmerNoteCard({
         </div>
       )}
 
-      <div className="pt-1 border-t border-[#4A5D4E]/15 text-center">
-        <button
-          type="button"
-          onClick={isGuest ? onOpenSignIn : onGoToWrite}
-          className="text-[11px] font-medium text-[#4A5D4E] hover:text-[#2C2A29] underline underline-offset-2 cursor-pointer transition-colors"
-        >
-          {isGuest
-            ? t('glimmerNote.guestSaveLink')
-            : t('glimmerNote.memberSaveLink')}
-        </button>
-      </div>
+      {!isGuest && (
+        <div className="pt-1 border-t border-[#4A5D4E]/15 text-center">
+          <button
+            type="button"
+            onClick={onGoToWrite}
+            className="text-[12px] font-medium text-[#4A5D4E] hover:text-[#2C2A29] underline underline-offset-2 cursor-pointer transition-colors"
+          >
+            {t('glimmerNote.memberSaveLink')}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

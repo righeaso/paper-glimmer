@@ -1,5 +1,5 @@
 import {FormEvent, useRef, useState} from 'react';
-import {MessageCircle} from 'lucide-react';
+import {MessageCircle, MoreHorizontal} from 'lucide-react';
 import {MOOD_OPTIONS, REACTION_OPTIONS} from '../data/diaryConstants';
 import {useLanguage} from '../i18n/LanguageContext';
 import type {Language, TranslationKey} from '../i18n/translations';
@@ -64,6 +64,7 @@ export function DiaryCard({
     ? diary.authorId === currentUserId || diary.userId === currentUserId
     : false;
   const [isEditing, setIsEditing] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [editMood, setEditMood] = useState<MoodTag>(diary.mood);
   const [editTitle, setEditTitle] = useState(diary.title);
   const [editContent, setEditContent] = useState(diary.content);
@@ -269,7 +270,7 @@ export function DiaryCard({
       {/* Top metadata & inline edit / report & block buttons */}
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#7A756E]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#5F5A54]">
             <span className="font-medium text-[#2C2A29]">
               {displayAuthorName}
             </span>
@@ -291,7 +292,7 @@ export function DiaryCard({
 
           {!isOwnedByCurrentUser && hasPendingIncomingGlimmer && (
             <div>
-              <span className="inline-block text-[11px] font-medium text-[#5C6B54] bg-[#5C6B54]/10 border border-[#5C6B54]/25 px-2 py-0.5 rounded-[6px] whitespace-nowrap">
+              <span className="inline-block text-[12px] font-medium text-[#4A5D4E] bg-[#5C6B54]/10 border border-[#5C6B54]/25 px-2 py-0.5 rounded-[6px] whitespace-nowrap">
                 {t('card.incomingGlimmer')}
               </span>
             </div>
@@ -305,7 +306,7 @@ export function DiaryCard({
                 <button
                   type="button"
                   onClick={() => onOpenPartnerChat(diary.authorId)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9E4737] hover:text-[#7E3528] bg-[#9E4737]/8 px-2 py-0.5 rounded-[6px] whitespace-nowrap transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#9E4737] hover:text-[#7E3528] bg-[#9E4737]/8 px-2 py-0.5 rounded-[6px] whitespace-nowrap transition-colors cursor-pointer"
                 >
                   <MessageCircle className="w-3 h-3" />
                   <span>{t('card.unlockedChat')}</span>
@@ -325,38 +326,59 @@ export function DiaryCard({
         )}
 
         {!isOwnedByCurrentUser && (onReportAuthor || onBlockAuthor) && (
-          <div className="flex items-center gap-1.5 shrink-0">
-            {onReportAuthor && (
-              <button
-                type="button"
-                onClick={() =>
-                  onReportAuthor({
-                    targetUserId: diary.authorId,
-                    targetName: displayAuthorName,
-                    source: 'diary',
-                    diaryId: diary.id,
-                  })
-                }
-                className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#F2ECE0] text-[11px] font-medium text-[#7A756E] hover:text-[#2C2A29] transition-colors whitespace-nowrap cursor-pointer"
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={isMenuOpen}
+              aria-label={t('card.reportBtn')}
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#5F5A54] hover:text-[#2C2A29] hover:bg-[#F2ECE0] transition-colors cursor-pointer"
+            >
+              <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+            </button>
+            {isMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-1 z-20 min-w-[128px] rounded-[10px] border border-[#E6E1D6] bg-[#FFFDF9] shadow-[0_8px_24px_rgba(44,42,41,0.12)] py-1"
               >
-                {t('card.reportBtn')}
-              </button>
-            )}
-            {onBlockAuthor && (
-              <button
-                type="button"
-                onClick={() =>
-                  onBlockAuthor({
-                    targetUserId: diary.authorId,
-                    targetName: displayAuthorName,
-                    source: 'diary',
-                    diaryId: diary.id,
-                  })
-                }
-                className="min-h-[30px] px-2.5 rounded-[6px] border border-[#E6E1D6] bg-[#F9F7F2] hover:bg-[#9E4737]/10 hover:border-[#9E4737]/40 text-[11px] font-medium text-[#7A756E] hover:text-[#9E4737] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {t('card.blockBtn')}
-              </button>
+                {onReportAuthor && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onReportAuthor({
+                        targetUserId: diary.authorId,
+                        targetName: displayAuthorName,
+                        source: 'diary',
+                        diaryId: diary.id,
+                      });
+                    }}
+                    className="w-full min-h-[40px] px-3.5 text-left text-[13px] text-[#2C2A29] hover:bg-[#F3EFE6] transition-colors cursor-pointer"
+                  >
+                    {t('card.reportBtn')}
+                  </button>
+                )}
+                {onBlockAuthor && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onBlockAuthor({
+                        targetUserId: diary.authorId,
+                        targetName: displayAuthorName,
+                        source: 'diary',
+                        diaryId: diary.id,
+                      });
+                    }}
+                    className="w-full min-h-[40px] px-3.5 text-left text-[13px] text-[#9E4737] hover:bg-[#9E4737]/10 transition-colors cursor-pointer"
+                  >
+                    {t('card.blockBtn')}
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -372,9 +394,9 @@ export function DiaryCard({
 
       {/* Reaction Buttons for other authors' diaries */}
       {!isOwnedByCurrentUser && onToggleReaction && (
-        <div className="mt-5 pt-4 border-t border-[#E6E1D6]/80">
+        <div className="mt-4 pt-3.5 border-t border-[#E6E1D6]/80">
           <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs text-[#7A756E]">
+            <span className="text-[13px] text-[#5F5A54]">
               {t('card.sendReactionPrompt')}
             </span>
             {diary.myReaction && (
@@ -385,7 +407,7 @@ export function DiaryCard({
               </span>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {REACTION_OPTIONS.map((option) => {
               const isSelected = diary.myReaction === option.key;
               return (
@@ -398,7 +420,7 @@ export function DiaryCard({
                     void onToggleReaction(diary.id, option.key);
                   }}
                   aria-pressed={isSelected}
-                  className={`min-h-[44px] px-3 py-2 rounded-[10px] border text-[13px] flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-full border text-[13px] inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed ${
                     isSelected
                       ? 'bg-[#9E4737]/10 border-[#9E4737] text-[#9E4737] font-medium'
                       : 'bg-[#F9F7F2] border-[#E6E1D6] text-[#2C2A29] hover:border-[#7A756E]/50 hover:bg-[#F3EFE6]'
@@ -421,7 +443,7 @@ export function DiaryCard({
       {isOwnedByCurrentUser &&
         diary.receivedReactions &&
         diary.receivedReactions.length > 0 && (
-          <div className="mt-4 pt-3 border-t border-[#E6E1D6]/70 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#7A756E]">
+          <div className="mt-4 pt-3 border-t border-[#E6E1D6]/70 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#5F5A54]">
             <span>{t('card.receivedReactions')}</span>
             {diary.receivedReactions.map((item, idx) => {
               const option = REACTION_OPTIONS.find(
