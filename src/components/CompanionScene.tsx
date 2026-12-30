@@ -45,24 +45,24 @@ function getFoxPlacementStyle(
   switch (tamingStage) {
     case 1:
       return {
-        left: 'max(14%, min(17.5%, calc(50% - 350px)))',
+        left: 'max(64px, calc(50% - 660px))',
         bottom: '25.5%',
-        width: '8.5%',
+        width: 'clamp(88px, 8.5vw, 160px)',
       };
     case 2:
       return {
-        left: 'max(14.5%, min(20.5%, calc(50% - 315px)))',
+        left: 'max(68px, calc(50% - 645px))',
         bottom: '27%',
-        width: '8.7%',
+        width: 'clamp(92px, 8.7vw, 165px)',
       };
     case 3:
       return {
-        left: 'max(15%, min(23.5%, calc(50% - 280px)))',
+        left: 'max(72px, calc(50% - 630px))',
         bottom: '28.5%',
-        width: '8.9%',
+        width: 'clamp(96px, 8.9vw, 170px)',
       };
     default:
-      return {left: '13.5%', bottom: '24%', width: '8.5%'};
+      return {left: 'max(64px, calc(50% - 660px))', bottom: '24%', width: 'clamp(88px, 8.5vw, 160px)'};
   }
 }
 
@@ -79,13 +79,13 @@ function getScenePlacements(
     },
     {
       key: 'rose',
-      style: {left: '88.5%', bottom: '65%', width: '7.0%'},
+      style: mode === 'desktop' ? {left: 'min(calc(100% - 56px), calc(50% + 645px))', bottom: '65%', width: 'clamp(68px, 7vw, 130px)'} : {left: '88.5%', bottom: '65%', width: '7.0%'},
       zIndex: 2,
       hasTableShadow: false,
     },
     {
       key: 'prince',
-      style: {left: '90.5%', bottom: '16.5%', width: '10.2%'},
+      style: mode === 'desktop' ? {left: 'min(calc(100% - 72px), calc(50% + 660px))', bottom: '16.5%', width: 'clamp(96px, 10.2vw, 190px)'} : {left: '90.5%', bottom: '16.5%', width: '10.2%'},
       zIndex: 3,
       hasTableShadow: true,
     },
